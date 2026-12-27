@@ -1,0 +1,136 @@
+package info.meuse24.fakemotor
+
+import android.app.UiAutomation
+import android.content.Context
+import android.content.Intent
+import android.graphics.PointF
+import android.graphics.Rect
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.MotionEvent.PointerCoords
+import android.view.MotionEvent.PointerProperties
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import info.meuse24.fakemotor.core.EngineProfile
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Ein Finger hält das Gas, ein zweiter schaltet. Vorhandene Einstellungen werden wiederhergestellt. */
+@RunWith(AndroidJUnit4::class)
+class TwoFingerShiftTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val automation: UiAutomation = instrumentation.uiAutomation
+    private val context = instrumentation.targetContext
+    private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    private val powerKey = "power-${EngineProfile.ClassicV8.id}"
+    private val manualBefore =
+        if (prefs.contains("manualShift")) prefs.getBoolean("manualShift", false) else null
+    private val profileBefore = prefs.getString("profile", null)
+    private val powerBefore = if (prefs.contains(powerKey)) prefs.getFloat(powerKey, 0f) else null
+
+    @Before
+    fun launch() {
+        // Ein schwacher Motor wäre für den 3. Gang zu langsam, der Abwürgeschutz schaltet dann zurück.
+        prefs.edit().putBoolean("manualShift", true)
+            .putString("profile", EngineProfile.ClassicV8.id).remove(powerKey).commit()
+        context.startActivity(
+            Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        )
+    }
+
+    @After
+    fun restore() {
+        find(text(R.string.engine_stop), 500)?.let { tap(it) }
+        SystemClock.sleep(300) // Das Stoppen speichert noch.
+        val edit = prefs.edit().putString("profile", profileBefore)
+        if (powerBefore == null) edit.remove(powerKey) else edit.putFloat(powerKey, powerBefore)
+        if (manualBefore == null) edit.remove("manualShift") else edit.putBoolean("manualShift", manualBefore)
+        edit.commit()
+    }
+
+    @Test
+    fun shiftsWhileGasIsHeld() {
+        tap(find(text(R.string.engine_start))!!)
+        SystemClock.sleep(1500)
+        val pedal = text(R.string.pedal_gas)
+        val gas = find(pedal)!!.let { PointF(it.exactCenterX(), it.top + it.height() * 0.1f) }
+        val up = find(text(R.string.shift_up))!!.let { PointF(it.exactCenterX(), it.exactCenterY()) }
+
+        val start = SystemClock.uptimeMillis()
+        send(start, MotionEvent.ACTION_DOWN, gas)
+        SystemClock.sleep(3000)
+        repeat(2) {
+            send(start, MotionEvent.ACTION_POINTER_DOWN or SECOND, gas, up)
+            SystemClock.sleep(60)
+            send(start, MotionEvent.ACTION_POINTER_UP or SECOND, gas, up)
+            SystemClock.sleep(500)
+        }
+        // Bei losgelassenem Pedal zeigt es keine Prozentzahl.
+        val gasHeld = find("$pedal\n", 1000, prefix = true) != null && find("$pedal\n9", 1000, prefix = true) != null
+        val gear = find(context.getString(R.string.value_gear, 3), 1000)
+        send(start, MotionEvent.ACTION_UP, gas)
+
+        assertTrue("Gas blieb gehalten", gasHeld)
+        assertTrue("3. Gang nach zweimal Hochschalten", gear != null)
+        assertEquals("Pedal federt zurück", true, find("$pedal\n▲", 1000, prefix = true) != null)
+    }
+
+    private fun text(id: Int) = context.getString(id)
+
+    private fun tap(target: Rect) {
+        val point = PointF(target.exactCenterX(), target.exactCenterY())
+        val start = SystemClock.uptimeMillis()
+        send(start, MotionEvent.ACTION_DOWN, point)
+        SystemClock.sleep(50)
+        send(start, MotionEvent.ACTION_UP, point)
+    }
+
+    private fun send(start: Long, action: Int, vararg points: PointF) {
+        val properties = Array(points.size) { i ->
+            PointerProperties().apply { id = i; toolType = MotionEvent.TOOL_TYPE_FINGER }
+        }
+        val coordinates = Array(points.size) { i ->
+            PointerCoords().apply { x = points[i].x; y = points[i].y; pressure = 1f; size = 1f }
+        }
+        val event = MotionEvent.obtain(
+            start, SystemClock.uptimeMillis(), action, points.size, properties, coordinates,
+            0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0,
+        )
+        assertTrue(automation.injectInputEvent(event, true))
+        event.recycle()
+    }
+
+    private fun find(label: String, timeoutMillis: Long = 8000, prefix: Boolean = false): Rect? {
+        val end = SystemClock.uptimeMillis() + timeoutMillis
+        do {
+            automation.rootInActiveWindow?.let { search(it, label, prefix) }?.let { return it }
+            SystemClock.sleep(100)
+        } while (SystemClock.uptimeMillis() < end)
+        return null
+    }
+
+    private fun search(node: AccessibilityNodeInfo, label: String, prefix: Boolean): Rect? {
+        fun matches(value: CharSequence?) =
+            value != null && if (prefix) value.startsWith(label) else value.toString() == label
+        // Der Zwischenspeicher bekommt geänderte Beschreibungen nicht zuverlässig mit.
+        node.refresh()
+        if (matches(node.contentDescription) || matches(node.text)) {
+            return Rect().also(node::getBoundsInScreen)
+        }
+        for (i in 0 until node.childCount) {
+            node.getChild(i)?.let { search(it, label, prefix) }?.let { return it }
+        }
+        return null
+    }
+
+    private companion object {
+        const val SECOND = 1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT
+    }
+}

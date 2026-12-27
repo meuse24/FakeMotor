@@ -1,0 +1,76 @@
+# M24 FakeMotor
+
+Android-App, die künstlichen Motorklang in Echtzeit erzeugt: V8 klassisch, V8 Sport, Diesel-Pickup und V8 Grollen, mit Schaltgeräuschen, einstellbarer Leistung und fertigen Fahrten. In „Echte Fahrt“ folgt der Motor dem eigenen Auto. Die App spricht Deutsch, wenn das Handy auf Deutsch eingestellt ist, sonst Englisch. Ein Wochenendprojekt im Vibe-Coding.
+
+<img src="docs/fahren.png" width="240" alt="Bildschirm Fahren"> <img src="docs/echte-fahrt.png" width="240" alt="Bildschirm Echte Fahrt"> <img src="docs/setup.png" width="240" alt="Bildschirm Setup"> <img src="docs/info.png" width="240" alt="Bildschirm Info">
+
+## Echte Fahrt
+
+- Der Motor folgt GPS, Beschleunigungssensor und Gyroskop. Das Handy darf beliebig, muss aber fest im Auto sitzen: Nach etwa einer Minute Fahrt kennt die App seine Lage („Sensoren aktiv“), bis dahin gilt nur das GPS.
+- Nach dem Motorstart darf der Bildschirm aus oder die Navigation offen sein. Bei Ansagen wird der Motor leiser, bei Anrufen stumm.
+- Bedienen nur vor der Fahrt oder als Beifahrer. Warnsignale müssen hörbar bleiben.
+- Bisher an einer Fahrt mit einem Auto und einem Handy (Galaxy A53) abgestimmt.
+
+**Datenschutz:** Nur in dieser Betriebsart liest die App den genauen Standort und die Sensoren. „Weg und Sensoren aufzeichnen“ ist ab Werk aus. Für die Außentemperatur genügt der ungefähre Standort. Ist er freigegeben, schickt die App in jeder Betriebsart bei jedem Motorstart den auf etwa 1 km gerundeten Ort samt grober Höhe an [Open-Meteo](https://open-meteo.com). Alles andere bleibt auf dem Handy.
+
+## Fahrphysik und Temperatur
+
+- Jedes virtuelle Auto beschleunigt und bremst nach seiner Art. Bei einer Vollbremsung quietschen die Reifen.
+- Der Motor startet mit der Außentemperatur vor Ort, läuft kalt unruhiger, wird durch Drehzahl und Last warm und kühlt abgestellt über Stunden aus.
+
+## Aufbau
+
+| Ordner | Inhalt |
+|---|---|
+| `core` | Reines Kotlin ohne Android: Simulation, Lageerkennung, Getriebe, Motor, Klangerzeugung |
+| `app` | Oberfläche (Jetpack Compose), Tonausgabe, Handysensoren, Hintergrundbetrieb, Titelsong, Einstellungen |
+| `docs` | [Leitfaden für die Oberfläche](docs/oberflaeche.md), [Aufbau des Motorklangs](docs/motorklang.md), [Vorlagen für den Titelsong](docs/titelsong.md), Bildschirmfotos |
+| [`plan.md`](plan.md) | Stand, Entscheidungen, Messwerte, offene Punkte |
+| `ablage` | Nur lokal: weitergegebene APKs, Hörproben, Entwürfe, aufgezeichnete Fahrten |
+
+## Bauen
+
+Voraussetzung ist ein Android SDK (Pfad in `local.properties`), am einfachsten über Android Studio. minSdk 26 (Android 8.0).
+
+```
+.\gradlew :app:assembleDebug      # Debug-Build
+.\gradlew :core:test              # Tests der Fachlogik
+.\gradlew :core:renderWav         # Hörproben nach core\build\wav
+.\gradlew :app:assembleRelease    # APK zum Weitergeben
+```
+
+Die Release-APK liegt danach in `app\build\outputs\apk\release`. Vor jeder Weitergabe `versionCode` in `app/build.gradle.kts` erhöhen.
+
+### Signatur
+
+`keyandroid.jks` und `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) gehören in den Projektordner und **nie ins Git**. Ohne sie bleibt der Release-Build unsigniert. Sie müssen getrennt gesichert werden: Ohne den Schlüssel sind keine Updates der installierten App möglich.
+
+Debug- und Release-Build haben verschiedene Signaturen. Zum Wechseln auf demselben Handy muss die App deinstalliert werden, dabei gehen Einstellungen und Aufzeichnungen verloren.
+
+## Gerätetests
+
+```
+.\gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+adb install -r app\build\outputs\apk\debug\app-debug.apk
+adb install -r app\build\outputs\apk\androidTest\debug\app-debug-androidTest.apk
+adb shell am instrument -w info.meuse24.fakemotor.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+- Nicht `connectedAndroidTest` verwenden: Es deinstalliert danach die App samt Einstellungen.
+- Das Handy währenddessen nicht benutzen, ein App-Wechsel lässt `TwoFingerShiftTest` scheitern.
+- Gegen einen Release-Build muss die Test-APK mit `apksigner` und demselben Schlüssel neu signiert werden.
+
+## Echte Fahrten auslesen und abspielen
+
+Aufzeichnungen liegen auf dem Handy und verschwinden beim Deinstallieren. Sie enthalten den gefahrenen Weg und gehören nicht ins Git; der Ordner `ablage` wird dort nicht erfasst.
+
+```
+adb pull /sdcard/Android/data/info.meuse24.fakemotor/files/fahrten ablage
+.\gradlew :core:replayDrive -Pfahrt=ablage/fahrten/<Datei>.csv
+```
+
+Die Aufzeichnung enthält eine Zeile je Messwert, die Spalten stehen am Anfang der Datei. `replayDrive` schickt sie durch dieselbe Berechnung wie die App und schreibt Tempo, Gang, Drehzahl und Last nach `core\build\fahrt.csv`. Mit `-PnurGps` lässt es die Bewegungssensoren weg.
+
+## Credits
+
+© 2026 MEUSE24 Günther Meusburger. Entwickelt mit Claude Code (Anthropic) und Codex (OpenAI). Titelsong „Null Zylinder, voll Karacho“ erstellt mit Suno. Wetterdaten von [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0), kostenlos nur für nicht kommerzielle Nutzung.

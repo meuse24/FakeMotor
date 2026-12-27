@@ -1,0 +1,194 @@
+package info.meuse24.fakemotor.core
+
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.exp
+
+/**
+ * Automatikgetriebe eines Motorprofils.
+ *
+ * @param shiftTime Faktor auf die Dauer der Schaltvorgänge
+ * @param slipRpm größter Schlupf von Wandler oder Kupplung beim Anfahren
+ * @param lockRpm Drehzahl, ab der Motor und Getriebe ohne Schlupf verbunden sind
+ */
+class Gearing(
+    val ratios: FloatArray,
+    val finalDrive: Float,
+    val wheelRadius: Float,
+    val shiftTime: Float = 1f,
+    val slipRpm: Float = 1500f,
+    val lockRpm: Float = 2600f,
+) {
+    fun rpm(speed: Float, gear: Int): Float =
+        speed / (2f * PI.toFloat() * wheelRadius) * ratios[gear - 1] * finalDrive * 60f
+}
+
+/**
+ * Leitet aus der geschätzten Bewegung Gang, Drehzahl und Last des gedachten Motors ab.
+ *
+ * @param initialSpeed Tempo in m/s, falls der Motor während der Fahrt gewechselt wird
+ */
+class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
+    var gear = 1
+        private set
+    var rpm = profile.idleRpm
+        private set
+    var load = IDLE_LOAD
+        private set
+
+    /** Zählt die Gangwechsel; die Werte darunter beschreiben den letzten. */
+    var shiftCount = 0
+        private set
+    var shiftedUp = false
+        private set
+    var shiftPower = 0f
+        private set
+    var shiftSeconds = 0f
+        private set
+    val isShifting: Boolean get() = shiftRemaining > 0f
+
+    private val gearing = profile.gearing
+    private var shiftRemaining = 0f
+    private var secondsInGear = 0f
+    private var demand = IDLE_LOAD // geglättete Last für die Schaltentscheidung
+
+    private var limiterSeconds = 0f
+
+    init {
+        val calmRpm = profile.idleRpm + 0.4f * (profile.redlineRpm - profile.idleRpm)
+        while (gear < gearing.ratios.size && gearing.rpm(initialSpeed, gear) > calmRpm) gear++
+        rpm = gearing.rpm(initialSpeed, gear).coerceIn(profile.idleRpm, profile.redlineRpm)
+    }
+
+    /** Schaltwunsch des Fahrers: positiv hoch, negativ herunter. */
+    fun requestShift(steps: Int, speed: Float) {
+        var wanted = gear
+        repeat(abs(steps)) {
+            val next = wanted + (if (steps > 0) 1 else -1)
+            // Herunterschalten nur, wenn der Motor dabei nicht überdreht
+            if (next in 1..gearing.ratios.size && (steps > 0 || gearing.rpm(speed, next) < profile.redlineRpm * 0.97f)) {
+                wanted = next
+            }
+        }
+        if (wanted != gear) shift(wanted, manualShiftSeconds(gearing))
+    }
+
+    fun update(seconds: Float, motion: MotionEstimator, state: DriveState, settings: DriveSettings) {
+        val speed = motion.speed
+        val wantedLoad = roadLoad(speed, motion.acceleration + motion.slope, state, settings.powerPs)
+        // Mehr Gas wirkt schnell, weniger Gas erst nach und nach. Das verhindert Pendelschalten.
+        val time = if (wantedLoad > demand) 0.25f else 0.9f
+        demand += (wantedLoad - demand) * (1f - exp(-seconds / time))
+        secondsInGear += seconds
+
+        if (!isShifting) chooseGear(speed, abs(motion.lateralAcceleration), state, settings)
+
+        val target = coupledRpm(speed, wantedLoad)
+        if (isShifting) {
+            val share = (seconds / shiftRemaining).coerceAtMost(1f)
+            rpm += (target - rpm) * share
+            shiftRemaining = (shiftRemaining - seconds).coerceAtLeast(0f)
+        } else {
+            rpm += (target - rpm) * (1f - exp(-seconds / (0.05f * settings.smoothingFactor)))
+        }
+        rpm = rpm.coerceIn(profile.idleRpm, profile.redlineRpm)
+        val strength = settings.shiftStrength
+        load = when {
+            isShifting && shiftedUp -> wantedLoad * remainingPull(strength)
+            isShifting -> maxOf(wantedLoad, 1.1f * strength).coerceAtMost(1f) // Zwischengas
+            limiterCutsFuel(seconds, target, settings.manualShift) -> 0f
+            // Am Begrenzer beschleunigt das Auto nicht mehr, der Motor steht aber unter Gas.
+            limiterSeconds > 0f && settings.manualShift && wantedLoad > 0f -> maxOf(wantedLoad, 0.8f)
+            else -> wantedLoad
+        }
+    }
+
+    /** Wer von Hand nicht hochschaltet, hört den Drehzahlbegrenzer stottern. */
+    private fun limiterCutsFuel(seconds: Float, wantedRpm: Float, manual: Boolean): Boolean {
+        // Von Hand mit etwas Spielraum, weil das geschätzte Tempo um den Grenzwert schwankt
+        if (wantedRpm < profile.redlineRpm * (if (manual) 0.98f else 1f)) {
+            limiterSeconds = 0f
+            return false
+        }
+        limiterSeconds = (limiterSeconds + seconds) % 0.12f
+        return limiterSeconds < 0.06f
+    }
+
+    /** @param acceleration samt Hangabtrieb: Bergauf braucht gleiches Tempo mehr Leistung. */
+    private fun roadLoad(speed: Float, acceleration: Float, state: DriveState, powerPs: Float?): Float {
+        if (state == DriveState.IDLE) return IDLE_LOAD
+        if (state == DriveState.COASTING || state == DriveState.BRAKING) return 0f
+        val needed = acceleration + VirtualCar.roadLoad(speed)
+        val share = needed / profile.vehicle.availableAcceleration(speed, powerPs)
+        return (0.15f + 0.85f * share).coerceIn(0f, 1f)
+    }
+
+    private fun chooseGear(speed: Float, lateral: Float, state: DriveState, settings: DriveSettings) {
+        if (state == DriveState.IDLE) {
+            gear = 1
+            return
+        }
+        val idle = profile.idleRpm
+        val range = profile.redlineRpm - idle
+        val current = gearing.rpm(speed, gear)
+        val shiftSeconds = automaticShiftSeconds(gearing, settings.shiftStrength)
+        if (settings.manualShift) {
+            // Nur vor dem Abwürgen greift die Automatik ein.
+            if (gear > 1 && secondsInGear > 0.4f && current < idle * 1.1f) shift(gear - 1, shiftSeconds)
+            return
+        }
+
+        // Vor der Höchstdrehzahl wird immer geschaltet, sonst nur in ruhigen Momenten.
+        val mustShift = current > profile.redlineRpm * 0.97f
+        val calm = state != DriveState.BRAKING && state != DriveState.COASTING && lateral < 2f
+        val style = settings.style.shiftFactor
+        val upshiftRpm = idle + range * ((0.21f + 0.70f * demand) * style).coerceAtMost(0.93f)
+        if (gear < gearing.ratios.size && (mustShift || calm && secondsInGear > 0.8f && current > upshiftRpm)) {
+            shift(gear + 1, shiftSeconds)
+            return
+        }
+
+        // Viel Last hebt die Schwelle an: Kickdown, notfalls über mehrere Gänge.
+        val brakingExtra = if (state == DriveState.BRAKING) 0.08f else 0f
+        val downshiftRpm = idle + range * (0.055f + 0.42f * demand + brakingExtra) * style
+        // Nie so weit herunter, dass sofort wieder hochgeschaltet würde
+        val highest = minOf(profile.redlineRpm * 0.85f, upshiftRpm * 0.95f)
+        if (secondsInGear < 0.4f) return
+        var lower = gear
+        while (lower > 1 && gearing.rpm(speed, lower) < downshiftRpm &&
+            gearing.rpm(speed, lower - 1) < highest
+        ) lower--
+        if (lower < gear) shift(lower, shiftSeconds)
+    }
+
+    private fun shift(next: Int, seconds: Float) {
+        shiftedUp = next > gear
+        gear = next
+        secondsInGear = 0f
+        shiftRemaining = seconds
+        shiftSeconds = seconds
+        shiftPower = demand
+        shiftCount++
+    }
+
+    /** Bei niedriger Drehzahl lässt der Wandler den Motor unter Last höher drehen als das Getriebe. */
+    private fun coupledRpm(speed: Float, load: Float): Float {
+        val coupled = gearing.rpm(speed, gear)
+        val slip = gearing.slipRpm * load * (1f - coupled / gearing.lockRpm).coerceAtLeast(0f)
+        return maxOf(coupled + slip * 0.4f, profile.idleRpm + (if (speed > 0.1f) slip else 0f))
+    }
+
+    internal companion object {
+        private const val IDLE_LOAD = 0.12f
+
+        /** Von Hand schaltet niemand so schnell wie eine Doppelkupplung. */
+        fun manualShiftSeconds(gearing: Gearing) = 0.25f * gearing.shiftTime.coerceAtLeast(1f)
+
+        fun automaticShiftSeconds(gearing: Gearing, strength: Float) =
+            (0.35f - 0.2f * strength) * gearing.shiftTime
+
+        /** Restliche Zugkraft beim Hochschalten: sanft 80 %, normal 15 %, hart 0 %. */
+        fun remainingPull(strength: Float) =
+            if (strength < 0.5f) 0.8f - 1.3f * strength else 0.3f * (1f - strength)
+    }
+}

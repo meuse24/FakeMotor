@@ -1,0 +1,88 @@
+# Leitfaden: Bedienelemente ersetzen oder neu entwickeln
+
+Für Überarbeitungen der Oberfläche, auch durch andere. Aussehen, Anordnung und Animationen sind frei. Dieser Abschnitt beschreibt, was gleich bleiben muss, damit Klang, Fahrt und gespeicherte Werte weiter funktionieren.
+
+## Grenzen
+
+- **Ändern:** `MainActivity.kt` (Navigation, Farben), `DriveScreen.kt`, `SoundScreen.kt`, `SettingsScreen.kt`, `DiagnosticsScreen.kt`, `InfoScreen.kt`, `DriveCharts.kt`, `Pedals.kt`, `RealDrivePanel.kt`, `Components.kt`, `Logo.kt` und `app/src/main/res`.
+- **Nicht ändern:** das Modul `:core`, `EngineAudio.kt`, `PhoneSensors.kt`, `DriveRecording.kt`, `DriveService.kt`, `Interruptions.kt`, `ThemeSong.kt` und `SettingsStore.kt`, `OutsideTemperature.kt`, `RoughLocation.kt`. `EngineViewModel.kt` ist die Schnittstelle zur Oberfläche: Ergänzen ist möglich, Vorhandenes umbenennen oder entfernen nicht.
+- Die Oberfläche rechnet nichts selbst. Drehzahl, Tempo, Gang und Last kommen fertig aus `:core`.
+- **Texte nie fest in den Code schreiben:** Jeder Text gehört in `values/strings.xml` (Englisch) **und** `values-de/strings.xml` (Deutsch). Fehlt die deutsche Fassung, meldet `:app:lintDebug` einen Fehler. Namen von Motoren, Betriebsarten, Fahrten und Fahrzuständen liefert `Labels.kt`.
+- Technik ist Jetpack Compose, minSdk 26. Eine Game-Engine würde Navigation, Tests und Lebenszyklus ersetzen und ist nicht vorgesehen.
+
+## Schnittstelle: lesen
+
+| Wert | Quelle | Bereich |
+|---|---|---|
+| Drehzahl, Last | `model.status.rpm`, `.load` | 0 bis Höchstdrehzahl, 0–1 |
+| Tempo, Gang, Fahrzustand | `model.status.drive` | m/s, ab 1, `DriveState`; **null** bei stehendem Motor und in „Im Stand“ und „Von Hand“ (`DriveMode.hasDrive`) |
+| GPS, Freigabe, erkannte Lage, laufende Aufzeichnung | `model.phoneStatus`; ob aufgezeichnet werden soll: `model.recordDrives` | nur in „Echte Fahrt“ aktuell |
+| Pedale einer fertigen Fahrt | `model.status.drive?.pedal`, `.brake` | 0–1 |
+| Eingaben und Einstellungen | `model.controls` | siehe `EngineControls`, `DriveSettings` |
+| Motor (Name, Leerlauf, Höchstdrehzahl, Gänge) | `model.controls.profile` | alle Motoren: `EngineProfile.all`; angezeigter Name: `stringResource(profile.label)` |
+| Verlauf der letzten 30 s | `model.history` | rund 10 Werte pro Sekunde |
+| Motortemperatur, Außentemperatur | `model.engineCelsius`, `model.outsideCelsius` | °C; außen **null**, wenn kein Abruf aus den letzten drei Stunden da ist. Dann zeigt „Fahren“ einen Strich, Antippen ruft `model.refreshOutside()` oder fragt nach dem Standort (`rememberLocationRequest`) |
+| Einheiten der Anzeige | `model.speedUnit`, `model.temperatureUnit` | Umrechnung nur über `Units.kt`, gerechnet wird in m/s und °C |
+| Fehler der Tonausgabe | `model.status.error` | Text oder null, muss sichtbar bleiben |
+
+- `status` ändert sich bei jedem Bild. Für Zahlen, die niemand so schnell liest, `calmStatus` verwenden (4-mal pro Sekunde).
+- **Skalen nie fest verdrahten:** Die Höchstdrehzahl liegt je nach Motor bei 3.200 bis 8.500 U/min, die Gangzahl bei 6 bis 8. Hintergrundbilder mit aufgemalter Skala bräuchten eine Fassung je Motor. Beim Motorwechsel kann die Drehzahl kurz über der neuen Skala liegen, die Nadel muss am Ende stehen bleiben.
+
+## Schnittstelle: steuern
+
+| Element | Aufruf |
+|---|---|
+| Gas, Bremse | `model.change { it.copy(pedal = v) }`, `brake = v`, jeweils 0–1 |
+| Motor an/aus | `ignitionOn` umschalten und dabei `pedal` und `brake` auf 0 setzen |
+| Betriebsart, fertige Fahrt | `mode` bzw. `scenario` setzen, ebenfalls Pedale auf 0 |
+| Hoch-/Herunterschalten | `model.shift(1)`, `model.shift(-1)` |
+| Motor wählen | `model.selectProfile(...)`, **nicht** `copy(profile = ...)`: Nur so werden Leistung und Klangregler des Motors geladen |
+| Leistung | `model.changeSettings { it.copy(powerPs = ps) }`, `Vehicle.MIN_PS` bis `MAX_PS` |
+| Übrige Einstellungen | `model.changeSettings { ... }`, Lautstärke über `model.change { it.copy(volume = v) }` |
+| Aufzeichnung echter Fahrten | `model.changeRecordDrives(on)`, nach dem Erteilen der Standortfreigabe `model.updatePhone()` |
+| Titelsong an/aus | `model.changeThemeSong(on)` |
+| Klangregler | `model.tune(parameter, v)`, 0–2, dabei ist 1 der Klang des Profils |
+| Probe-Gangwechsel | `model.previewShift()` beim **Loslassen** von „Schaltruck“ und „Schaltgeräusche“, nicht während des Ziehens |
+
+Gespeichert wird dabei automatisch. Die Oberfläche greift nie selbst auf SharedPreferences, `EngineAudio` oder den Audio-Thread zu.
+
+## Verhalten, das erhalten bleiben muss
+
+- **Gas:** wirkt nur bei eingeschaltetem Motor, sonst ist das Pedal gesperrt und abgeblendet.
+- **Pedale:** federn beim Loslassen auf 0, auch wenn die Geste abgebrochen wird (`finally` in `Pedal`). Sonst gibt der Motor dauerhaft Gas.
+- **Mehrere Finger:** Gas halten und gleichzeitig schalten muss gehen. Jedes Element verfolgt nur seinen eigenen Finger; Gesten nicht zentral für den ganzen Bildschirm abfangen. `Pedal` und `ShiftPaddle` sind die Vorlage.
+- **Schalttasten:** lösen beim Berühren aus, nicht erst beim Loslassen. Sichtbar nur bei `mode == DRIVE` und `controls.driveSettings.manualShift`. Dieser Wert ist bei fertigen und echten Fahrten immer falsch; `controls.settings.manualShift` wäre der falsche.
+- **Fertige Fahrten:** Pedale zeigen nur an und nehmen keine Eingaben an.
+- **Echte Fahrt:** keine Pedale. Ein Fehler der Aufzeichnung (`phoneStatus.recordingError`) muss sichtbar bleiben, ebenso, dass aufgezeichnet wird.
+- **Diesel:** „Schubgurgeln“ ist gesperrt, wenn `profile.afterfire` 0 ist.
+- **Bildschirm:** bleibt an, solange der Motor läuft (`KeepScreenOn`). Beim Verlassen der App stoppt der Motor, außer in „Echte Fahrt“ mit Standortfreigabe (`DriveService`); beim Drehen des Handys läuft er weiter.
+- **Kennzeichnung:** „Simulation“ bleibt auf „Fahren“ deutlich sichtbar, in „Echte Fahrt“ steht dort „GPS-Fahrt“.
+- Keine zusätzlichen Bedientöne: Sie würden den Motorklang überlagern.
+
+## Grafik und Leistung
+
+- Der Klang hat Vorrang. Richtwert auf dem Galaxy A53 ist der jetzige Stand: „Fahren“ mit 60 Bildern pro Sekunde und höchstens vereinzelte Aussetzer (1 in 15 Minuten).
+- Feststehendes (Rahmen, Skala, Leuchteffekte) einmal zeichnen und zwischenspeichern, pro Bild nur Bewegliches: `graphicsLayer { rotationZ = ... }` für Nadeln, `drawWithCache` für Skalen. Werte erst beim Zeichnen lesen, dann entfällt das Neuaufbauen der Oberfläche.
+- Unschärfe, große Schatten und Partikel sparsam einsetzen. `Modifier.blur` und eigene Shader (`RuntimeShader`) gibt es erst ab Android 12 bzw. 13, minSdk 26 braucht dafür eine einfache Variante.
+- Im Zeichnen keine Objekte in Mengen anlegen und keine Bilder laden.
+- `rpm` ist bereits geglättet. Zusätzliche Animation der Nadel macht sie nur träge gegenüber dem Klang.
+- Vektorgrafik (`VectorDrawable`) bevorzugen. Fotos und Texturen als WebP in `drawable-nodpi`, in Anzeigegröße.
+- Leistung im Release-Build beurteilen, Debug-Builds sind deutlich langsamer.
+
+## Layout und Zugänglichkeit
+
+- Auf „Fahren“ sind Pedale und Schalttasten ohne Scrollen erreichbar, auch auf kleinen Bildschirmen, im Querformat und mit großer Systemschrift. Feste Pixelmaße und bildschirmfüllende Bilder mit eingebauten Knöpfen vermeiden.
+- Die App zeichnet bis unter die Systemleisten; die Abstände aus `Scaffold` übernehmen.
+- Tippflächen mindestens 48 dp. Zustände nie nur über Farbe zeigen. Text und Werte als echter Text, nicht als Teil eines Bildes.
+- Selbst gezeichnete Elemente brauchen `semantics` (Beschreibung, Rolle, Aktion) für Vorlesefunktion und Tests.
+
+## Tests und Abnahme
+
+- `TwoFingerShiftTest` sucht nach sichtbaren Texten und Beschreibungen: „Motor starten“, „Motor stoppen“, „Gas“, „Hochschalten“, „Gang 3“, „Gas“ mit Prozentwert und „Gas ▲“. Werden sie geändert, muss der Test mitgeändert werden.
+- Er drückt das Gas nahe der Oberkante und erwartet dort rund 90 %. Ein Pedal mit anderer Geometrie braucht eine angepasste Stelle.
+- Danach prüfen: `.\gradlew :core:test`, die Gerätetests (siehe [README](../README.md)), alle vier Motoren, alle vier Betriebsarten, Hoch- und Querformat, Motorwechsel während der Fahrt, Loslassen aller Pedale.
+
+## Rechte und Übergabe
+
+- Nur eigene oder frei lizenzierte Grafiken und Schriften, Lizenz und Quelle je Datei notieren. Keine Markennamen, Logos oder nachgebauten Originalinstrumente echter Hersteller.
+- Für die Übergabe am einfachsten: ein eigener Git-Branch ab dem aktuellen Stand. Reicht jemand nur Entwürfe ein, werden gebraucht: Bildschirme als Bild, Einzelteile getrennt (Hintergrund, Nadel, Pedal in Ruhe und gedrückt), Farben, Schriften und Maße in dp.

@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:05,000
+You drive electric.
+But the sound?
+It’s awful.
+
+2
+00:00:05,000 --> 00:00:09,000
+Then you need
+FakeMotor.
+
+3
+00:00:09,000 --> 00:00:13,000
+In the app, select
+“Real drive”
+
+4
+00:00:13,000 --> 00:00:20,000
+You hit the pedal.
+The V8 roars.
+
+5
+00:00:20,000 --> 00:00:25,000
+You lift off.
+Just listen.
+
+6
+00:00:25,000 --> 00:00:30,000
+At the charger…
+Eight cylinders
+to go, please.
+

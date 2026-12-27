@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Deutsch; alle anderen Sprachen bekommen values/strings.xml -->
+<resources>
+
+    <!-- Bildschirme -->
+    <string name="screen_drive">Fahren</string>
+    <string name="screen_sound">Klang</string>
+    <string name="screen_settings">Setup</string>
+    <string name="screen_diagnostics">Diagnose</string>
+    <string name="screen_info">Info</string>
+
+    <!-- Motoren und Betriebsarten -->
+    <string name="engine_classic_v8">V8 klassisch</string>
+    <string name="engine_sport_v8">V8 Sport</string>
+    <string name="engine_diesel_pickup">Diesel-Pickup</string>
+    <string name="engine_rumble_v8">V8 Grollen</string>
+    <string name="mode_drive">Fahren</string>
+    <string name="mode_real">Echte Fahrt</string>
+    <string name="mode_rev">Im Stand</string>
+    <string name="mode_manual">Von Hand</string>
+    <string name="trip">FAHRT</string>
+    <string name="trip_self">Selbst fahren</string>
+    <string name="trip_city">Stadtverkehr</string>
+    <string name="trip_full_throttle">Vollgas aus dem Stand</string>
+    <string name="trip_country">Landstraße mit Überholen</string>
+    <string name="trip_highway">Autobahn</string>
+    <string name="trip_tunnel">Tunnel ohne GPS</string>
+    <string name="badge_simulation">SIMULATION</string>
+    <string name="badge_gps">GPS-FAHRT</string>
+
+    <!-- Fahrzustände -->
+    <string name="state_idle">Leerlauf</string>
+    <string name="state_accelerating">Beschleunigen</string>
+    <string name="state_accelerating_short">Beschl.</string>
+    <string name="state_cruising">Halten</string>
+    <string name="state_coasting">Schub</string>
+    <string name="state_braking">Bremsen</string>
+
+    <!-- Werte und Einheiten -->
+    <string name="value_power">%1$s PS</string>
+    <string name="value_rpm">%1$s U/min</string>
+    <string name="unit_rpm">U/MIN</string>
+    <string name="value_gear">Gang %1$s</string>
+    <string name="value_load">Last %1$s</string>
+    <string name="volume">Lautstärke</string>
+    <string name="power">Leistung</string>
+    <string name="rpm">Drehzahl</string>
+    <string name="load">Last</string>
+    <string name="temperature_outside">AUSSEN</string>
+    <string name="fetch_outside">Außentemperatur abrufen</string>
+    <string name="temperature_engine">MOTOR</string>
+    <string name="time_to_100">0–%1$s in etwa %2$.1f s</string>
+    <string name="time_to_100_never">Erreicht %1$s kaum</string>
+    <string name="on_running">läuft</string>
+    <string name="off">aus</string>
+    <string name="available">verfügbar</string>
+    <string name="no_reception">kein Empfang</string>
+
+    <!-- Bedienung -->
+    <string name="engine_start">Motor starten</string>
+    <string name="engine_stop">Motor stoppen</string>
+    <string name="engine_off">Motor aus</string>
+    <string name="pedal_brake">Bremse</string>
+    <string name="pedal_gas">Gas</string>
+    <string name="pedal_tap">Kurz drücken</string>
+    <string name="shift_automatic">Automatik</string>
+    <string name="shift_manual">Hand</string>
+    <string name="shift_up">Hochschalten</string>
+    <string name="shift_down">Herunterschalten</string>
+    <string name="logo">M24-Logo</string>
+    <string name="skip">Überspringen</string>
+
+    <!-- Echte Fahrt -->
+    <string name="gps_no_permission">keine Freigabe</string>
+    <string name="gps_switched_off">im Handy ausgeschaltet</string>
+    <string name="gps_searching">wird gesucht …</string>
+    <string name="sensors_active">%1$s · Sensoren aktiv</string>
+    <string name="recording_running">Aufzeichnung läuft, %1$s kB</string>
+    <string name="record_drives">Weg und Sensoren aufzeichnen</string>
+    <string name="recording_failed">Aufzeichnung fehlgeschlagen</string>
+    <string name="grant_location">Genauen Standort freigeben</string>
+    <string name="grant_location_settings">Genauen Standort in Einstellungen freigeben</string>
+    <string name="notification_title">Echte Fahrt läuft</string>
+    <string name="notification_text">Der Motor folgt GPS und Sensoren.</string>
+
+    <!-- Tonausgabe -->
+    <string name="output_speaker">Handylautsprecher</string>
+    <string name="output_bluetooth">Bluetooth</string>
+    <string name="output_wired">Kabel</string>
+    <string name="output_other">Anderes Gerät (Typ %1$s)</string>
+    <string name="audio_failed">Audio-Ausgabe fehlgeschlagen: %1$s</string>
+    <string name="audio_format">Format wird nicht unterstützt</string>
+    <string name="audio_not_ready">AudioTrack nicht bereit</string>
+    <string name="audio_write_error">Schreibfehler %1$d</string>
+
+    <!-- Bildschirm „Klang“ -->
+    <string name="sound_exhaust_pitch">Tonlage</string>
+    <string name="sound_exhaust_pitch_hint">Großer, tiefer Auspuff – kleiner, heller Auspuff</string>
+    <string name="sound_burble">Blubbern</string>
+    <string name="sound_burble_hint">Gleichmäßig – blubbernd</string>
+    <string name="sound_overrun">Schubgurgeln</string>
+    <string name="sound_overrun_hint">Beim Gaswegnehmen: aus – Gurgeln und Knallen</string>
+    <string name="sound_roughness">Unruhe</string>
+    <string name="sound_roughness_hint">Runder Lauf – zufällig schwankende Zündungen</string>
+    <string name="sound_hardness">Härte</string>
+    <string name="sound_hardness_hint">Weiche – knackige Zündimpulse</string>
+    <string name="sound_brightness">Helligkeit</string>
+    <string name="sound_brightness_hint">Gedämpft – offen</string>
+    <string name="sound_bass">Bass</string>
+    <string name="sound_bass_hint">Schlank – kräftig</string>
+    <string name="sound_resonance">Resonanz</string>
+    <string name="sound_resonance_hint">Trocken – röhrend</string>
+    <string name="sound_distortion">Aggressivität</string>
+    <string name="sound_distortion_hint">Zahm – übersteuert und kräftig</string>
+    <string name="sound_air_noise">Luftrauschen</string>
+    <string name="sound_air_noise_hint">Sauber – fauchend, beim Diesel auch Turbopfeifen</string>
+    <string name="sound_no_effect">Bei diesem Motor ohne Wirkung</string>
+    <string name="sound_reset" formatted="false">Alles auf 100 %</string>
+    <string name="sound_manual">Drehzahl und Last sind von Hand eingestellt (Fahren).</string>
+    <string name="sound_real">Drehzahl und Last folgen der echten Fahrt. Zum Probieren unter „Fahren“ auf „Im Stand“ wechseln.</string>
+
+    <!-- Bildschirm „Setup“ -->
+    <string name="section_engine">Motor</string>
+    <string name="theme_song">Titelsong bei Motor aus</string>
+    <string name="section_units">Einheiten</string>
+    <string name="section_gearbox">Getriebe</string>
+    <string name="manual_shift">Von Hand schalten</string>
+    <string name="shift_strength">Schaltruck</string>
+    <string name="shift_sound">Schaltgeräusche</string>
+    <string name="section_reaction">Reaktion</string>
+    <string name="response">Ansprechverhalten</string>
+    <string name="brake_threshold">Bremsen erkennen ab</string>
+    <string name="section_output">Tonausgabe</string>
+    <string name="section_simulation">Simulation</string>
+    <string name="sim_gps">GPS verfügbar</string>
+    <string name="sim_gps_delay">GPS-Verzögerung</string>
+    <string name="sim_gps_noise">GPS-Rauschen</string>
+    <string name="sim_acceleration_noise">Beschleunigungsrauschen</string>
+    <string name="sim_sound_delay">Zusätzliche Tonverzögerung</string>
+    <string name="reset">Auf Standard zurücksetzen</string>
+    <string name="reset_title">Einstellungen zurücksetzen?</string>
+    <string name="reset_text">Die Klangregler bleiben unverändert.</string>
+    <string name="reset_confirm">Zurücksetzen</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="output_actual">Der Ton läuft gerade über: %1$s</string>
+    <string name="style_comfort">Komfort</string>
+    <string name="style_normal">Normal</string>
+    <string name="style_sport">Sport</string>
+
+    <!-- Bildschirm „Diagnose“ -->
+    <string name="phone_sensors">Handysensoren</string>
+    <string name="mount">Lage im Auto</string>
+    <string name="gps_speed">GPS-Tempo</string>
+    <string name="speed_accuracy">Tempo genau auf</string>
+    <string name="recording">Aufzeichnung</string>
+    <string name="section_audio_engine">Ton und Motor</string>
+    <string name="audio_output">Ausgabe</string>
+    <string name="audio_buffer">Audiopuffer</string>
+    <string name="underruns">Aussetzer</string>
+    <string name="engine_temperature">Motortemperatur</string>
+    <string name="outside_temperature">Außentemperatur</string>
+    <string name="firing_frequency">Zündfrequenz</string>
+    <string name="sample_rate">Abtastrate</string>
+    <string name="mount_known">erkannt</string>
+    <string name="mount_learning">wird gelernt, nur GPS</string>
+    <string name="recording_value">läuft, %1$s kB</string>
+    <string name="chart_empty">Noch keine Fahrt aufgezeichnet. Starte auf „Fahren“ den Motor und fahre los.</string>
+    <string name="chart_window">Letzte 30 Sekunden</string>
+    <string name="chart_ago">Vor %1$.1f s</string>
+    <string name="chart_hold">Anhalten</string>
+    <string name="chart_resume">Weiter</string>
+    <string name="chart_true">wahr</string>
+    <string name="chart_estimated">geschätzt</string>
+    <string name="chart_speed">Tempo in %1$s</string>
+    <string name="chart_gps_lost">" · grau: kein GPS"</string>
+    <string name="chart_lateral">quer</string>
+    <string name="chart_longitudinal">längs</string>
+    <string name="chart_acceleration">Beschleunigung in m/s²</string>
+    <string name="chart_rpm">Drehzahl in U/min</string>
+    <string name="chart_load" formatted="false">Last in %</string>
+    <string name="chart_gear">Gang</string>
+    <string name="chart_state">Fahrzustand: %1$s</string>
+    <string name="chart_start">vor 30 s</string>
+    <string name="chart_now">jetzt</string>
+    <string name="chart_held">angehalten</string>
+
+    <!-- Bildschirm „Info“ -->
+    <string name="info_intro">Künstlicher Motorklang fürs Handy. Die Fahrten sind simuliert, oder der Motor folgt in „Echte Fahrt“ dem eigenen Auto. Nur dort liest die App den genauen Standort und die Sensoren. Hast du den ungefähren Standort freigegeben, geht er bei jedem Motorstart, auf etwa 1 km gerundet, an den Wetterdienst Open-Meteo. Sonst verlässt nichts das Handy.</string>
+    <string name="info_features">Das Besondere</string>
+    <string name="feature_sound_title">Jede Zündung einzeln berechnet</string>
+    <string name="feature_sound">Kein Abspielen von Aufnahmen: Der Klang entsteht in Echtzeit aus jeder einzelnen Zündung, mit Auspuffresonanz, Schubgurgeln, Dieselnageln und Turbopfeifen.</string>
+    <string name="feature_real_title">Dein Auto spielt mit</string>
+    <string name="feature_real">In „Echte Fahrt“ wird aus GPS, Beschleunigungssensor und Gyroskop ein V8 mit Gängen, Kickdown und Zwischengas. Die App lernt selbst, wie das Handy im Auto sitzt, und braucht keinen Adapter.</string>
+    <string name="feature_brake_title">Bremsen bis zum Quietschen</string>
+    <string name="feature_brake">Jedes virtuelle Auto bremst nach seiner Art. An der Haftgrenze quietschen die Reifen, ebenfalls live berechnet.</string>
+    <string name="feature_cold_title">Kaltstart mit echtem Wetter</string>
+    <string name="feature_cold">Der Motor startet mit der Außentemperatur vor Ort. Kalt läuft er unruhig und dreht höher, warm wird er rund.</string>
+    <string name="feature_heat_title">Ein Motor mit Gedächtnis</string>
+    <string name="feature_heat">Drehzahl und Last heizen, Thermostat, Fahrtwind und Lüfter kühlen. Abgestellt kühlt er über Stunden aus, auch wenn die App geschlossen ist.</string>
+    <string name="feature_power_title">50 bis 1.000 PS</string>
+    <string name="feature_power">Mehr Leistung macht das virtuelle Auto wirklich schneller. Die Zeit für den Sprint wird sofort neu berechnet.</string>
+    <string name="feature_tuning_title">Zehn Klangregler</string>
+    <string name="feature_tuning">Von Blubbern bis Aggressivität, alle wirken sofort, und jeder Motor merkt sich seine eigene Abstimmung.</string>
+    <string name="feature_polite_title">Gut erzogen</string>
+    <string name="feature_polite">Er läuft neben Navigation und Musik weiter, wird bei Ansagen leiser und verstummt bei Anrufen.</string>
+    <string name="feature_scope_title">Blick unter die Haube</string>
+    <string name="feature_scope">Die Diagnose zeichnet Tempo, Beschleunigung, Drehzahl, Last und Gang der letzten 30 Sekunden live auf.</string>
+    <string name="feature_free_title">Ohne Konto und Werbung</string>
+    <string name="feature_free">Einfach starten. Und solange der Motor aus ist, läuft der eigene Titelsong.</string>
+    <string name="info_sensors">Echte Sensoren, echte Physik</string>
+    <string name="sensor_fusion_title">Drei Sensoren, ein Fahrgefühl</string>
+    <string name="sensor_fusion">In „Echte Fahrt“ verschmelzen GPS, Beschleunigungssensor und Gyroskop zu einem Bild deiner Fahrt. GPS allein käme zu selten und zu spät. Die Bewegungssensoren liefern rund 50 Werte pro Sekunde, so folgt der Motor deinem Gasfuß viel schneller.</string>
+    <string name="sensor_gps_title">GPS</string>
+    <string name="sensor_gps">Liefert das wahre Tempo und hält die anderen Sensoren auf Kurs. Die App gleicht seine Verspätung aus und überbrückt Tunnel.</string>
+    <string name="sensor_acceleration_title">Beschleunigungssensor: längs und quer</string>
+    <string name="sensor_acceleration">Längs zeigt er Gasgeben und Bremsen, daraus werden Last, Kickdown und Zwischengas. Quer spürt er die Kurve: Bei flotter Kurvenfahrt schaltet die Automatik nicht unnötig hoch.</string>
+    <string name="sensor_gyroscope_title">Gyroskop</string>
+    <string name="sensor_gyroscope">Verfolgt die Lage des Handys und jede Kurvendrehung. So trennt die App Erdanziehung, Längs- und Querbeschleunigung und findet selbst heraus, wo vorn ist, egal wie das Handy eingebaut ist.</string>
+    <string name="sensor_hill_title">Berge zählen mit</string>
+    <string name="sensor_hill">Aus der Neigung erkennt die App Steigungen. Bergauf arbeitet der Motor bei gleichem Tempo hörbar härter.</string>
+    <string name="sensor_weather_title">Temperatur</string>
+    <string name="sensor_weather">Die Außentemperatur kommt vom Wetterdienst für deinen Ort, der ungefähre Standort über WLAN und Mobilfunk genügt. Daraus berechnet die App laufend die Motortemperatur, vom Kaltstart bis zum anlaufenden Lüfter.</string>
+    <string name="sensor_recorder_title">Fahrtenschreiber</string>
+    <string name="sensor_recorder">Wenn du es einschaltest, zeichnet die App alle Messwerte auf, dazu Magnetfeld, Luftdruck und Schwerkraft, soweit dein Handy sie misst. Die Aufzeichnung bleibt auf dem Handy.</string>
+    <string name="guide_start_title">Losfahren</string>
+    <string name="guide_start">Unter „Fahren“ den Motor starten und das Gaspedal berühren. Je weiter oben der Finger liegt, desto mehr Gas. Beim Loslassen geht das Pedal auf null.</string>
+    <string name="guide_engine_title">Motor und Leistung</string>
+    <string name="guide_engine">Oben links auf den Motornamen tippen: V8 klassisch, V8 Sport, Diesel-Pickup oder V8 Grollen, dazu die PS.</string>
+    <string name="guide_trip_title">Zurücklehnen</string>
+    <string name="guide_trip">Bei „Fahrt“ statt „Selbst fahren“ eine fertige Fahrt wählen, zum Beispiel Stadtverkehr oder Autobahn.</string>
+    <string name="guide_shift_title">Selbst schalten</string>
+    <string name="guide_shift">Neben „Selbst fahren“ von „Automatik“ auf „Hand“ stellen. Dann liegen + und − zwischen Bremse und Gas. Fertige und echte Fahrten schalten immer automatisch.</string>
+    <string name="guide_neutral_title">Im Stand und von Hand</string>
+    <string name="guide_neutral">„Im Stand“ dreht nur den Motor hoch. „Von Hand“ stellt Drehzahl und Last fest ein.</string>
+    <string name="guide_real_title">Echte Fahrt</string>
+    <string name="guide_real">Handy fest einbauen, die Lage ist egal. Standort freigeben, auf GPS-Empfang warten, Motor starten und losfahren. Nach etwa einer Minute Fahrt erscheint „Sensoren aktiv“, dann reagiert der Motor schneller.</string>
+    <string name="guide_temperature_title">Temperaturen</string>
+    <string name="guide_temperature">Oben neben dem Drehzahlmesser. Die Motortemperatur ist berechnet: Sie beginnt bei der Außentemperatur, steigt mit Drehzahl und Last und sinkt bei ausgeschaltetem Motor über Stunden. Ein kalter Motor läuft unruhiger. Die Außentemperatur kommt bei jedem Motorstart aus dem Internet, dafür reicht der ungefähre Standort. Steht dort ein Strich, tippe ihn an. Der Wert bleibt bis zu drei Stunden stehen. °C oder °F und km/h oder mph wählst du unter „Setup“.</string>
+    <string name="guide_road_title">Unterwegs</string>
+    <string name="guide_road">Nach dem Motorstart darf der Bildschirm aus oder die Navigation offen sein. „Motor stoppen“ steht auch in der Benachrichtigung. Bei Ansagen wird der Motor leiser, bei Anrufen stumm.</string>
+    <string name="guide_record_title">Fahrt aufzeichnen</string>
+    <string name="guide_record">„Weg und Sensoren aufzeichnen“ speichert die echte Fahrt samt gefahrenem Weg auf dem Handy. Ab Werk ist das aus.</string>
+    <string name="guide_sound_title">Klang anpassen</string>
+    <string name="guide_sound" formatted="false">Unter „Klang“ wirken alle Regler sofort. „Alles auf 100 %“ stellt den Klang des Motors wieder her.</string>
+    <string name="guide_song_title">Titelsong</string>
+    <string name="guide_song">Er läuft, solange der Motor aus ist. Abschalten lässt er sich unter „Setup“.</string>
+    <string name="info_safety">Vor der Fahrt einstellen, unterwegs nur als Beifahrer bedienen. Warnsignale müssen hörbar bleiben.</string>
+    <string name="info_credits">Entwickelt im Vibe-Coding mit Claude Code (Anthropic) und Codex (OpenAI).</string>
+    <string name="info_song_credit">Titelsong erstellt mit Suno.</string>
+    <string name="info_weather_credit">Wetterdaten von Open-Meteo.com (CC BY 4.0).</string>
+    <string name="info_guide">Kurzanleitung</string>
+    <string name="info_credits_title">Credits</string>
+    <string name="info_technology">Technik</string>
+    <string name="info_language">Sprache</string>
+    <string name="info_interface">Oberfläche</string>
+    <string name="info_android">ab Version 8.0</string>
+    <string name="info_version">Version %1$s</string>
+    <string name="info_technology_note">Der Motorklang wird in Echtzeit berechnet, ohne Aufnahmen. Auch die Grafik ist gezeichnet, ohne Bilddateien.</string>
+</resources>

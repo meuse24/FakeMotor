@@ -1,0 +1,7 @@
+<!-- Drehzahlmesser; die Statusleiste zeigt nur die Form, keine Farben. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round" android:pathData="M4.9,18.1 A9,9 0 1,1 19.1,18.1" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round" android:pathData="M12,13 L16,8.5" />
+</vector>

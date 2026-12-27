@@ -1,0 +1,9 @@
+<resources>
+    <!-- Dunkler Systemstart, damit er ohne Helligkeitssprung in den eigenen Startbildschirm übergeht. -->
+    <style name="Theme.FakeMotor" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="android:windowSplashScreenBackground">#090C10</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#090C10</item>
+    </style>
+</resources>

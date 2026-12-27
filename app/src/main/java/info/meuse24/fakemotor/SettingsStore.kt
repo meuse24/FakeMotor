@@ -1,0 +1,151 @@
+package info.meuse24.fakemotor
+
+import android.content.Context
+import android.content.SharedPreferences
+import info.meuse24.fakemotor.core.DriveSettings
+import info.meuse24.fakemotor.core.DriveStyle
+import info.meuse24.fakemotor.core.EngineControls
+import info.meuse24.fakemotor.core.EngineProfile
+import info.meuse24.fakemotor.core.EngineTemperature
+import info.meuse24.fakemotor.core.SensorErrors
+import info.meuse24.fakemotor.core.SoundParameter
+import info.meuse24.fakemotor.core.SoundTuning
+
+/**
+ * Speichert alle Einstellungen samt Klangreglern.
+ *
+ * @param filePrefix trennt Tests von den echten Einstellungen
+ */
+class SettingsStore(private val context: Context, private val filePrefix: String = "") {
+    private val prefs = open("settings")
+
+    fun loadOutput() = prefs.enum("output", OutputChoice.SPEAKER)
+
+    fun loadControls(): EngineControls {
+        val default = EngineControls()
+        val drive = default.settings
+        val errors = drive.sensorErrors
+        val profileId = prefs.getString("profile", null)
+        val profile = EngineProfile.all.firstOrNull { it.id == profileId } ?: default.profile
+        return EngineControls(
+            profile = profile,
+            tuning = loadTuning(profile),
+            volume = prefs.getFloat("volume", default.volume),
+            soundDelaySeconds = prefs.getFloat("soundDelay", default.soundDelaySeconds),
+            settings = DriveSettings(
+                powerPs = loadPower(profile),
+                style = prefs.enum("style", drive.style),
+                manualShift = prefs.getBoolean("manualShift", drive.manualShift),
+                shiftStrength = prefs.getFloat("shiftStrength", drive.shiftStrength),
+                shiftSound = prefs.getFloat("shiftSound", drive.shiftSound),
+                response = prefs.getFloat("response", drive.response),
+                brakeThreshold = prefs.getFloat("brakeThreshold", drive.brakeThreshold),
+                sensorErrors = SensorErrors(
+                    gpsDelaySeconds = prefs.getFloat("gpsDelay", errors.gpsDelaySeconds),
+                    gpsNoiseMps = prefs.getFloat("gpsNoise", errors.gpsNoiseMps),
+                    accelerationNoise = prefs.getFloat("accelerationNoise", errors.accelerationNoise),
+                    gpsEnabled = prefs.getBoolean("gpsEnabled", errors.gpsEnabled),
+                ),
+            ),
+        )
+    }
+
+    fun loadThemeSong() = prefs.getBoolean("themeSong", true)
+
+    fun saveThemeSong(on: Boolean) = prefs.edit().putBoolean("themeSong", on).apply()
+
+    /** Ab Werk aus, weil die Aufzeichnung den gefahrenen Weg enthält. */
+    fun loadRecordDrives() = prefs.getBoolean("recordDrives", false)
+
+    fun saveRecordDrives(on: Boolean) = prefs.edit().putBoolean("recordDrives", on).apply()
+
+    fun loadSpeedUnit() = prefs.enum("speedUnit", SpeedUnit.KMH)
+
+    fun saveSpeedUnit(unit: SpeedUnit) = prefs.edit().putString("speedUnit", unit.name).apply()
+
+    fun loadTemperatureUnit() = prefs.enum("temperatureUnit", TemperatureUnit.CELSIUS)
+
+    fun saveTemperatureUnit(unit: TemperatureUnit) = prefs.edit().putString("temperatureUnit", unit.name).apply()
+
+    /** Vom Wetterdienst gemeldete Außentemperatur in °C samt Abrufzeit. */
+    fun saveWeather(celsius: Float) = prefs.edit()
+        .putFloat("weatherCelsius", celsius)
+        .putLong("weatherMillis", System.currentTimeMillis())
+        .apply()
+
+    /** Letzte abgerufene Außentemperatur oder null, wenn es keine gibt oder sie veraltet ist. */
+    fun loadWeather(): Float? {
+        val age = System.currentTimeMillis() - prefs.getLong("weatherMillis", 0)
+        return if (age in 0..WEATHER_MAX_AGE_MILLIS) prefs.getFloat("weatherCelsius", 0f) else null
+    }
+
+    /** Damit der Motor nach einem kurzen Halt noch warm ist, auch wenn die App beendet wurde. */
+    fun saveTemperature(temperature: EngineTemperature) = prefs.edit()
+        .putFloat("engineCelsius", temperature.celsius)
+        .putFloat("outsideCelsius", temperature.outside)
+        .putLong("temperatureMillis", System.currentTimeMillis())
+        .apply()
+
+    /** Motortemperatur nach dem Auskühlen seit dem letzten Speichern. */
+    fun loadTemperature() = EngineTemperature().apply {
+        if (!prefs.contains("temperatureMillis")) return@apply
+        restore(prefs.getFloat("engineCelsius", celsius), prefs.getFloat("outsideCelsius", outside))
+        rest((System.currentTimeMillis() - prefs.getLong("temperatureMillis", 0)) / 1000f)
+    }
+
+    /** Jeder Motor hat seine eigene Leistung; null bedeutet Leistung ab Werk. */
+    fun loadPower(profile: EngineProfile): Float? =
+        if (prefs.contains(powerKey(profile))) prefs.getFloat(powerKey(profile), 0f) else null
+
+    fun resetPower() = prefs.edit().apply { EngineProfile.all.forEach { remove(powerKey(it)) } }.apply()
+
+    private fun powerKey(profile: EngineProfile) = "power-${profile.id}"
+
+    fun save(controls: EngineControls, output: OutputChoice) {
+        val drive = controls.settings
+        val errors = drive.sensorErrors
+        prefs.edit()
+            .putString("output", output.name)
+            .putString("profile", controls.profile.id)
+            .apply { drive.powerPs?.let { putFloat(powerKey(controls.profile), it) } }
+            .putFloat("volume", controls.volume)
+            .putFloat("soundDelay", controls.soundDelaySeconds)
+            .putString("style", drive.style.name)
+            .putBoolean("manualShift", drive.manualShift)
+            .putFloat("shiftStrength", drive.shiftStrength)
+            .putFloat("shiftSound", drive.shiftSound)
+            .putFloat("response", drive.response)
+            .putFloat("brakeThreshold", drive.brakeThreshold)
+            .putFloat("gpsDelay", errors.gpsDelaySeconds)
+            .putFloat("gpsNoise", errors.gpsNoiseMps)
+            .putFloat("accelerationNoise", errors.accelerationNoise)
+            .putBoolean("gpsEnabled", errors.gpsEnabled)
+            .apply()
+    }
+
+    /** Jeder Motor hat seine eigenen Klangregler. */
+    fun loadTuning(profile: EngineProfile): SoundTuning {
+        val saved = tuningPrefs(profile)
+        return SoundParameter.entries.fold(SoundTuning()) { tuning, parameter ->
+            tuning.with(parameter, saved.getFloat(parameter.name, SoundTuning.NEUTRAL))
+        }
+    }
+
+    fun saveTuning(profile: EngineProfile, parameter: SoundParameter, value: Float) =
+        tuningPrefs(profile).edit().putFloat(parameter.name, value).apply()
+
+    fun resetTuning(profile: EngineProfile) = tuningPrefs(profile).edit().clear().apply()
+
+    /** Der klassische V8 war zuerst da und nutzt weiter die Datei ohne Zusatz. */
+    private fun tuningPrefs(profile: EngineProfile) =
+        open(if (profile === EngineProfile.ClassicV8) "tuning" else "tuning-${profile.id}")
+
+    private fun open(name: String) = context.getSharedPreferences(filePrefix + name, Context.MODE_PRIVATE)
+
+    private companion object {
+        const val WEATHER_MAX_AGE_MILLIS = 3 * 60 * 60 * 1000L
+    }
+
+    private inline fun <reified T : Enum<T>> SharedPreferences.enum(key: String, default: T): T =
+        enumValues<T>().firstOrNull { it.name == getString(key, null) } ?: default
+}

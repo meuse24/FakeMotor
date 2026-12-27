@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Englisch: gilt für alle Sprachen außer Deutsch (values-de) -->
+<resources>
+    <string name="app_name" translatable="false">M24 FakeMotor</string>
+
+    <!-- Bildschirme -->
+    <string name="screen_drive">Drive</string>
+    <string name="screen_sound">Sound</string>
+    <string name="screen_settings">Setup</string>
+    <string name="screen_diagnostics">Diagnostics</string>
+    <string name="screen_info">Info</string>
+
+    <!-- Motoren und Betriebsarten -->
+    <string name="engine_classic_v8">Classic V8</string>
+    <string name="engine_sport_v8">Sport V8</string>
+    <string name="engine_diesel_pickup">Diesel pickup</string>
+    <string name="engine_rumble_v8">Rumble V8</string>
+    <string name="mode_drive">Drive</string>
+    <string name="mode_real">Real drive</string>
+    <string name="mode_rev">Neutral</string>
+    <string name="mode_manual">Manual</string>
+    <string name="trip">TRIP</string>
+    <string name="trip_self">Drive yourself</string>
+    <string name="trip_city">City traffic</string>
+    <string name="trip_full_throttle">Full throttle from standstill</string>
+    <string name="trip_country">Country road, overtaking</string>
+    <string name="trip_highway">Highway</string>
+    <string name="trip_tunnel">Tunnel without GPS</string>
+    <string name="badge_simulation">SIMULATION</string>
+    <string name="badge_gps">GPS DRIVE</string>
+
+    <!-- Fahrzustände -->
+    <string name="state_idle">Idle</string>
+    <string name="state_accelerating">Accelerating</string>
+    <string name="state_accelerating_short">Accel.</string>
+    <string name="state_cruising">Cruising</string>
+    <string name="state_coasting">Coasting</string>
+    <string name="state_braking">Braking</string>
+
+    <!-- Werte und Einheiten -->
+    <string name="value_power">%1$s hp</string>
+    <string name="value_rpm">%1$s rpm</string>
+    <string name="unit_rpm">RPM</string>
+    <string name="value_gear">Gear %1$s</string>
+    <string name="value_load">Load %1$s</string>
+    <string name="volume">Volume</string>
+    <string name="power">Power</string>
+    <string name="rpm">Engine speed</string>
+    <string name="load">Load</string>
+    <string name="temperature_outside">OUTSIDE</string>
+    <string name="fetch_outside">Get outside temperature</string>
+    <string name="temperature_engine">ENGINE</string>
+    <string name="time_to_100">0–%1$s in about %2$.1f s</string>
+    <string name="time_to_100_never">Barely reaches %1$s</string>
+    <string name="on_running">running</string>
+    <string name="off">off</string>
+    <string name="available">available</string>
+    <string name="no_reception">no signal</string>
+
+    <!-- Bedienung -->
+    <string name="engine_start">Start engine</string>
+    <string name="engine_stop">Stop engine</string>
+    <string name="engine_off">Engine off</string>
+    <string name="pedal_brake">Brake</string>
+    <string name="pedal_gas">Gas</string>
+    <string name="pedal_tap">Press briefly</string>
+    <string name="shift_automatic">Automatic</string>
+    <string name="shift_manual">Manual</string>
+    <string name="shift_up">Shift up</string>
+    <string name="shift_down">Shift down</string>
+    <string name="logo">M24 logo</string>
+    <string name="skip">Skip</string>
+
+    <!-- Echte Fahrt -->
+    <string name="gps_no_permission">no permission</string>
+    <string name="gps_switched_off">switched off on the phone</string>
+    <string name="gps_searching">searching …</string>
+    <string name="sensors_active">%1$s · Sensors active</string>
+    <string name="recording_running">Recording, %1$s kB</string>
+    <string name="record_drives">Record route and sensors</string>
+    <string name="recording_failed">Recording failed</string>
+    <string name="grant_location">Allow precise location</string>
+    <string name="grant_location_settings">Allow precise location in settings</string>
+    <string name="notification_title">Real drive running</string>
+    <string name="notification_text">The engine follows GPS and sensors.</string>
+
+    <!-- Tonausgabe -->
+    <string name="output_speaker">Phone speaker</string>
+    <string name="output_bluetooth">Bluetooth</string>
+    <string name="output_wired">Wired</string>
+    <string name="output_other">Other device (type %1$s)</string>
+    <string name="audio_failed">Audio output failed: %1$s</string>
+    <string name="audio_format">format not supported</string>
+    <string name="audio_not_ready">AudioTrack not ready</string>
+    <string name="audio_write_error">write error %1$d</string>
+
+    <!-- Bildschirm „Klang“ -->
+    <string name="sound_exhaust_pitch">Pitch</string>
+    <string name="sound_exhaust_pitch_hint">Big, deep exhaust – small, bright exhaust</string>
+    <string name="sound_burble">Burble</string>
+    <string name="sound_burble_hint">Even – burbling</string>
+    <string name="sound_overrun">Overrun</string>
+    <string name="sound_overrun_hint">Off the gas: silent – gurgling and popping</string>
+    <string name="sound_roughness">Roughness</string>
+    <string name="sound_roughness_hint">Smooth – randomly varying ignition</string>
+    <string name="sound_hardness">Hardness</string>
+    <string name="sound_hardness_hint">Soft – crisp ignition pulses</string>
+    <string name="sound_brightness">Brightness</string>
+    <string name="sound_brightness_hint">Muffled – open</string>
+    <string name="sound_bass">Bass</string>
+    <string name="sound_bass_hint">Lean – powerful</string>
+    <string name="sound_resonance">Resonance</string>
+    <string name="sound_resonance_hint">Dry – roaring</string>
+    <string name="sound_distortion">Aggression</string>
+    <string name="sound_distortion_hint">Tame – overdriven and strong</string>
+    <string name="sound_air_noise">Air noise</string>
+    <string name="sound_air_noise_hint">Clean – hissing, diesel also turbo whistle</string>
+    <string name="sound_no_effect">No effect on this engine</string>
+    <string name="sound_reset" formatted="false">All to 100 %</string>
+    <string name="sound_manual">Engine speed and load are set manually (Drive).</string>
+    <string name="sound_real">Engine speed and load follow the real drive. To experiment, switch to “Neutral” under “Drive”.</string>
+
+    <!-- Bildschirm „Setup“ -->
+    <string name="section_engine">Engine</string>
+    <string name="theme_song">Theme song when engine is off</string>
+    <string name="section_units">Units</string>
+    <string name="section_gearbox">Gearbox</string>
+    <string name="manual_shift">Shift manually</string>
+    <string name="shift_strength">Shift jolt</string>
+    <string name="shift_sound">Shift sounds</string>
+    <string name="section_reaction">Response</string>
+    <string name="response">Responsiveness</string>
+    <string name="brake_threshold">Detect braking from</string>
+    <string name="section_output">Audio output</string>
+    <string name="section_simulation">Simulation</string>
+    <string name="sim_gps">GPS available</string>
+    <string name="sim_gps_delay">GPS delay</string>
+    <string name="sim_gps_noise">GPS noise</string>
+    <string name="sim_acceleration_noise">Acceleration noise</string>
+    <string name="sim_sound_delay">Additional audio delay</string>
+    <string name="reset">Reset to defaults</string>
+    <string name="reset_title">Reset settings?</string>
+    <string name="reset_text">The sound sliders stay unchanged.</string>
+    <string name="reset_confirm">Reset</string>
+    <string name="cancel">Cancel</string>
+    <string name="output_actual">Audio is currently playing through: %1$s</string>
+    <string name="style_comfort">Comfort</string>
+    <string name="style_normal">Normal</string>
+    <string name="style_sport">Sport</string>
+
+    <!-- Bildschirm „Diagnose“ -->
+    <string name="phone_sensors">Phone sensors</string>
+    <string name="mount">Position in the car</string>
+    <string name="gps_speed">GPS speed</string>
+    <string name="speed_accuracy">Speed accurate to</string>
+    <string name="recording">Recording</string>
+    <string name="section_audio_engine">Audio and engine</string>
+    <string name="audio_output">Output</string>
+    <string name="audio_buffer">Audio buffer</string>
+    <string name="underruns">Dropouts</string>
+    <string name="engine_temperature">Engine temperature</string>
+    <string name="outside_temperature">Outside temperature</string>
+    <string name="firing_frequency">Firing frequency</string>
+    <string name="sample_rate">Sample rate</string>
+    <string name="mount_known">detected</string>
+    <string name="mount_learning">learning, GPS only</string>
+    <string name="recording_value">running, %1$s kB</string>
+    <string name="chart_empty">No drive yet. Start the engine under “Drive” and set off.</string>
+    <string name="chart_window">Last 30 seconds</string>
+    <string name="chart_ago">%1$.1f s ago</string>
+    <string name="chart_hold">Pause</string>
+    <string name="chart_resume">Resume</string>
+    <string name="chart_true">actual</string>
+    <string name="chart_estimated">estimated</string>
+    <string name="chart_speed">Speed in %1$s</string>
+    <string name="chart_gps_lost">" · gray: no GPS"</string>
+    <string name="chart_lateral">lateral</string>
+    <string name="chart_longitudinal">longitudinal</string>
+    <string name="chart_acceleration">Acceleration in m/s²</string>
+    <string name="chart_rpm">Engine speed in rpm</string>
+    <string name="chart_load" formatted="false">Load in %</string>
+    <string name="chart_gear">Gear</string>
+    <string name="chart_state">Driving state: %1$s</string>
+    <string name="chart_start">30 s ago</string>
+    <string name="chart_now">now</string>
+    <string name="chart_held">paused</string>
+
+    <!-- Bildschirm „Info“ -->
+    <string name="info_intro">Artificial engine sound for your phone. Drives are simulated, or in “Real drive” the engine follows your own car. Only then does the app read your precise location and the sensors. If you have allowed approximate location, it is sent, rounded to about 1 km, to the weather service Open-Meteo at every engine start. Nothing else leaves the phone.</string>
+    <string name="info_features">What makes it special</string>
+    <string name="feature_sound_title">Every ignition computed</string>
+    <string name="feature_sound">No recordings played back: the sound is built in real time from every single ignition, with exhaust resonance, overrun gurgle, diesel knock and turbo whistle.</string>
+    <string name="feature_real_title">Your car plays along</string>
+    <string name="feature_real">In “Real drive”, GPS, accelerometer and gyroscope become a V8 with gears, kickdown and rev-matching. The app learns by itself how the phone sits in the car and needs no adapter.</string>
+    <string name="feature_brake_title">Brake until they squeal</string>
+    <string name="feature_brake">Every virtual car brakes in its own way. At the limit of grip the tyres squeal, computed live as well.</string>
+    <string name="feature_cold_title">Cold start with real weather</string>
+    <string name="feature_cold">The engine starts at your local outside temperature. Cold, it runs unevenly and idles higher; once warm, it smooths out.</string>
+    <string name="feature_heat_title">An engine that remembers</string>
+    <string name="feature_heat">Revs and load heat it; thermostat, airflow and fan cool it. Switched off, it cools down over hours, even while the app is closed.</string>
+    <string name="feature_power_title">50 to 1,000 hp</string>
+    <string name="feature_power">More power really makes the virtual car faster. The sprint time is recalculated instantly.</string>
+    <string name="feature_tuning_title">Ten sound sliders</string>
+    <string name="feature_tuning">From burble to aggression, all take effect immediately, and every engine remembers its own tuning.</string>
+    <string name="feature_polite_title">Well-mannered</string>
+    <string name="feature_polite">It keeps running alongside navigation and music, gets quieter for spoken directions and goes silent for calls.</string>
+    <string name="feature_scope_title">A look under the hood</string>
+    <string name="feature_scope">Diagnostics plots speed, acceleration, engine speed, load and gear over the last 30 seconds, live.</string>
+    <string name="feature_free_title">No account, no ads</string>
+    <string name="feature_free">Just start it. And while the engine is off, its very own theme song plays.</string>
+    <string name="info_sensors">Real sensors, real physics</string>
+    <string name="sensor_fusion_title">Three sensors, one driving feel</string>
+    <string name="sensor_fusion">In “Real drive”, GPS, accelerometer and gyroscope merge into a single picture of your drive. GPS alone would be too slow and too late. The motion sensors deliver about 50 readings per second, so the engine follows your right foot much faster.</string>
+    <string name="sensor_gps_title">GPS</string>
+    <string name="sensor_gps">Provides the true speed and keeps the other sensors on track. The app compensates for its delay and bridges tunnels.</string>
+    <string name="sensor_acceleration_title">Accelerometer: forward and sideways</string>
+    <string name="sensor_acceleration">Forward, it shows accelerating and braking, which become load, kickdown and rev-matching. Sideways, it feels the bend: in brisk corners the automatic avoids needless upshifts.</string>
+    <string name="sensor_gyroscope_title">Gyroscope</string>
+    <string name="sensor_gyroscope">Tracks how the phone is tilted and every turn of the car. This lets the app separate gravity, forward and sideways acceleration and work out for itself which way is forward, however the phone is mounted.</string>
+    <string name="sensor_hill_title">Hills count</string>
+    <string name="sensor_hill">The app detects gradients from the tilt. Uphill, the engine audibly works harder at the same speed.</string>
+    <string name="sensor_weather_title">Temperature</string>
+    <string name="sensor_weather">The outside temperature comes from a weather service for your area; approximate location via Wi-Fi and mobile network is enough. From it the app continuously calculates the engine temperature, from cold start to the fan kicking in.</string>
+    <string name="sensor_recorder_title">Trip recorder</string>
+    <string name="sensor_recorder">If you switch it on, the app records all readings, plus magnetic field, air pressure and gravity where your phone measures them. The recording stays on the phone.</string>
+    <string name="guide_start_title">Setting off</string>
+    <string name="guide_start">Start the engine under “Drive” and touch the gas pedal. The higher your finger, the more gas. Letting go returns the pedal to zero.</string>
+    <string name="guide_engine_title">Engine and power</string>
+    <string name="guide_engine">Tap the engine name at the top left: Classic V8, Sport V8, Diesel pickup or Rumble V8, plus horsepower.</string>
+    <string name="guide_trip_title">Sit back</string>
+    <string name="guide_trip">Under “Trip”, pick a ready-made drive instead of “Drive yourself”, for example city traffic or highway.</string>
+    <string name="guide_shift_title">Shift yourself</string>
+    <string name="guide_shift">Next to “Drive yourself”, switch from “Automatic” to “Manual”. The + and − buttons then sit between brake and gas. Ready-made and real drives always shift automatically.</string>
+    <string name="guide_neutral_title">Neutral and manual</string>
+    <string name="guide_neutral">“Neutral” only revs the engine. “Manual” sets engine speed and load to fixed values.</string>
+    <string name="guide_real_title">Real drive</string>
+    <string name="guide_real">Mount the phone firmly, in any position. Allow location, wait for GPS, start the engine and set off. After about a minute of driving “Sensors active” appears and the engine responds faster.</string>
+    <string name="guide_temperature_title">Temperatures</string>
+    <string name="guide_temperature">At the top, beside the rev counter. The engine temperature is calculated: it starts at the outside temperature, rises with engine speed and load, and drops over hours while the engine is off. A cold engine runs less smoothly. The outside temperature comes from the internet at every engine start; approximate location is enough for that. If you see a dash, tap it. The value stays for up to three hours. Choose °C or °F and km/h or mph under “Setup”.</string>
+    <string name="guide_road_title">On the road</string>
+    <string name="guide_road">Once the engine is running, you can turn the screen off or open your navigation app. “Stop engine” is also in the notification. The engine gets quieter for spoken directions and goes silent for calls.</string>
+    <string name="guide_record_title">Record a drive</string>
+    <string name="guide_record">“Record route and sensors” saves the real drive, including the route driven, on the phone. It is off by default.</string>
+    <string name="guide_sound_title">Adjust the sound</string>
+    <string name="guide_sound" formatted="false">All sliders under “Sound” take effect immediately. “All to 100 %” restores the engine’s own sound.</string>
+    <string name="guide_song_title">Theme song</string>
+    <string name="guide_song">It plays while the engine is off. You can turn it off under “Setup”.</string>
+    <string name="info_safety">Set everything up before driving; on the road only a passenger should operate the app. Warning signals must remain audible.</string>
+    <string name="info_credits">Vibe-coded with Claude Code (Anthropic) and Codex (OpenAI).</string>
+    <string name="info_song_credit">Theme song created with Suno.</string>
+    <string name="info_weather_credit">Weather data by Open-Meteo.com (CC BY 4.0).</string>
+    <string name="info_guide">Quick guide</string>
+    <string name="info_credits_title">Credits</string>
+    <string name="info_technology">Technology</string>
+    <string name="info_language">Programming language</string>
+    <string name="info_interface">Interface</string>
+    <string name="info_android">version 8.0 or later</string>
+    <string name="info_version">Version %1$s</string>
+    <string name="info_technology_note">The engine sound is computed in real time, without recordings. The graphics are drawn too, without image files.</string>
+</resources>

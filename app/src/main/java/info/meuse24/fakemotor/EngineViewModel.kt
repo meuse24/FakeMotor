@@ -1,0 +1,317 @@
+package info.meuse24.fakemotor
+
+import android.app.Application
+import android.os.SystemClock
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import info.meuse24.fakemotor.core.DriveHistory
+import info.meuse24.fakemotor.core.DriveMode
+import info.meuse24.fakemotor.core.DriveSample
+import info.meuse24.fakemotor.core.DriveSettings
+import info.meuse24.fakemotor.core.EngineControls
+import info.meuse24.fakemotor.core.EngineProfile
+import info.meuse24.fakemotor.core.SoundParameter
+import info.meuse24.fakemotor.core.SoundTuning
+
+class EngineViewModel(application: Application) : AndroidViewModel(application) {
+    private val phone = PhoneSensors(application)
+    private val roughLocation = RoughLocation(application)
+    private val audio = EngineAudio(application, phone.inbox)
+    private val store = SettingsStore(application)
+    private val song = ThemeSong(application, viewModelScope)
+
+    var controls by mutableStateOf(store.loadControls())
+        private set
+    var output by mutableStateOf(store.loadOutput())
+        private set
+
+    /** Titelsong bei ausgeschaltetem Motor. */
+    var themeSong by mutableStateOf(store.loadThemeSong())
+        private set
+    var speedUnit by mutableStateOf(store.loadSpeedUnit())
+        private set
+    var temperatureUnit by mutableStateOf(store.loadTemperatureUnit())
+        private set
+    private var foreground = false
+    private var serviceWanted = false
+
+    /** Sensordaten echter Fahrten in eine Datei auf dem Handy schreiben. */
+    var recordDrives by mutableStateOf(store.loadRecordDrives())
+        private set
+    var phoneStatus by mutableStateOf(PhoneStatus())
+        private set
+
+    /** Solange ein Probe-Gangwechsel klingt, macht der Titelsong Pause. */
+    private var previewUntilNanos = 0L
+    private val recorder = DriveHistory()
+
+    /** Die letzten Sekunden der Fahrt, unabhängig vom gerade sichtbaren Bildschirm. */
+    var history by mutableStateOf<List<DriveSample>>(emptyList())
+        private set
+    var status by mutableStateOf(AudioStatus())
+        private set
+
+    /** Wie [status], aber nur wenige Male pro Sekunde neu; für Zahlen, die niemand schneller liest. */
+    var calmStatus by mutableStateOf(AudioStatus())
+        private set
+    private var calmNanos = 0L
+
+    private val temperature = store.loadTemperature()
+    private var temperatureMillis = SystemClock.elapsedRealtime()
+    private var temperatureSavedMillis = 0L
+
+    /** Berechnete Motortemperatur in °C. */
+    var engineCelsius by mutableFloatStateOf(tenths(temperature.celsius))
+        private set
+
+    /** Letzte Außentemperatur in °C vom Wetterdienst, in allen Betriebsarten; null, wenn keine oder nur eine veraltete da ist. */
+    var outsideCelsius by mutableStateOf(store.loadWeather())
+        private set
+    private var weather: Job? = null
+
+    init {
+        DriveService.onStopRequest = ::stopEngine
+    }
+
+    fun change(transform: (EngineControls) -> EngineControls) {
+        val before = controls
+        controls = transform(before).let { if (it.ignitionOn || it.pedal == 0f) it else it.copy(pedal = 0f) }
+        val saved = before.volume != controls.volume || before.settings != controls.settings ||
+            before.soundDelaySeconds != controls.soundDelaySeconds || before.profile !== controls.profile
+        if (saved) store.save(controls, output)
+        audio.update(controls, output)
+        updateSong()
+        updatePhone()
+        if (before.ignitionOn != controls.ignitionOn) onIgnition(controls.ignitionOn)
+    }
+
+    private fun onIgnition(on: Boolean) {
+        if (on) {
+            refreshOutside()
+        } else {
+            weather?.cancel()
+            store.saveTemperature(temperature)
+        }
+    }
+
+    fun mayLocate() = roughLocation.isPermitted()
+
+    /** Holt die Außentemperatur: bei jedem Motorstart, nach dem Erteilen der Freigabe und auf Wunsch. */
+    fun refreshOutside() {
+        weather?.cancel()
+        weather = viewModelScope.launch { fetchOutside() }
+    }
+
+    /** Ohne Ort oder Netz einige Versuche. */
+    private suspend fun fetchOutside() {
+        repeat(WEATHER_ATTEMPTS) {
+            if (!mayLocate()) return
+            val position = phone.status.position ?: roughLocation.find()
+            val celsius = position?.let { OutsideTemperature.fetch(it) }
+            if (celsius != null) {
+                updateTemperature() // bis hierher galt noch der alte Wert
+                temperature.updateOutside(celsius)
+                store.saveWeather(celsius)
+                outsideCelsius = celsius
+                return
+            }
+            delay(WEATHER_RETRY_MILLIS)
+        }
+    }
+
+    /** Rechnet die Motortemperatur seit dem letzten Aufruf weiter, auch über eine lange Pause. */
+    private fun updateTemperature() {
+        val now = SystemClock.elapsedRealtime()
+        val seconds = (now - temperatureMillis) / 1000f
+        temperatureMillis = now
+        if (controls.ignitionOn) {
+            temperature.run(
+                seconds, status.rpm, status.load, status.drive?.speed ?: 0f, controls.profile, controls.powerPs,
+            )
+            // Falls Android die App während der Fahrt beendet
+            if (now - temperatureSavedMillis > 60_000) {
+                temperatureSavedMillis = now
+                store.saveTemperature(temperature)
+            }
+        } else {
+            temperature.rest(seconds)
+        }
+        engineCelsius = tenths(temperature.celsius)
+        outsideCelsius = store.loadWeather() // läuft nach einigen Stunden ab
+        // In groben Stufen, damit die Oberfläche nicht ständig neu aufgebaut wird
+        val coldness = (temperature.coldness * 50).roundToInt() / 50f
+        if (coldness != controls.coldness) {
+            controls = controls.copy(coldness = coldness)
+            audio.update(controls, output)
+        }
+    }
+
+    fun changeRecordDrives(on: Boolean) {
+        recordDrives = on
+        store.saveRecordDrives(on)
+        updatePhone()
+    }
+
+    /** Auch nach dem Erteilen der Standortfreigabe aufrufen. GPS sucht schon vor dem Motorstart. */
+    fun updatePhone() {
+        val real = controls.mode == DriveMode.REAL
+        val driving = real && controls.ignitionOn && phone.isPermitted()
+        if (driving != serviceWanted) {
+            serviceWanted = driving
+            if (driving) DriveService.start(getApplication()) else DriveService.stop(getApplication())
+        }
+        val active = real && (foreground || driving)
+        phone.update(active, recording = active && recordDrives && controls.ignitionOn)
+    }
+
+    fun changeThemeSong(on: Boolean) {
+        themeSong = on
+        store.saveThemeSong(on)
+        updateSong()
+    }
+
+    fun changeSpeedUnit(unit: SpeedUnit) {
+        speedUnit = unit
+        store.saveSpeedUnit(unit)
+    }
+
+    fun changeTemperatureUnit(unit: TemperatureUnit) {
+        temperatureUnit = unit
+        store.saveTemperatureUnit(unit)
+    }
+
+    fun enterForeground() {
+        if (foreground) return
+        foreground = true
+        song.onForeground(engineSounding = audio.status.playing)
+        updateSong()
+        updatePhone()
+    }
+
+    /** Nur eine echte Fahrt läuft weiter, wenn der Bildschirm ausgeht oder eine andere App kommt. */
+    fun leaveForeground() {
+        foreground = false
+        if (!serviceWanted || !DriveService.isRunning) {
+            stopEngine()
+            weather?.cancel()
+            return
+        }
+        // Ohne Bildaufbau fragt sonst niemand nach Audiofehlern.
+        viewModelScope.launch {
+            while (!foreground && controls.ignitionOn) {
+                refreshStatus()
+                delay(1000)
+            }
+        }
+    }
+
+    private fun updateSong() = song.update(
+        themeSong && foreground && !controls.ignitionOn && previewUntilNanos == 0L, controls.volume, output,
+    )
+
+    /** Jeder Motor behält seine eigenen Klangregler. */
+    fun selectProfile(profile: EngineProfile) = change {
+        it.copy(
+            profile = profile,
+            tuning = store.loadTuning(profile),
+            settings = it.settings.copy(powerPs = store.loadPower(profile)),
+            manualRpm = it.manualRpm.coerceIn(profile.idleRpm, profile.redlineRpm),
+        )
+    }
+
+    fun changeSettings(transform: (DriveSettings) -> DriveSettings) =
+        change { it.copy(settings = transform(it.settings)) }
+
+    fun shift(step: Int) = change { it.copy(shiftRequests = it.shiftRequests + step) }
+
+    /** Lässt einen Gangwechsel mit den aktuellen Einstellungen hören. */
+    fun previewShift() {
+        previewUntilNanos = System.nanoTime() + PREVIEW_NANOS
+        change { it.copy(previewRequests = it.previewRequests + 1) }
+    }
+
+    /** Der Klang hat eine eigene Taste zum Zurücksetzen und bleibt hier unverändert. */
+    fun resetSettings() {
+        val default = EngineControls()
+        change {
+            it.copy(
+                volume = default.volume,
+                soundDelaySeconds = default.soundDelaySeconds,
+                settings = default.settings,
+            )
+        }
+        store.resetPower()
+        selectProfile(default.profile)
+        selectOutput(OutputChoice.SPEAKER)
+        changeThemeSong(true)
+        changeRecordDrives(false)
+        changeSpeedUnit(SpeedUnit.KMH)
+        changeTemperatureUnit(TemperatureUnit.CELSIUS)
+    }
+
+    fun tune(parameter: SoundParameter, value: Float) {
+        change { it.copy(tuning = it.tuning.with(parameter, value)) }
+        store.saveTuning(controls.profile, parameter, value)
+    }
+
+    fun resetTuning() {
+        change { it.copy(tuning = SoundTuning()) }
+        store.resetTuning(controls.profile)
+    }
+
+    fun selectOutput(choice: OutputChoice) {
+        output = choice
+        store.save(controls, choice)
+        audio.update(controls, choice)
+        updateSong()
+    }
+
+    fun refreshStatus() {
+        status = audio.status
+        val now = System.nanoTime()
+        if (now - calmNanos > 250_000_000) {
+            calmNanos = now
+            calmStatus = status
+            phoneStatus = phone.status
+            updateTemperature()
+        }
+        if (previewUntilNanos != 0L && now > previewUntilNanos && !status.playing) {
+            previewUntilNanos = 0L
+            updateSong()
+        }
+        recorder.add(now, status.drive, status.rpm, status.load)
+        history = recorder.samples
+        // Nach einem Audiofehler soll die Starttaste wieder „Start“ zeigen.
+        if (status.error != null && controls.ignitionOn && !status.playing) {
+            change { it.copy(ignitionOn = false, pedal = 0f, brake = 0f) }
+        }
+    }
+
+    fun stopEngine() = change { it.copy(ignitionOn = false, pedal = 0f, brake = 0f) }
+
+    override fun onCleared() {
+        stopEngine()
+        song.release()
+        phone.release()
+        audio.release()
+        DriveService.onStopRequest = null
+    }
+
+    /** Feiner braucht es die Anzeige nicht, sonst würde sie ständig neu aufgebaut. */
+    private fun tenths(value: Float) = (value * 10).roundToInt() / 10f
+
+    private companion object {
+        /** Mindestdauer; danach zählt, ob die Tonausgabe noch läuft. */
+        const val PREVIEW_NANOS = 400_000_000L
+        const val WEATHER_ATTEMPTS = 10
+        const val WEATHER_RETRY_MILLIS = 30_000L
+    }
+}

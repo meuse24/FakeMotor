@@ -1,0 +1,68 @@
+1
+00:00:00,000 --> 00:00:05,000
+Du fährst elektrisch.
+Aber der Sound ist
+unterirdisch.
+
+2
+00:00:05,000 --> 00:00:09,000
+Dann brauchst du
+FakeMotor.
+
+3
+00:00:09,000 --> 00:00:13,000
+Nimm in der App
+„Echte Fahrt“
+
+4
+00:00:13,000 --> 00:00:20,000
+Du gibst Strom.
+Der V8 röhrt.
+
+5
+00:00:20,000 --> 00:00:25,000
+Du gehst vom Pedal.
+Hör mal.
+
+6
+00:00:25,000 --> 00:00:30,000
+An der Ladesäule
+bitte acht Zylinder.
+Zum Mitnehmen.
+
+7
+00:00:30,000 --> 00:00:35,000
+Vor der Fahrt das
+Handy fest montieren.
+
+8
+00:00:35,000 --> 00:00:40,000
+Standort freigeben,
+Motor starten und
+losfahren.
+
+9
+00:00:40,000 --> 00:00:45,000
+Über GPS und
+Sensoren folgt der
+Klang deinem Tempo.
+
+10
+00:00:45,000 --> 00:00:50,000
+Sogar bei
+ausgeschaltetem
+Display.
+
+11
+00:00:50,000 --> 00:00:55,000
+Das Röhren lässt
+sich einstellen.
+Der Strompreis
+leider nicht.
+
+12
+00:00:55,000 --> 00:01:00,000
+M24 FakeMotor.
+Elektro fahren.
+V8 hören.
+

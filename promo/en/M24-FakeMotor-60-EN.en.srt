@@ -1,0 +1,68 @@
+1
+00:00:00,000 --> 00:00:05,000
+You drive electric.
+But the sound?
+It’s awful.
+
+2
+00:00:05,000 --> 00:00:09,000
+Then you need
+FakeMotor.
+
+3
+00:00:09,000 --> 00:00:13,000
+In the app, select
+“Real drive”
+
+4
+00:00:13,000 --> 00:00:20,000
+You hit the pedal.
+The V8 roars.
+
+5
+00:00:20,000 --> 00:00:25,000
+You lift off.
+Just listen.
+
+6
+00:00:25,000 --> 00:00:30,000
+At the charger…
+Eight cylinders
+to go, please.
+
+7
+00:00:30,000 --> 00:00:35,000
+Mount your phone
+securely before
+you drive.
+
+8
+00:00:35,000 --> 00:00:40,000
+Allow location access,
+start the engine
+and drive off.
+
+9
+00:00:40,000 --> 00:00:45,000
+GPS and sensors
+match the sound
+to your speed.
+
+10
+00:00:45,000 --> 00:00:50,000
+Even with
+the screen off.
+
+11
+00:00:50,000 --> 00:00:55,000
+You can adjust
+the roar. Too bad
+you can’t adjust
+electricity prices.
+
+12
+00:00:55,000 --> 00:01:00,000
+M24 FakeMotor.
+Drive electric.
+Hear the V8.
+

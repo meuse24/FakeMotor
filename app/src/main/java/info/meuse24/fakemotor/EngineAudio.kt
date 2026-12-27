@@ -1,0 +1,185 @@
+package info.meuse24.fakemotor
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
+import android.media.AudioFormat
+import android.media.AudioManager
+import android.media.AudioTrack
+import android.os.Process
+import android.os.SystemClock
+import android.util.Log
+import androidx.annotation.StringRes
+import info.meuse24.fakemotor.core.DriveReadout
+import info.meuse24.fakemotor.core.EngineControls
+import info.meuse24.fakemotor.core.EngineRunner
+import info.meuse24.fakemotor.core.SensorSource
+import kotlin.concurrent.thread
+
+enum class OutputChoice(@param:StringRes val label: Int, val deviceTypes: Set<Int>) {
+    SPEAKER(R.string.output_speaker, setOf(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER)),
+    BLUETOOTH(
+        R.string.output_bluetooth,
+        setOf(
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+            AudioDeviceInfo.TYPE_BLE_HEADSET,
+            AudioDeviceInfo.TYPE_BLE_SPEAKER,
+        ),
+    ),
+    WIRED(
+        R.string.output_wired,
+        setOf(
+            AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+            AudioDeviceInfo.TYPE_WIRED_HEADSET,
+            AudioDeviceInfo.TYPE_USB_HEADSET,
+            AudioDeviceInfo.TYPE_USB_DEVICE,
+        ),
+    ),
+}
+
+data class AudioStatus(
+    val playing: Boolean = false,
+    val rpm: Float = 0f,
+    val load: Float = 0f,
+    val drive: DriveReadout? = null,
+    val sampleRate: Int = 0,
+    val bufferMillis: Int = 0,
+    val underruns: Int = 0,
+    val routedType: Int? = null,
+    val error: String? = null,
+) {
+    fun isRoutedTo(choice: OutputChoice) = routedType in choice.deviceTypes
+}
+
+/** Spielt den Motorklang in einem eigenen Thread, solange der Motor läuft. */
+class EngineAudio(private val context: Context, phone: SensorSource) {
+    private val audioManager = context.getSystemService(AudioManager::class.java)
+    private val sampleRate =
+        audioManager.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull() ?: 48_000
+    private val burst =
+        audioManager.getProperty(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER)?.toIntOrNull()
+            ?.coerceIn(64, 2048) ?: 256
+
+    private val interruptions = Interruptions(audioManager)
+    private val runner = EngineRunner(sampleRate, phone, SystemClock::elapsedRealtimeNanos)
+
+    private val lock = Any()
+    private var playing = false // geschützt durch lock
+
+    @Volatile private var output = OutputChoice.SPEAKER
+    @Volatile private var trackStatus = AudioStatus()
+
+    val status: AudioStatus get() = trackStatus.copy(rpm = runner.rpm, load = runner.load, drive = runner.drive)
+
+    fun update(controls: EngineControls, output: OutputChoice) {
+        this.output = output
+        synchronized(lock) {
+            runner.controls = controls
+            if ((controls.ignitionOn || runner.previewPending) && !playing) {
+                playing = true
+                thread(name = "engine-audio") { play() }
+            }
+        }
+    }
+
+    fun release() = interruptions.release()
+
+    private fun play() {
+        Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
+        var error: String? = null
+        try {
+            val track = createTrack()
+            try {
+                stream(track)
+            } finally {
+                track.release()
+            }
+        } catch (e: Exception) {
+            Log.e("EngineAudio", "Audio-Ausgabe fehlgeschlagen", e)
+            error = context.getString(R.string.audio_failed, e.message)
+            synchronized(lock) { playing = false }
+        }
+        if (error != null) trackStatus = AudioStatus(error = error)
+    }
+
+    private fun createTrack(): AudioTrack {
+        val format = AudioFormat.Builder()
+            .setEncoding(AudioFormat.ENCODING_PCM_FLOAT)
+            .setSampleRate(sampleRate)
+            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+            .build()
+        val minBytes = AudioTrack.getMinBufferSize(
+            sampleRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT,
+        )
+        check(minBytes > 0) { context.getString(R.string.audio_format) }
+        return AudioTrack.Builder()
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build(),
+            )
+            .setAudioFormat(format)
+            .setTransferMode(AudioTrack.MODE_STREAM)
+            .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
+            .setBufferSizeInBytes(maxOf(minBytes, burst * 8 * Float.SIZE_BYTES))
+            .build()
+            .also { check(it.state == AudioTrack.STATE_INITIALIZED) { context.getString(R.string.audio_not_ready) } }
+    }
+
+    private fun stream(track: AudioTrack) {
+        val block = FloatArray(burst)
+        // Klein anfangen und nur bei Aussetzern vergrößern, das hält die Verzögerung niedrig.
+        var bufferFrames = track.setBufferSizeInFrames(burst * 3)
+        var underruns = 0
+        var applied: OutputChoice? = null
+        var blocksUntilStatus = 0
+        track.play()
+
+        while (true) {
+            val wanted = output
+            if (wanted != applied) {
+                track.setPreferredDevice(audioManager.findOutput(wanted))
+                applied = wanted
+            }
+            runner.render(block, block.size)
+            val written = track.write(block, 0, block.size, AudioTrack.WRITE_BLOCKING)
+            check(written >= 0) { context.getString(R.string.audio_write_error, written) }
+
+            val total = track.underrunCount
+            if (total > underruns) {
+                underruns = total
+                bufferFrames = track.setBufferSizeInFrames(bufferFrames + burst)
+            }
+            if (blocksUntilStatus-- <= 0) {
+                blocksUntilStatus = sampleRate / burst / 4
+                runner.ducking = interruptions.level()
+                publish(track, bufferFrames, underruns, playing = true)
+            }
+            if (runner.isSilent) {
+                val finished = synchronized(lock) {
+                    // Wurde inzwischen neu gestartet, läuft dieser Thread einfach weiter.
+                    if (runner.controls.ignitionOn || runner.previewPending) false else {
+                        playing = false
+                        publish(track, bufferFrames, underruns, playing = false)
+                        true
+                    }
+                }
+                if (finished) return
+            }
+        }
+    }
+
+    private fun publish(track: AudioTrack, bufferFrames: Int, underruns: Int, playing: Boolean) {
+        trackStatus = AudioStatus(
+            playing = playing,
+            sampleRate = sampleRate,
+            bufferMillis = bufferFrames * 1000 / sampleRate,
+            underruns = underruns,
+            routedType = track.routedDevice?.type,
+        )
+    }
+}
+
+internal fun AudioManager.findOutput(choice: OutputChoice): AudioDeviceInfo? =
+    getDevices(AudioManager.GET_DEVICES_OUTPUTS).firstOrNull { it.type in choice.deviceTypes }
