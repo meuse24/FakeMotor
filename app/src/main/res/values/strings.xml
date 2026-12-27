@@ -259,7 +259,7 @@
     <string name="guide_sound_title">Adjust the sound</string>
     <string name="guide_sound" formatted="false">All sliders under “Sound” take effect immediately. “All to 100 %” restores the engine’s own sound.</string>
     <string name="guide_song_title">Theme song</string>
-    <string name="guide_song">It plays while the engine is off. You can turn it off under “Setup”.</string>
+    <string name="guide_song">It plays while the engine is off and the phone is not connected to Android Auto. You can turn it off under “Setup”.</string>
     <string name="info_safety">Set everything up before driving; on the road only a passenger should operate the app. Warning signals must remain audible.</string>
     <string name="info_credits">Vibe-coded with Claude Code (Anthropic) and Codex (OpenAI).</string>
     <string name="info_song_credit">Theme song created with Suno.</string>

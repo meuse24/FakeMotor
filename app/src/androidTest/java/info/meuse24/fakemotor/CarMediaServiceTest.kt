@@ -1,45 +1,58 @@
 package info.meuse24.fakemotor
 
-import android.Manifest
 import android.content.ComponentName
-import android.content.Context
-import android.media.AudioFocusRequest
-import android.media.AudioManager
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
 import android.media.MediaMetadata
 import android.media.browse.MediaBrowser
 import android.media.session.MediaController
 import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import info.meuse24.fakemotor.core.DriveMode
 import info.meuse24.fakemotor.core.EngineProfile
+import info.meuse24.fakemotor.core.EngineTemperature
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Verbindet sich wie Android Auto. Der vorher gewählte Motor wird wiederhergestellt. */
+/** Verbindet sich wie Android Auto. Motor, Tonausgabe und Titelsong werden wiederhergestellt. */
 @RunWith(AndroidJUnit4::class)
 class CarMediaServiceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
-    private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
-    private val model by lazy { (context.applicationContext as FakeMotorApplication).model }
     private lateinit var profileBefore: EngineProfile
+    private lateinit var outputBefore: OutputChoice
+    private var songBefore = true
     private lateinit var browser: MediaBrowser
     private lateinit var car: MediaController
+    private val other = OtherSound()
 
     @Before
-    fun connect() {
-        val connected = CountDownLatch(1)
-        instrumentation.runOnMainSync {
+    fun prepare() {
+        grantPermissions()
+        onMain {
             profileBefore = model.controls.profile
+            outputBefore = model.output
+            songBefore = model.themeSong
+        }
+        connect()
+    }
+
+    private fun connect() {
+        val connected = CountDownLatch(1)
+        onMain {
             browser = MediaBrowser(
                 context, ComponentName(context, CarMediaService::class.java),
                 object : MediaBrowser.ConnectionCallback() {
@@ -53,18 +66,31 @@ class CarMediaServiceTest {
         car = MediaController(context, browser.sessionToken)
     }
 
+    private fun unplug() {
+        onMain { browser.disconnect() }
+        await("getrennt") { !model.carConnected }
+    }
+
     @After
-    fun disconnect() = instrumentation.runOnMainSync {
-        model.stopEngine()
-        model.selectProfile(profileBefore)
-        browser.disconnect()
+    fun restore() {
+        other.release()
+        onMain {
+            model.stopEngine()
+            browser.disconnect()
+        }
+        closeApp()
+        onMain {
+            model.selectProfile(profileBefore)
+            model.selectOutput(outputBefore)
+            model.changeThemeSong(songBefore)
+        }
     }
 
     @Test
     fun listsAllEngines() {
         val loaded = CountDownLatch(1)
         var items = emptyList<MediaBrowser.MediaItem>()
-        instrumentation.runOnMainSync {
+        onMain {
             browser.subscribe(
                 browser.root,
                 object : MediaBrowser.SubscriptionCallback() {
@@ -87,7 +113,7 @@ class CarMediaServiceTest {
     fun startsSwitchesAndStops() {
         start()
         assertEquals(EngineProfile.VTwin.id, engineInCar())
-        assertTrue("Android wählt die Tonausgabe", model.startedFromCar)
+        assertTrue("gehört dem Auto", model.belongsToCar)
 
         car.transportControls.skipToNext()
         await("nächster Motor") { engineInCar() == EngineProfile.Starship.id }
@@ -97,54 +123,170 @@ class CarMediaServiceTest {
         await("steht") { car.playbackState?.state == PlaybackState.STATE_PAUSED && !model.controls.ignitionOn }
     }
 
-    /** Android Auto schickt beim Verbinden von selbst „Start“. */
+    /** Android Auto schickt beim Verbinden von selbst „Start“ und wiederholt es nach 5 s. */
     @Test
     fun ignoresAutoplayAfterConnecting() {
-        grantLocation()
         car.transportControls.play()
-        SystemClock.sleep(5500)
+        SystemClock.sleep(5000)
+        car.transportControls.play()
+        SystemClock.sleep(1000)
         assertTrue("Motor bleibt aus", !model.controls.ignitionOn)
         car.transportControls.play()
         await("läuft") { model.controls.ignitionOn }
+    }
+
+    /** Gleich nach dem Verbinden ist die App beschäftigt und bearbeitet das erste „Start“ verspätet. */
+    @Test
+    fun ignoresAutoplayWhileBusy() {
+        Handler(Looper.getMainLooper()).post { SystemClock.sleep(600) }
+        val sent = SystemClock.elapsedRealtime()
+        car.transportControls.play()
+        SystemClock.sleep(sent + 5000 - SystemClock.elapsedRealtime())
+        car.transportControls.play()
+        SystemClock.sleep(1000)
+        assertFalse("Motor bleibt aus", model.controls.ignitionOn)
     }
 
     /** Wie beim Umschalten aufs Radio: Der Ton ist weg, auf dem Handy spielt aber keine Musik. */
     @Test
     fun stopsWhenCarTakesTheSound() {
         start()
-        val audio = context.getSystemService(AudioManager::class.java)
-        val radio = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setOnAudioFocusChangeListener({ }, Handler(Looper.getMainLooper())).build()
-        audio.requestAudioFocus(radio)
+        other.take()
         await("steht") { car.playbackState?.state == PlaybackState.STATE_PAUSED && !model.controls.ignitionOn }
-        audio.abandonAudioFocusRequest(radio)
+        other.release()
         start()
+    }
+
+    /** Mit offener App am Handy darf der Titelsong dem Radio den Ton nicht wegnehmen. */
+    @Test
+    fun radioKeepsPlayingWhileAppIsOpen() {
+        onMain { model.changeThemeSong(true) }
+        start()
+        openApp()
+        other.take()
+        await("steht") { !model.controls.ignitionOn }
+        SystemClock.sleep(2500)
+        assertTrue("Radio spielt weiter", other.hasFocus)
+        assertFalse("Titelsong bleibt still", songPlays())
+    }
+
+    @Test
+    fun songReturnsAfterUnplugging() {
+        unplug()
+        onMain { model.changeThemeSong(true) }
+        openApp()
+        await("Titelsong") { songPlays() }
+        connect()
+        start()
+        car.transportControls.pause()
+        await("still") { !model.controls.ignitionOn && !songPlays() }
+        unplug()
+        await("Titelsong nach dem Abstecken") { songPlays() }
+    }
+
+    /** Neben der Musik läuft der Motor weiter. Erst wer ihn erneut antippt, holt den Ton zurück. */
+    @Test
+    fun tapBringsSoundBackAfterMusic() {
+        start()
+        val music = silentMusic()
+        try {
+            other.take()
+            music.play()
+            SystemClock.sleep(3500)
+            assertTrue("Motor läuft neben der Musik", model.controls.ignitionOn)
+            assertTrue("Musik behält den Ton", other.hasFocus)
+        } finally {
+            music.release()
+        }
+        car.transportControls.playFromMediaId(EngineProfile.VTwin.id, null)
+        await("Motor hat den Ton") { !other.hasFocus }
+        assertTrue("Motor läuft", model.controls.ignitionOn)
+    }
+
+    @Test
+    fun tapMovesEngineFromPhoneToCar() {
+        openApp()
+        other.take()
+        onMain { model.change { it.copy(mode = DriveMode.REAL, ignitionOn = true) } }
+        await("läuft am Handy") { model.status.playing }
+        assertTrue("Musik behält den Ton", other.hasFocus)
+        car.transportControls.playFromMediaId(EngineProfile.VTwin.id, null)
+        await("Motor hat den Ton") { model.belongsToCar && !other.hasFocus }
+        unplug()
+        await("steht") { !model.controls.ignitionOn }
     }
 
     @Test
     fun stopsWhenUnplugged() {
         start()
-        instrumentation.runOnMainSync { browser.disconnect() }
+        unplug()
         await("steht") { !model.controls.ignitionOn && !DriveService.isRunning }
     }
 
-    private fun grantLocation() =
-        instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.ACCESS_FINE_LOCATION)
+    @Test
+    fun stopsWhenUnpluggedAfterChoosingOutput() {
+        start()
+        onMain { model.selectOutput(OutputChoice.SPEAKER) }
+        unplug()
+        await("steht") { !model.controls.ignitionOn && !DriveService.isRunning }
+    }
+
+    /** Im Hintergrund rechnet bei stehendem Motor niemand mit, die Pause zählt trotzdem zum Auskühlen. */
+    @Test
+    fun engineCoolsDownWhileOff() {
+        val temperature = hidden(model, "temperature").get(model) as EngineTemperature
+        val before = temperature.celsius
+        val outside = temperature.outside
+        try {
+            onMain {
+                temperature.restore(90f, 20f)
+                hidden(model, "temperatureMillis").setLong(model, SystemClock.elapsedRealtime() - 5 * 3_600_000L)
+            }
+            start()
+            assertEquals(25f, model.engineCelsius, 5f)
+        } finally {
+            onMain {
+                model.stopEngine()
+                temperature.restore(before, outside)
+                model.stopEngine()
+            }
+        }
+    }
+
+    @Test
+    fun onlyKnownAppsMayConnect() {
+        fun uid(name: String) = context.packageManager.getApplicationInfo(name, 0).uid
+        val stranger = instrumentation.context.packageName
+        assertFalse("fremde App", context.mayControlEngine(stranger, uid(stranger)))
+        assertFalse("unbekannte App", context.mayControlEngine("info.meuse24.unknown", 99_999))
+        assertTrue("Android Auto", context.mayControlEngine("com.google.android.projection.gearhead", 10_999))
+        assertTrue("vorinstalliert", context.mayControlEngine("com.android.systemui", uid("com.android.systemui")))
+        assertTrue("eigene App", context.mayControlEngine(context.packageName, Process.myUid()))
+    }
 
     private fun start() {
-        grantLocation()
         car.transportControls.playFromMediaId(EngineProfile.VTwin.id, null)
         await("läuft") {
             car.playbackState?.state == PlaybackState.STATE_PLAYING && model.status.playing && DriveService.isRunning
         }
     }
 
-    private fun engineInCar() = car.metadata?.getString(MediaMetadata.METADATA_KEY_MEDIA_ID)
-
-    private fun await(what: String, condition: () -> Boolean) {
-        val end = SystemClock.uptimeMillis() + 8000
-        while (!condition()) {
-            assertTrue(what, SystemClock.uptimeMillis() < end)
-            SystemClock.sleep(50)
-        }
+    private fun silentMusic(): AudioTrack {
+        val samples = ShortArray(48_000)
+        return AudioTrack.Builder()
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build())
+            .setAudioFormat(
+                AudioFormat.Builder().setSampleRate(48_000).setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build(),
+            )
+            .setTransferMode(AudioTrack.MODE_STATIC)
+            .setBufferSizeInBytes(samples.size * 2)
+            .build()
+            .apply {
+                write(samples, 0, samples.size)
+                setLoopPoints(0, samples.size, -1)
+            }
     }
+
+    private fun engineInCar() = car.metadata?.getString(MediaMetadata.METADATA_KEY_MEDIA_ID)
 }

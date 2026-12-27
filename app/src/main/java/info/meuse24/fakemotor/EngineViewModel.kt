@@ -48,9 +48,19 @@ class EngineViewModel(private val application: Application) {
     private var serviceWanted = false
     private var backgroundWatch: Job? = null
 
-    /** Android Auto hat den Motor gestartet. Dann wählt Android die Tonausgabe, nicht das Setup. */
-    var startedFromCar = false
+    /** Der Motor wurde am Auto gestartet oder dort übernommen: Er beansprucht den Ton und geht beim Abstecken aus. */
+    var belongsToCar = false
         private set
+
+    /** Android wählt die Tonausgabe, nicht das Setup. */
+    private var carOutput = false
+
+    /** Neben Android Auto schweigt der Titelsong, sonst nähme er zum Beispiel dem Radio den Ton weg. */
+    var carConnected = false
+        set(connected) {
+            field = connected
+            updateSong()
+        }
 
     /** Meldet Android Auto, dass sich etwas geändert haben kann. */
     var onChanged: (() -> Unit)? = null
@@ -97,12 +107,18 @@ class EngineViewModel(private val application: Application) {
 
     private fun change(fromCar: Boolean, transform: (EngineControls) -> EngineControls) {
         val before = controls
-        controls = transform(before).let { if (it.ignitionOn || it.pedal == 0f) it else it.copy(pedal = 0f) }
+        val after = transform(before).let { if (it.ignitionOn || it.pedal == 0f) it else it.copy(pedal = 0f) }
+        // Die Zeit bis hierher zählt noch zum alten Zustand, nach Stunden Pause also zum Auskühlen.
+        if (after.ignitionOn != before.ignitionOn) updateTemperature()
+        controls = after
         val saved = before.volume != controls.volume || before.settings != controls.settings ||
             before.soundDelaySeconds != controls.soundDelaySeconds || before.profile !== controls.profile
         if (saved) store.save(controls, output)
         // Erst beim nächsten Start neu entscheiden, sonst wechselte das Ausklingen den Lautsprecher.
-        if (controls.ignitionOn && !before.ignitionOn) startedFromCar = fromCar
+        if (controls.ignitionOn && !before.ignitionOn) {
+            belongsToCar = fromCar
+            carOutput = fromCar
+        }
         updateAudio()
         updateSong()
         updatePhone()
@@ -110,15 +126,20 @@ class EngineViewModel(private val application: Application) {
         onChanged?.invoke()
     }
 
-    private fun updateAudio() = audio.update(controls, if (startedFromCar) null else output)
+    private fun updateAudio() = audio.update(controls, if (carOutput) null else output)
 
     fun mayDriveLive() = phone.isPermitted()
 
-    /** Startet „Live“ oder wechselt bei laufendem Motor nur den Motor. */
+    /** Startet „Live“. Läuft der Motor schon, wechselt es nur den Motor und holt einen am Handy gestarteten ins Auto. */
     fun startFromCar(profile: EngineProfile) {
         if (profile !== controls.profile) selectProfile(profile)
-        if (controls.ignitionOn) return
-        if (mayDriveLive()) {
+        if (controls.ignitionOn) {
+            if (!belongsToCar) {
+                belongsToCar = true
+                carOutput = true
+                updateAudio()
+            }
+        } else if (mayDriveLive()) {
             change(fromCar = true) { it.copy(mode = DriveMode.REAL, ignitionOn = true) }
             if (!foreground) watchInBackground()
         }
@@ -233,7 +254,7 @@ class EngineViewModel(private val application: Application) {
     /** Nur eine echte Fahrt läuft weiter, wenn der Bildschirm ausgeht oder eine andere App kommt. */
     fun leaveForeground() {
         foreground = false
-        if (!serviceWanted || !(DriveService.isRunning || startedFromCar)) {
+        if (!serviceWanted || !(DriveService.isRunning || belongsToCar)) {
             stopEngine()
             weather?.cancel()
             return
@@ -253,7 +274,7 @@ class EngineViewModel(private val application: Application) {
     }
 
     private fun updateSong() = song.update(
-        themeSong && foreground && !controls.ignitionOn && previewUntilNanos == 0L, controls.volume, output,
+        themeSong && foreground && !carConnected && !controls.ignitionOn && previewUntilNanos == 0L, controls.volume, output,
     )
 
     /** Jeder Motor behält seine eigenen Klangregler. */
@@ -289,7 +310,7 @@ class EngineViewModel(private val application: Application) {
         }
         store.resetPower()
         selectProfile(default.profile)
-        selectOutput(OutputChoice.SPEAKER)
+        saveOutput(OutputChoice.SPEAKER)
         changeThemeSong(true)
         changeRecordDrives(false)
         changeSpeedUnit(SpeedUnit.KMH)
@@ -306,9 +327,14 @@ class EngineViewModel(private val application: Application) {
         store.resetTuning(controls.profile)
     }
 
+    /** Gilt sofort, auch wenn der Ton gerade aus dem Auto kommt. */
     fun selectOutput(choice: OutputChoice) {
+        carOutput = false
+        saveOutput(choice)
+    }
+
+    private fun saveOutput(choice: OutputChoice) {
         output = choice
-        startedFromCar = false
         store.save(controls, choice)
         updateAudio()
         updateSong()

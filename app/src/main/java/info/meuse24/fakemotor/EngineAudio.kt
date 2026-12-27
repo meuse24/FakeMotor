@@ -69,7 +69,9 @@ class EngineAudio(private val context: Context, phone: SensorSource) {
     @Volatile private var output: OutputChoice? = OutputChoice.SPEAKER
     @Volatile private var trackStatus = AudioStatus()
 
-    val status: AudioStatus get() = trackStatus.copy(rpm = runner.rpm, load = runner.load, drive = runner.drive)
+    /** Nach einem Fehler rechnet niemand weiter, dann gelten Drehzahl und Tempo als null. */
+    val status: AudioStatus
+        get() = trackStatus.let { if (it.error != null) it else it.copy(rpm = runner.rpm, load = runner.load, drive = runner.drive) }
 
     /** @param output null überlässt Android die Wahl, bei Android Auto ist das die Autoanlage */
     fun update(controls: EngineControls, output: OutputChoice?) {
@@ -78,6 +80,7 @@ class EngineAudio(private val context: Context, phone: SensorSource) {
             runner.controls = controls
             if ((controls.ignitionOn || runner.previewPending) && !playing) {
                 playing = true
+                trackStatus = AudioStatus() // Ein alter Fehler würde den neuen Start gleich wieder abbrechen.
                 thread(name = "engine-audio") { play() }
             }
         }
@@ -85,7 +88,6 @@ class EngineAudio(private val context: Context, phone: SensorSource) {
 
     private fun play() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
-        var error: String? = null
         try {
             val track = createTrack()
             try {
@@ -95,10 +97,11 @@ class EngineAudio(private val context: Context, phone: SensorSource) {
             }
         } catch (e: Exception) {
             Log.e("EngineAudio", "Audio-Ausgabe fehlgeschlagen", e)
-            error = context.getString(R.string.audio_failed, e.message)
-            synchronized(lock) { playing = false }
+            synchronized(lock) {
+                playing = false
+                trackStatus = AudioStatus(error = context.getString(R.string.audio_failed, e.message))
+            }
         }
-        if (error != null) trackStatus = AudioStatus(error = error)
     }
 
     private fun createTrack(): AudioTrack {

@@ -58,7 +58,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         // Mit „Zurück“ verlassen. Eine Fahrt aus Android Auto läuft weiter.
-        if (isFinishing && !model.startedFromCar) model.stopEngine()
+        if (isFinishing && !model.belongsToCar) model.stopEngine()
     }
 }
 

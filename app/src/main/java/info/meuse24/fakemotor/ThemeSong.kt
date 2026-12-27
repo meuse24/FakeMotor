@@ -63,7 +63,8 @@ class ThemeSong(private val context: Context, private val scope: CoroutineScope)
     private fun onFocusChange(change: Int) {
         when (change) {
             AudioManager.AUDIOFOCUS_GAIN -> yielding = false
-            AudioManager.AUDIOFOCUS_LOSS, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> yielding = true
+            // Ist der Song ohnehin aus, etwa weil der Motor im Auto den Ton übernimmt, muss er niemandem weichen.
+            AudioManager.AUDIOFOCUS_LOSS, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> yielding = wanted
         }
         refresh()
     }

@@ -258,7 +258,7 @@
     <string name="guide_sound_title">Klang anpassen</string>
     <string name="guide_sound" formatted="false">Unter „Klang“ wirken alle Regler sofort. „Alles auf 100 %“ stellt den Klang des Motors wieder her.</string>
     <string name="guide_song_title">Titelsong</string>
-    <string name="guide_song">Er läuft, solange der Motor aus ist. Abschalten lässt er sich unter „Setup“.</string>
+    <string name="guide_song">Er läuft, solange der Motor aus und das Handy nicht mit Android Auto verbunden ist. Abschalten lässt er sich unter „Setup“.</string>
     <string name="info_safety">Vor der Fahrt einstellen, unterwegs nur als Beifahrer bedienen. Warnsignale müssen hörbar bleiben.</string>
     <string name="info_credits">Entwickelt im Vibe-Coding mit Claude Code (Anthropic) und Codex (OpenAI).</string>
     <string name="info_song_credit">Titelsong erstellt mit Suno.</string>

@@ -1,7 +1,10 @@
 package info.meuse24.fakemotor
 
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -17,6 +20,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
 import android.os.SystemClock
 import android.service.media.MediaBrowserService
 import info.meuse24.fakemotor.core.DriveMode
@@ -34,8 +38,10 @@ class CarMediaService : MediaBrowserService() {
 
     /** Zeigt Android Auto scharf neben dem Namen und verschwommen als Hintergrund. */
     private var picture: Bitmap? = null
+    private var focusWanted = false
     private var focused = false
-    private val createdMillis = SystemClock.elapsedRealtime()
+    private var connectedMillis: Long? = null
+    private var autoplayMillis: Long? = null
     private val handler = Handler(Looper.getMainLooper())
 
     private data class Shown(val profile: EngineProfile, val running: Boolean, val text: String, val failed: Boolean)
@@ -49,6 +55,8 @@ class CarMediaService : MediaBrowserService() {
                 .build(),
         )
         .setOnAudioFocusChangeListener(::onFocusChange)
+        // Bei einem Start während eines Anrufs kommt der Fokus nach dem Auflegen.
+        .setAcceptsDelayedFocusGain(true)
         .build()
 
     override fun onCreate() {
@@ -72,8 +80,9 @@ class CarMediaService : MediaBrowserService() {
         model.onChanged = null
         handler.removeCallbacks(stopWithoutMusic)
         // Handy abgesteckt: Sonst liefe der Motor über den Handylautsprecher weiter.
-        if (model.startedFromCar) model.stopEngine()
+        if (model.belongsToCar) model.stopEngine()
         updateFocus(false)
+        model.carConnected = false
         session.release()
     }
 
@@ -85,6 +94,12 @@ class CarMediaService : MediaBrowserService() {
     override fun onGetRoot(clientPackageName: String, clientUid: Int, rootHints: Bundle?): BrowserRoot? {
         // Android fragt so nach zuletzt Gehörtem für die Schnelleinstellungen, dort gehört der Motor nicht hin.
         if (rootHints?.getBoolean(BrowserRoot.EXTRA_RECENT) == true) return null
+        if (!mayControlEngine(clientPackageName, clientUid)) return null
+        // Aus der eigenen App verbinden sich nur die Gerätetests, sie spielen das Auto.
+        if (clientPackageName == ANDROID_AUTO || clientUid == Process.myUid()) {
+            if (connectedMillis == null) connectedMillis = SystemClock.elapsedRealtime()
+            model.carConnected = true
+        }
         return BrowserRoot(ROOT, Bundle().apply { putInt(STYLE_PLAYABLE, STYLE_GRID) })
     }
 
@@ -104,7 +119,7 @@ class CarMediaService : MediaBrowserService() {
     /** Kommt mehrmals pro Sekunde, das Auto erfährt nur von Änderungen. */
     private fun show() {
         val running = model.controls.ignitionOn
-        updateFocus(running && model.startedFromCar)
+        updateFocus(running && model.belongsToCar)
         val failure = model.status.error ?: if (model.mayDriveLive()) null else getString(R.string.car_no_permission)
         val failed = !running && failure != null
         val now = Shown(model.controls.profile, running, if (failed) failure!! else stateText(running), failed)
@@ -161,26 +176,45 @@ class CarMediaService : MediaBrowserService() {
      */
     private fun onFocusChange(change: Int) {
         handler.removeCallbacks(stopWithoutMusic)
-        if (change == AudioManager.AUDIOFOCUS_LOSS) handler.postDelayed(stopWithoutMusic, MUSIC_START_MILLIS)
+        if (change == AudioManager.AUDIOFOCUS_GAIN) focused = true
+        if (change == AudioManager.AUDIOFOCUS_LOSS) {
+            focused = false
+            handler.postDelayed(stopWithoutMusic, MUSIC_START_MILLIS)
+        }
     }
 
     private val stopWithoutMusic = Runnable {
         val players = audioManager.activePlaybackConfigurations.count { it.audioAttributes.usage == AudioAttributes.USAGE_MEDIA }
         val own = if (model.status.playing) 1 else 0
-        if (model.startedFromCar && players <= own) model.stopEngine()
+        if (model.belongsToCar && players <= own) model.stopEngine()
     }
 
     private fun updateFocus(wanted: Boolean) {
-        if (wanted == focused) return
-        focused = wanted
+        if (wanted == focusWanted) return
+        focusWanted = wanted
+        if (wanted) {
+            requestFocus()
+        } else {
+            handler.removeCallbacks(stopWithoutMusic)
+            audioManager.abandonAudioFocusRequest(focus)
+            focused = false
+        }
+    }
+
+    private fun requestFocus() {
         handler.removeCallbacks(stopWithoutMusic)
-        if (wanted) audioManager.requestAudioFocus(focus) else audioManager.abandonAudioFocusRequest(focus)
+        focused = audioManager.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+    }
+
+    private fun start(profile: EngineProfile) {
+        model.startFromCar(profile)
+        // Einer Musik-App nimmt der Motor den Ton nicht von selbst wieder weg, erst wenn man ihn erneut antippt.
+        if (focusWanted && !focused) requestFocus()
     }
 
     private val controls = object : MediaSession.Callback() {
         override fun onPlay() {
-            if (SystemClock.elapsedRealtime() - createdMillis < AUTOPLAY_MILLIS) return
-            model.startFromCar(model.controls.profile)
+            if (!isAutoplay()) start(model.controls.profile)
         }
 
         override fun onPause() = model.stopEngine()
@@ -189,7 +223,7 @@ class CarMediaService : MediaBrowserService() {
         override fun onSkipToPrevious() = skip(-1)
 
         override fun onPlayFromMediaId(mediaId: String?, extras: Bundle?) {
-            EngineProfile.all.firstOrNull { it.id == mediaId }?.let(model::startFromCar)
+            EngineProfile.all.firstOrNull { it.id == mediaId }?.let(::start)
         }
 
         /** „Spiele V-Twin auf FakeMotor“; ohne passenden Namen startet der zuletzt gewählte Motor. */
@@ -198,8 +232,22 @@ class CarMediaService : MediaBrowserService() {
             val found = EngineProfile.all.firstOrNull {
                 wanted.isNotEmpty() && wanted.contains(getString(it.label).simplified())
             }
-            model.startFromCar(found ?: model.controls.profile)
+            start(found ?: model.controls.profile)
         }
+    }
+
+    /**
+     * „Musik automatisch starten“ von Android Auto schickt kurz nach dem Verbinden „Start“, ohne es zu
+     * kennzeichnen, und wiederholt es nach genau 5 s. Der Motor soll beim Einsteigen aber nicht von selbst
+     * anspringen. Wer in dieser Zeit selbst auf „Start“ tippt, muss es ein zweites Mal tun.
+     */
+    private fun isAutoplay(): Boolean {
+        val now = SystemClock.elapsedRealtime()
+        val connected = connectedMillis ?: return false
+        val previous = autoplayMillis
+        val automatic = if (previous == null) now - connected < FIRST_AUTOPLAY_MILLIS else now - previous in AUTOPLAY_REPEAT_MILLIS
+        if (automatic) autoplayMillis = now
+        return automatic
     }
 
     /** Wechselt den Motor, ohne einen ausgeschalteten zu starten. */
@@ -214,11 +262,11 @@ class CarMediaService : MediaBrowserService() {
         const val ROOT = "engines"
         const val PICTURE_SIZE = 512
 
-        /**
-         * „Musik automatisch starten“ von Android Auto schickt kurz nach dem Verbinden „Start“, ohne es zu
-         * kennzeichnen. Der Motor soll beim Einsteigen aber nicht von selbst anspringen.
-         */
-        const val AUTOPLAY_MILLIS = 5000L
+        /** Gemessen am S10e: gut 2 s nach dem Verbinden. */
+        const val FIRST_AUTOPLAY_MILLIS = 8000L
+
+        /** Hier zählt, wann die App den Befehl bearbeitet; gleich nach dem Start kann das etwas dauern. */
+        val AUTOPLAY_REPEAT_MILLIS = 4000L..6000L
 
         /** So lange darf eine Musik-App brauchen, bis sie nach dem Umschalten spielt. */
         const val MUSIC_START_MILLIS = 2000L
@@ -231,5 +279,21 @@ class CarMediaService : MediaBrowserService() {
             PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_STOP or
             PlaybackState.ACTION_PLAY_FROM_MEDIA_ID or PlaybackState.ACTION_PLAY_FROM_SEARCH or
             PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS
+    }
+}
+
+private const val ANDROID_AUTO = "com.google.android.projection.gearhead"
+
+/**
+ * Android Auto und vorinstallierte Apps wie der Sprachassistent. Sonst könnte jede App auf dem Handy
+ * Motor, GPS und Aufzeichnung starten. Ob [packageName] zu [uid] gehört, hat Android schon geprüft.
+ */
+internal fun Context.mayControlEngine(packageName: String, uid: Int): Boolean {
+    // Vor Android 10 ist Android Auto oft nicht vorinstalliert.
+    if (packageName == ANDROID_AUTO || uid == Process.myUid() || uid == Process.SYSTEM_UID) return true
+    return try {
+        packageManager.getApplicationInfo(packageName, 0).flags and ApplicationInfo.FLAG_SYSTEM != 0
+    } catch (_: PackageManager.NameNotFoundException) {
+        false
     }
 }
