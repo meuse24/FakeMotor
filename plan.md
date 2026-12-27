@@ -36,7 +36,7 @@ Stand: 27.12.2026, Version 0.6 (Testversion)
 - Beim Loslassen der Regler „Schaltruck“ und „Schaltgeräusche“ ist ein Probe-Gangwechsel zu hören, auch bei ausgeschaltetem Motor
 - Diagnose mit Zeitverläufen der letzten 30 Sekunden: Tempo (wahr und geschätzt), Beschleunigung, Drehzahl, Last, Gang, Fahrzustand. Die Aufzeichnung läuft auf allen Bildschirmen mit; Antippen oder Ziehen hält an und zeigt die Werte zu diesem Zeitpunkt.
 - Auswahl der Tonausgabe, Standard ist der Handylautsprecher. Mit echtem Bluetooth oder Kabel noch nicht getestet.
-- 63 automatische Tests in `:core`, alle bestanden
+- 64 automatische Tests in `:core`, alle bestanden
 - 6 Gerätetests in `:app` (Zwei-Finger-Schalten, Speichern der Einstellungen, leiser bei Navigationsansagen, Sprachwahl), auf dem A53 bestanden
 - Betriebsart „Echte Fahrt“: Der Motor folgt GPS, Beschleunigungssensor und Gyroskop und schaltet immer selbst. Das Handy darf beliebig, muss aber fest sitzen. Auf Wunsch schreibt die App alle Sensorwerte in eine Datei (ab Werk aus).
 - Motor- und Außentemperatur, klein neben dem Drehzahlmesser (Abschnitt 4.6). Ein kalter Motor läuft unruhiger und mit höherem Leerlauf.
@@ -459,6 +459,15 @@ Die simulierten Fahrten bleiben erhalten; „Echte Fahrt“ ist eine weitere Bet
 | Gangwechsel | 178 | 205 |
 
 Die Lage war je nach Startpunkt nach 20 bis 77 s erkannt. Abgestimmt und geprüft wurde an derselben Fahrt, mit einem Auto und einem Handy.
+
+**Zweite Messfahrt am 27.12.2026** (Version 0.6, A53, 32 min, 19,5 km ohne Tunnel, bis 105 km/h), nachgerechnet mit `replayDrive`:
+
+- Kein Absturz, Sensorwerte ohne Lücke, GPS auf 4 m genau. Die Lage war nach 43 s erkannt und ging nie verloren.
+- Tempo im Mittel 1,8 km/h neben dem GPS, in 95 % der Zeit höchstens 5 km/h. 168 Gangwechsel (5,2 je Minute, erste Fahrt 6,0).
+- **Tunnel, 170 s ohne GPS, im Gefälle:** Die Schätzung stieg in den ersten 14 s von 65 auf 80 km/h und blieb dort. Das stimmt mit den ziemlich genau 80 km/h überein, die der Fahrer angibt. Das Bremsen vor der Ausfahrt (dort laut GPS 51 km/h) fehlte, nach etwa 4 s stimmte das Tempo wieder.
+- Nach 6 bis 16 s ohne GPS zählt der Beschleunigungssensor absichtlich nicht mehr. Ohne diese Grenze liefe das berechnete Tempo in diesem Tunnel auf 440 km/h davon, vermutlich weil das Gefälle zu steil geschätzt wird.
+- Der Fahrzustand wechselte 27,7-mal je Minute, auf der ersten Fahrt 13,6-mal, bei gleichem Auto und gleicher Halterung. Der Klang war nach Eindruck des Fahrers gut, daher unverändert.
+- **Motorbremse bergab** fehlte dem Fahrer und kam danach dazu (`Drivetrain.engineBraking`): Muss der Motor im Gefälle über einige Sekunden mehr als 0,7 m/s² zurückhalten, fällt die Last auf null, und die Automatik schaltet schrittweise herunter. In beiden Aufzeichnungen dreht der klassische V8 dort im Mittel 2.200 bis 2.600 statt 1.500 U/min; Gangwechsel 190 statt 168 und 217 statt 205. In der Simulation gibt es kein Gefälle. Eindruck auf der Straße steht aus.
 
 ### M11: Alltagsbetrieb
 - [x] Foreground Service (`DriveService`): Nur eine echte Fahrt läuft bei ausgeschaltetem Bildschirm oder in einer anderen App weiter. „Motor stoppen“ steht in der Benachrichtigung

@@ -54,6 +54,11 @@ class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
 
     private var limiterSeconds = 0f
 
+    /** Bergab muss der Motor bremsen: Er läuft ohne Last und dreht in einem kleineren Gang höher. */
+    var engineBraking = false
+        private set
+    private var descent = 0f // geglättete Verzögerung in m/s², die der Motor bergab aufbringen muss
+
     init {
         val calmRpm = profile.idleRpm + 0.4f * (profile.redlineRpm - profile.idleRpm)
         while (gear < gearing.ratios.size && gearing.rpm(initialSpeed, gear) > calmRpm) gear++
@@ -75,7 +80,9 @@ class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
 
     fun update(seconds: Float, motion: MotionEstimator, state: DriveState, settings: DriveSettings) {
         val speed = motion.speed
-        val wantedLoad = roadLoad(speed, motion.acceleration + motion.slope, state, settings.powerPs)
+        updateEngineBraking(seconds, motion)
+        val roadLoad = roadLoad(speed, motion.acceleration + motion.slope, state, settings.powerPs)
+        val wantedLoad = if (engineBraking && roadLoad < 0.2f) 0f else roadLoad
         // Mehr Gas wirkt schnell, weniger Gas erst nach und nach. Das verhindert Pendelschalten.
         val time = if (wantedLoad > demand) 0.25f else 0.9f
         demand += (wantedLoad - demand) * (1f - exp(-seconds / time))
@@ -101,6 +108,14 @@ class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
             limiterSeconds > 0f && settings.manualShift && wantedLoad > 0f -> maxOf(wantedLoad, 0.8f)
             else -> wantedLoad
         }
+    }
+
+    private fun updateEngineBraking(seconds: Float, motion: MotionEstimator) {
+        // Nur im Gefälle; auf ebener Strecke rollt das Auto im hohen Gang aus.
+        val downhill = motion.slope < -0.4f && motion.speed > 20f / 3.6f
+        val push = if (downhill) -(motion.acceleration + motion.slope + VirtualCar.roadLoad(motion.speed)) else 0f
+        descent += (push.coerceIn(0f, 2f) - descent) * (1f - exp(-seconds / 3f))
+        engineBraking = descent > (if (engineBraking) 0.25f else 0.7f)
     }
 
     /** Wer von Hand nicht hochschaltet, hört den Drehzahlbegrenzer stottern. */
@@ -142,9 +157,19 @@ class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
         val mustShift = current > profile.redlineRpm * 0.97f
         val calm = state != DriveState.BRAKING && state != DriveState.COASTING && lateral < 2f
         val style = settings.style.shiftFactor
-        val upshiftRpm = idle + range * ((0.21f + 0.70f * demand) * style).coerceAtMost(0.93f)
+        // Je steiler, desto höher dreht der bremsende Motor.
+        val brakingRpm = idle + range * ((0.16f + 0.13f * descent) * style).coerceAtMost(0.6f)
+        val normalUpshift = idle + range * ((0.21f + 0.70f * demand) * style).coerceAtMost(0.93f)
+        val upshiftRpm = if (engineBraking) maxOf(normalUpshift, brakingRpm * 1.45f) else normalUpshift
         if (gear < gearing.ratios.size && (mustShift || calm && secondsInGear > 0.8f && current > upshiftRpm)) {
             shift(gear + 1, shiftSeconds)
+            return
+        }
+
+        if (engineBraking && gear > 1 && secondsInGear > 1.2f && current < brakingRpm &&
+            gearing.rpm(speed, gear - 1) < brakingRpm * 1.25f
+        ) {
+            shift(gear - 1, shiftSeconds)
             return
         }
 

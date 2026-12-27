@@ -2,6 +2,7 @@ package info.meuse24.fakemotor.core
 
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -515,6 +516,41 @@ class DriveTest {
         }
         val (down, flat, up) = listOf(-1f, 0f, 1f).map(::load)
         assertTrue("$down $flat $up", down < flat && up > flat + 0.05f)
+    }
+
+    @Test
+    fun engineBrakesDownhill() {
+        for (profile in EngineProfile.all) {
+            var slope = 0f
+            val chain = DriveChain(profile, object : SensorSource {
+                override fun poll(nowNanos: Long, listener: SensorListener) {
+                    listener.onSlope(slope)
+                    if (nowNanos % 20_000_000L == 0L) listener.onAcceleration(nowNanos, 0f, 0f, 0f)
+                    if (nowNanos % 1_000_000_000L == 0L) listener.onGps(nowNanos, 80f / 3.6f)
+                }
+            })
+            var step = 0L
+            fun drive(seconds: Int) = repeat(seconds * 100) { chain.step(0.01f, ++step * 10_000_000L, DriveSettings()) }
+            val d = chain.drivetrain
+            drive(40)
+            val flatGear = d.gear
+            val flatRpm = d.rpm
+            assertFalse(d.engineBraking)
+            slope = -1.5f // rund 15 %
+            drive(20)
+            println("${profile.id}: eben G$flatGear $flatRpm, bergab G${d.gear} ${d.rpm}")
+            assertTrue("${profile.id}: kleinerer Gang", d.gear < flatGear && d.rpm > 1.2f * flatRpm)
+            assertTrue("${profile.id}: nicht überdreht", d.rpm < 0.7f * profile.redlineRpm)
+            assertEquals("Schub", 0f, d.load, 0f)
+            val shifts = d.shiftCount
+            drive(60)
+            assertEquals("${profile.id}: hält den Gang", shifts, d.shiftCount)
+            slope = 0f
+            drive(30)
+            assertFalse(d.engineBraking)
+            // In der Ebene passen bei gleichem Tempo auch zwei benachbarte Gänge.
+            assertTrue("${profile.id}: danach wieder hoch", d.gear >= flatGear)
+        }
     }
 
     @Test

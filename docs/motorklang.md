@@ -51,7 +51,7 @@ Tonausgabe
 Die Klangerzeugung bekommt nur drei Werte: Drehzahl, Last (0 bis 1) und Lautstärke. Sie werden je Sample geglättet, mit Zeitkonstanten von 4, 25 und 20 ms.
 
 - **Im Stand** liefert `FreeRevEngine` die Werte: Anlassen mit 220 U/min für 0,6 s, 0,3 s Hochdrehen, dann Leerlauf mit Last 0,12.
-- **Beim Fahren** berechnet `Drivetrain` die Drehzahl aus Tempo und Gang, die Last aus Beschleunigung und Fahrwiderstand. Im Schub und beim Bremsen ist die Last 0. In einer „Echten Fahrt“ kommen Tempo und Beschleunigung aus GPS und Sensoren.
+- **Beim Fahren** berechnet `Drivetrain` die Drehzahl aus Tempo und Gang, die Last aus Beschleunigung und Fahrwiderstand. Im Schub und beim Bremsen ist die Last 0. Geht es in einer „Echten Fahrt“ länger bergab, bremst der Motor: Last 0 und ein kleinerer Gang, je steiler, desto höher die Drehzahl. In einer „Echten Fahrt“ kommen Tempo und Beschleunigung aus GPS und Sensoren.
 - **Von Hand** lassen sich beide Werte in der App fest einstellen. Das ist der beste Zustand für Vergleiche mit Aufnahmen.
 - **Am Drehzahlbegrenzer** springt die Last schnell zwischen 0 und einem hohen Wert.
 

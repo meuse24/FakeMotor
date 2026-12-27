@@ -218,7 +218,7 @@
     <string name="sensor_gyroscope_title">Gyroscope</string>
     <string name="sensor_gyroscope">Tracks how the phone is tilted and every turn of the car. This lets the app separate gravity, forward and sideways acceleration and work out for itself which way is forward, however the phone is mounted.</string>
     <string name="sensor_hill_title">Hills count</string>
-    <string name="sensor_hill">The app detects gradients from the tilt. Uphill, the engine audibly works harder at the same speed.</string>
+    <string name="sensor_hill">The app detects gradients from the tilt. Uphill, the engine audibly works harder at the same speed. Downhill, it shifts down and holds the car back like real engine braking.</string>
     <string name="sensor_weather_title">Temperature</string>
     <string name="sensor_weather">The outside temperature comes from a weather service for your area; approximate location via Wi-Fi and mobile network is enough. From it the app continuously calculates the engine temperature, from cold start to the fan kicking in.</string>
     <string name="sensor_recorder_title">Trip recorder</string>

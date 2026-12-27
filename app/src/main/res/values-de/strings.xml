@@ -217,7 +217,7 @@
     <string name="sensor_gyroscope_title">Gyroskop</string>
     <string name="sensor_gyroscope">Verfolgt die Lage des Handys und jede Kurvendrehung. So trennt die App Erdanziehung, Längs- und Querbeschleunigung und findet selbst heraus, wo vorn ist, egal wie das Handy eingebaut ist.</string>
     <string name="sensor_hill_title">Berge zählen mit</string>
-    <string name="sensor_hill">Aus der Neigung erkennt die App Steigungen. Bergauf arbeitet der Motor bei gleichem Tempo hörbar härter.</string>
+    <string name="sensor_hill">Aus der Neigung erkennt die App Steigungen. Bergauf arbeitet der Motor bei gleichem Tempo hörbar härter. Bergab schaltet er herunter und bremst wie eine echte Motorbremse.</string>
     <string name="sensor_weather_title">Temperatur</string>
     <string name="sensor_weather">Die Außentemperatur kommt vom Wetterdienst für deinen Ort, der ungefähre Standort über WLAN und Mobilfunk genügt. Daraus berechnet die App laufend die Motortemperatur, vom Kaltstart bis zum anlaufenden Lüfter.</string>
     <string name="sensor_recorder_title">Fahrtenschreiber</string>
