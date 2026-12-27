@@ -80,7 +80,7 @@ Gespeichert wird dabei automatisch. Die Oberfläche greift nie selbst auf Shared
 
 - `TwoFingerShiftTest` sucht nach sichtbaren Texten und Beschreibungen: „Motor starten“, „Motor stoppen“, „Gas“, „Hochschalten“, „Gang 3“, „Gas“ mit Prozentwert und „Gas ▲“. Werden sie geändert, muss der Test mitgeändert werden.
 - Er drückt das Gas nahe der Oberkante und erwartet dort rund 90 %. Ein Pedal mit anderer Geometrie braucht eine angepasste Stelle.
-- Danach prüfen: `.\gradlew :core:test`, die Gerätetests (siehe [README](../README.md)), alle vier Motoren, alle vier Betriebsarten, Hoch- und Querformat, Motorwechsel während der Fahrt, Loslassen aller Pedale.
+- Danach prüfen: `.\gradlew :core:test`, die Gerätetests (siehe [README](../README.md)), alle fünf Motoren, alle vier Betriebsarten, Hoch- und Querformat, Motorwechsel während der Fahrt, Loslassen aller Pedale.
 
 ## Rechte und Übergabe
 

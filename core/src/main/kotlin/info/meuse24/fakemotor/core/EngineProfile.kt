@@ -38,6 +38,7 @@ class Liveliness(
  * @param knock Stärke des Dieselnagelns
  * @param turbo Stärke des Turbopfeifens
  * @param liveliness Unruhe und Dynamik nach dem Vorbild einer Aufnahme; null lässt sie weg
+ * @param starship klingt über [StarshipSynth]; die Angaben zu Zylindern und Auspuff gelten dann nicht
  */
 class EngineProfile(
     val id: String,
@@ -61,6 +62,7 @@ class EngineProfile(
     val knock: Float = 0f,
     val turbo: Float = 0f,
     val liveliness: Liveliness? = null,
+    val starship: Boolean = false,
 ) {
     val cylinders: Int get() = cylinderBank.size
 
@@ -233,6 +235,41 @@ class EngineProfile(
             ),
         )
 
-        val all = listOf(ClassicV8, SportV8, DieselPickup, RumbleV8)
+        /** Frei erfundener Antrieb mit sechs Gängen, siehe [StarshipSynth]. */
+        val Starship = EngineProfile(
+            id = "starship",
+            name = "Raumschiff",
+            idleRpm = 1700f,
+            redlineRpm = 10_000f,
+            cylinderBank = intArrayOf(0),
+            cylinderStrength = floatArrayOf(1f),
+            bankGain = floatArrayOf(1f, 1f),
+            resonancesHz = floatArrayOf(),
+            resonanceGains = floatArrayOf(),
+            roughness = 0f,
+            gearing = Gearing(
+                ratios = floatArrayOf(3.67f, 2.38f, 1.67f, 1.23f, 0.93f, 0.72f),
+                finalDrive = 5f,
+                wheelRadius = 0.34f,
+                shiftTime = 0.9f,
+                slipRpm = 2200f,
+                lockRpm = 4200f,
+            ),
+            vehicle = Vehicle(powerPs = 800f, massKg = 1600f, traction = 11f, topSpeedKmh = 350f, braking = 12f),
+            shift = ShiftCharacter(
+                clickHz = floatArrayOf(),
+                clickSeconds = 0.002f,
+                thudHz = 300f,
+                clack = 1f,
+                automaticClunk = 0.8f,
+                ignitionCut = 0f,
+                bang = 0f,
+                engageAt = 0.85f,
+            ),
+            inertia = 0.6f,
+            starship = true,
+        )
+
+        val all = listOf(ClassicV8, SportV8, DieselPickup, RumbleV8, Starship)
     }
 }

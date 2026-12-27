@@ -92,7 +92,7 @@ class EngineRunner(
     private var profile = EngineProfile.ClassicV8
     private val engine = FreeRevEngine(profile)
     // Vorab angelegt, damit ein Motorwechsel den Audio-Thread nicht aufhält
-    private val synths = EngineProfile.all.associateWith { EngineSynth(it, sampleRate) }
+    private val synths = EngineProfile.all.associateWith { EngineVoice.of(it, sampleRate) }
     private var synth = synths.getValue(profile)
     private var switchSeconds = 0f
     private val tyres = TyreSqueal(sampleRate)

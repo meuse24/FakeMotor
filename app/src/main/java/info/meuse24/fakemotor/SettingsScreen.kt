@@ -42,14 +42,17 @@ fun SettingsScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
     ScreenColumn(modifier) {
         Title(stringResource(R.string.screen_settings))
         Section(stringResource(R.string.section_engine))
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            EngineProfile.all.forEachIndexed { index, profile ->
-                SegmentedButton(
-                    selected = model.controls.profile === profile,
-                    onClick = { model.selectProfile(profile) },
-                    shape = SegmentedButtonDefaults.itemShape(index, EngineProfile.all.size),
-                    icon = {},
-                ) { FitText(stringResource(profile.label), 12, color = LocalContentColor.current) }
+        // In einer Zeile wären die Namen auf schmalen Handys kaum lesbar.
+        EngineProfile.all.chunked(3).forEach { row ->
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                row.forEachIndexed { index, profile ->
+                    SegmentedButton(
+                        selected = model.controls.profile === profile,
+                        onClick = { model.selectProfile(profile) },
+                        shape = SegmentedButtonDefaults.itemShape(index, row.size),
+                        icon = {},
+                    ) { FitText(stringResource(profile.label), 14, color = LocalContentColor.current) }
+                }
             }
         }
         PowerSlider(model, Modifier.fillMaxWidth())

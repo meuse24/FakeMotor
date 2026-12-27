@@ -78,23 +78,26 @@ class SettingsStoreTest {
         assertEquals(-3.5f, store().loadWeather())
     }
 
+    /** Je Motor ein eigener Wert zwischen 0 und 2, nie der Standardwert 1. */
+    private fun bass(index: Int) = 0.4f + index * 0.35f
+
     @Test
     fun powerAndTuningBelongToOneEngine() {
         val sport = EngineProfile.SportV8
         val diesel = EngineProfile.DieselPickup
         store().save(EngineControls(sport, settings = DriveSettings(powerPs = 900f)), OutputChoice.SPEAKER)
         EngineProfile.all.forEachIndexed { i, profile ->
-            store().saveTuning(profile, SoundParameter.BASS, 0.5f + i * 0.5f)
+            store().saveTuning(profile, SoundParameter.BASS, bass(i))
         }
         assertEquals(900f, store().loadPower(sport))
         assertNull(store().loadPower(diesel))
         EngineProfile.all.forEachIndexed { i, profile ->
-            assertEquals(0.5f + i * 0.5f, store().loadTuning(profile)[SoundParameter.BASS], 0f)
+            assertEquals(bass(i), store().loadTuning(profile)[SoundParameter.BASS], 0f)
         }
 
         store().resetTuning(sport)
         assertEquals(1f, store().loadTuning(sport)[SoundParameter.BASS], 0f)
-        assertEquals(1.5f, store().loadTuning(diesel)[SoundParameter.BASS], 0f)
+        assertEquals(bass(2), store().loadTuning(diesel)[SoundParameter.BASS], 0f)
         store().resetPower()
         assertNull(store().loadPower(sport))
         assertSame("Motorwahl bleibt", sport, store().loadControls().profile)

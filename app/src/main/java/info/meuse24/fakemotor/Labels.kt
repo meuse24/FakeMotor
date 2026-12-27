@@ -18,6 +18,7 @@ internal val EngineProfile.label: Int
         EngineProfile.SportV8 -> R.string.engine_sport_v8
         EngineProfile.DieselPickup -> R.string.engine_diesel_pickup
         EngineProfile.RumbleV8 -> R.string.engine_rumble_v8
+        EngineProfile.Starship -> R.string.engine_starship
         else -> error("Kein Name für Motor $id")
     }
 

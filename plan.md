@@ -20,7 +20,8 @@ Stand: 27.12.2026, Version 0.6 (Testversion)
 
 **Das geht schon**
 - V8-Klang in Echtzeit, vollständig künstlich erzeugt. Erster Höreindruck im Emulator: „klingt gut“.
-- Vier Motoren: V8 klassisch, V8 Sport (bis 8.500 U/min, 7 Gänge), Diesel-Pickup (bis 3.200 U/min, 6 Gänge, Nageln und Turbopfeifen) und V8 Grollen (bis 6.300 U/min, 6 Gänge, nach einer Aufnahme abgestimmt). Der Wechsel geht auch während der Fahrt.
+- Fünfter Motor „Raumschiff“ (bis 10.000 U/min, 6 Gänge) mit eigener Klangerzeugung `StarshipSynth`; Getriebe, Regler, Kaltlauf und Motorbremse unverändert. Klang am 27.12.2026 vom Nutzer für gut befunden
+- Vier Verbrenner: V8 klassisch, V8 Sport (bis 8.500 U/min, 7 Gänge), Diesel-Pickup (bis 3.200 U/min, 6 Gänge, Nageln und Turbopfeifen) und V8 Grollen (bis 6.300 U/min, 6 Gänge, nach einer Aufnahme abgestimmt). Der Wechsel geht auch während der Fahrt.
 - Schaltgeräusche: metallisches Klack-Klack beim Schalten von Hand, Zündunterbrechung mit Knall in der Automatik, beim Diesel Abblasen des Turboladers
 - Leistung je Motor einstellbar (50–1.000 PS, mit Anzeige der Zeit von 0 auf 100 km/h). Gewicht, Traktion und Höchsttempo gehören zum Motorprofil. Am Drehzahlbegrenzer wird das Auto beim Schalten von Hand nicht mehr schneller.
 - Virtuelles Auto mit Gas und Bremse: Beschleunigung, 6 bis 8 Gänge je Motor, Kickdown, Zwischengas, Fahrzustände
@@ -36,7 +37,7 @@ Stand: 27.12.2026, Version 0.6 (Testversion)
 - Beim Loslassen der Regler „Schaltruck“ und „Schaltgeräusche“ ist ein Probe-Gangwechsel zu hören, auch bei ausgeschaltetem Motor
 - Diagnose mit Zeitverläufen der letzten 30 Sekunden: Tempo (wahr und geschätzt), Beschleunigung, Drehzahl, Last, Gang, Fahrzustand. Die Aufzeichnung läuft auf allen Bildschirmen mit; Antippen oder Ziehen hält an und zeigt die Werte zu diesem Zeitpunkt.
 - Auswahl der Tonausgabe, Standard ist der Handylautsprecher. Mit echtem Bluetooth oder Kabel noch nicht getestet.
-- 64 automatische Tests in `:core`, alle bestanden
+- 66 automatische Tests in `:core`, alle bestanden
 - 6 Gerätetests in `:app` (Zwei-Finger-Schalten, Speichern der Einstellungen, leiser bei Navigationsansagen, Sprachwahl), auf dem A53 bestanden
 - Betriebsart „Echte Fahrt“: Der Motor folgt GPS, Beschleunigungssensor und Gyroskop und schaltet immer selbst. Das Handy darf beliebig, muss aber fest sitzen. Auf Wunsch schreibt die App alle Sensorwerte in eine Datei (ab Werk aus).
 - Motor- und Außentemperatur, klein neben dem Drehzahlmesser (Abschnitt 4.6). Ein kalter Motor läuft unruhiger und mit höherem Leerlauf.
@@ -184,9 +185,10 @@ Die Achsen sind auf das Fahrzeug bezogen (x rechts, y vorn, z oben). Bei echten 
 | V8 klassisch | 320 PS | 1.700 kg | 250 km/h | 4,7 s |
 | V8 Sport | 620 PS | 1.500 kg | 320 km/h | 2,9 s |
 | V8 Grollen | 450 PS | 1.650 kg | 280 km/h | 3,7 s |
+| Raumschiff | 800 PS | 1.600 kg | 350 km/h | 2,7 s |
 | Diesel-Pickup | 400 PS | 3.200 kg | 180 km/h | 6,8 s |
 
-- **Bremse:** im unteren Pedalbereich sanft, oben immer kräftiger, voll ab 90 % Pedalweg. Eine Vollbremsung verzögert je nach Auto mit 8,5 bis 11,5 m/s²; berechneter Bremsweg aus 100 km/h: V8 Sport 38 m, V8 Grollen 40 m, V8 klassisch 41 m, Diesel-Pickup 48 m. Nahe der Haftgrenze quietschen die Reifen (`TyreSqueal`), nur in der Simulation; die fertigen Fahrten bremsen dafür zu sanft.
+- **Bremse:** im unteren Pedalbereich sanft, oben immer kräftiger, voll ab 90 % Pedalweg. Eine Vollbremsung verzögert je nach Auto mit 8,5 bis 11,5 m/s²; berechneter Bremsweg aus 100 km/h: V8 Sport 38 m, V8 Grollen 40 m, V8 klassisch 41 m, Diesel-Pickup 48 m, Raumschiff 37 m. Nahe der Haftgrenze quietschen die Reifen (`TyreSqueal`), nur in der Simulation; die fertigen Fahrten bremsen dafür zu sanft.
 - Das Auto reagiert auf Gas und Bremse; Luft- und Rollwiderstand sowie Rekuperation beim Loslassen werden vereinfacht berücksichtigt.
 - **GPS:** 1 Hz, einstellbares Rauschen und Verzögerung, abschaltbar (Tunnel).
 - **Beschleunigung:** 50 Hz, einstellbares Rauschen und Fahrbahnstöße.
@@ -299,7 +301,7 @@ Zehn Schieberegler zum Experimentieren, jeweils 0–200 %, 100 % ist der Klang d
 | Gruppe | Einstellung | Bereich | Standard |
 |---|---|---|---|
 | Motor | Motorprofil | 3 Profile | V8 klassisch |
-| Motor | Leistung, je Motor gespeichert | 50–1.000 PS | V8 klassisch 320, V8 Sport 620, Diesel-Pickup 400, V8 Grollen 450 PS |
+| Motor | Leistung, je Motor gespeichert | 50–1.000 PS | V8 klassisch 320, V8 Sport 620, Diesel-Pickup 400, V8 Grollen 450, Raumschiff 800 PS |
 | Klang | Lautstärke | 0–100 % | 60 % |
 | Klang | Tonausgabe | Handylautsprecher / Bluetooth / Kabel | Handylautsprecher |
 | Klang | Knallen im Schub | Regler „Schubgurgeln“ im Bildschirm „Klang“, 0–200 % | 100 % |

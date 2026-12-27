@@ -1,6 +1,6 @@
 # M24 FakeMotor
 
-Android-App, die künstlichen Motorklang in Echtzeit erzeugt: V8 klassisch, V8 Sport, Diesel-Pickup und V8 Grollen, mit Schaltgeräuschen, einstellbarer Leistung und fertigen Fahrten. In „Echte Fahrt“ folgt der Motor dem eigenen Auto. Die App spricht Deutsch, wenn das Handy auf Deutsch eingestellt ist, sonst Englisch. Ein Wochenendprojekt im Vibe-Coding.
+Android-App, die künstlichen Motorklang in Echtzeit erzeugt: V8 klassisch, V8 Sport, Diesel-Pickup, V8 Grollen und ein Raumschiff mit Gangschaltung, mit Schaltgeräuschen, einstellbarer Leistung und fertigen Fahrten. In „Echte Fahrt“ folgt der Motor dem eigenen Auto. Die App spricht Deutsch, wenn das Handy auf Deutsch eingestellt ist, sonst Englisch. Ein Wochenendprojekt im Vibe-Coding.
 
 <img src="docs/fahren.png" width="240" alt="Bildschirm Fahren"> <img src="docs/echte-fahrt.png" width="240" alt="Bildschirm Echte Fahrt"> <img src="docs/setup.png" width="240" alt="Bildschirm Setup"> <img src="docs/info.png" width="240" alt="Bildschirm Info">
 

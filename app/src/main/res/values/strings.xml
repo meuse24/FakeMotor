@@ -15,6 +15,7 @@
     <string name="engine_sport_v8">Sport V8</string>
     <string name="engine_diesel_pickup">Diesel pickup</string>
     <string name="engine_rumble_v8">Rumble V8</string>
+    <string name="engine_starship">Starship</string>
     <string name="mode_drive">Drive</string>
     <string name="mode_real">Real drive</string>
     <string name="mode_rev">Neutral</string>
@@ -192,6 +193,8 @@
     <string name="feature_sound">No recordings played back: the sound is built in real time from every single ignition, with exhaust resonance, overrun gurgle, diesel knock and turbo whistle.</string>
     <string name="feature_real_title">Your car plays along</string>
     <string name="feature_real">In “Real drive”, GPS, accelerometer and gyroscope become a V8 with gears, kickdown and rev-matching. The app learns by itself how the phone sits in the car and needs no adapter.</string>
+    <string name="feature_starship_title">A starship with a gearbox</string>
+    <string name="feature_starship">Reactor, inverter and warp field instead of cylinders: one tone rises while a second falls towards it. On every shift the power collapses, then the next gear locks in with a thump.</string>
     <string name="feature_brake_title">Brake until they squeal</string>
     <string name="feature_brake">Every virtual car brakes in its own way. At the limit of grip the tyres squeal, computed live as well.</string>
     <string name="feature_cold_title">Cold start with real weather</string>
@@ -226,7 +229,7 @@
     <string name="guide_start_title">Setting off</string>
     <string name="guide_start">Start the engine under “Drive” and touch the gas pedal. The higher your finger, the more gas. Letting go returns the pedal to zero.</string>
     <string name="guide_engine_title">Engine and power</string>
-    <string name="guide_engine">Tap the engine name at the top left: Classic V8, Sport V8, Diesel pickup or Rumble V8, plus horsepower.</string>
+    <string name="guide_engine">Tap the engine name at the top left: Classic V8, Sport V8, Diesel pickup, Rumble V8 or Starship, plus horsepower.</string>
     <string name="guide_trip_title">Sit back</string>
     <string name="guide_trip">Under “Trip”, pick a ready-made drive instead of “Drive yourself”, for example city traffic or highway.</string>
     <string name="guide_shift_title">Shift yourself</string>

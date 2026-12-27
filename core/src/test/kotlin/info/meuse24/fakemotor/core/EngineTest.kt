@@ -22,7 +22,7 @@ class EngineTest {
         tuning: SoundTuning = SoundTuning(),
         profile: EngineProfile = v8,
     ): FloatArray {
-        val synth = EngineSynth(profile, rate)
+        val synth = EngineVoice.of(profile, rate)
         synth.setTuning(tuning)
         synth.setTargets(rpm, load, 1f)
         val out = FloatArray(rate * 2)
@@ -57,7 +57,7 @@ class EngineTest {
 
     @Test
     fun pitchFollowsRpm() {
-        for (profile in EngineProfile.all) for (share in listOf(0.25f, 0.5f, 0.97f)) {
+        for (profile in EngineProfile.all - EngineProfile.Starship) for (share in listOf(0.25f, 0.5f, 0.97f)) {
             // Gerade Zahl von Arbeitsspielen pro Sekunde, sonst verschmiert das Spektrum
             val rpm = (profile.redlineRpm * share / 240f).toInt() * 240f
             val x = steady(rpm, 0.8f, profile = profile)
@@ -254,7 +254,7 @@ class EngineTest {
 
     @Test
     fun manualShiftClacksTwice() {
-        for (profile in EngineProfile.all) {
+        for (profile in EngineProfile.all - EngineProfile.Starship) {
             val quiet = shifting(profile, manual = true, amount = 0f)
             val loud = shifting(profile, manual = true, amount = 1f)
             val clack = FloatArray(quiet.size) { loud[it] - quiet[it] }
@@ -278,6 +278,41 @@ class EngineTest {
             val peak = spectrum.max() / spectrum.average()
             println("${profile.name}: stärkste Frequenz $peak-mal so stark wie der Durchschnitt")
             assertTrue("${profile.name} klingt tonal: $peak", peak < 12)
+        }
+    }
+
+    @Test
+    fun starshipPitchFollowsRpm() {
+        val ship = EngineProfile.Starship
+        // Ganze Schwingungen je Sekunde; ohne Unruhe und Pulsieren stehen die Töne still.
+        val calm = SoundTuning().with(SoundParameter.ROUGHNESS, 0f).with(SoundParameter.BURBLE, 0f)
+        for (hz in listOf(100, 200, 400)) {
+            val x = steady(hz / StarshipSynth.HZ_PER_RPM, 0.6f, calm, ship)
+            val tones = (2..6).map { magnitude(x, it * hz.toDouble()) }.average()
+            val gaps = (2..6).map { magnitude(x, (it + 0.27) * hz) }.average()
+            println("Raumschiff $hz Hz: Töne ${tones / gaps}-mal so stark wie die Lücken")
+            assertTrue("$hz Hz", tones > 10 * gaps)
+        }
+        // Der zweite Inverterton fällt, während die Drehzahl steigt.
+        fun falling(rpm: Float) = 5200.0 - 9 * rpm * StarshipSynth.HZ_PER_RPM
+        for (rpm in listOf(4000f, 8000f)) {
+            val x = steady(rpm, 0.6f, calm, ship)
+            assertTrue("$rpm", magnitude(x, falling(rpm)) > 5 * magnitude(x, falling(rpm) + 37))
+        }
+    }
+
+    @Test
+    fun starshipShiftCutsPowerThenEngages() {
+        for (manual in listOf(true, false)) {
+            val quiet = shifting(EngineProfile.Starship, manual, amount = 0f)
+            val loud = shifting(EngineProfile.Starship, manual, amount = 1f)
+            val change = FloatArray(quiet.size) { loud[it] - quiet[it] }
+            val first = change.indexOfFirst { it != 0f } / rate.toFloat()
+            val sweep = rms(window(change, first, first + 0.06f))
+            val engage = rms(window(change, first + (if (manual) 0.21f else 0.19f), first + 0.3f))
+            val engine = rms(window(quiet, first - 0.2f, first))
+            println("Raumschiff von Hand=$manual: ab $first s, Absturz $sweep, Einrasten $engage, Antrieb $engine")
+            assertTrue(sweep > 0.3 * engine && engage > 0.3 * engine)
         }
     }
 

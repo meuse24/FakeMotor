@@ -17,7 +17,9 @@ Stand: 26.12.2026, App-Version 0.5. Das Dokument beschreibt, wie M24 FakeMotor d
 | Datei in `core/src/main/kotlin/info/meuse24/fakemotor/core` | Aufgabe |
 |---|---|
 | `EngineSynth.kt` | die Klangerzeugung |
-| `EngineProfile.kt` | die Zahlen der vier Motoren |
+| `EngineProfile.kt` | die Zahlen der Motoren |
+| `EngineVoice.kt` | gemeinsame Schnittstelle der Klangerzeuger |
+| `StarshipSynth.kt` | eigener Klang des Raumschiffs, siehe Abschnitt 5 |
 | `ShiftSound.kt` | Schaltgeräusche |
 | `TyreSqueal.kt` | Reifenquietschen bei einer Vollbremsung |
 | `SoundTuning.kt` | die zehn Regler des Bildschirms „Klang“ |
@@ -147,7 +149,7 @@ Das Profilfeld `liveliness` schaltet zusätzliche Stufen ein. Motoren ohne diese
 - **Ansauggeräusch:** Rauschen im Takt der Zündungen, `Last²`. Ein durchgehendes Rauschen störte beim Anhören.
 - „Luftrauschen“ wirkt hier mit `t^2,5` auf Ausström- und Ansauggeräusch.
 
-## 5. Die vier Motoren
+## 5. Die Motoren
 
 Der **V8 Grollen** ist nach einer Aufnahme abgestimmt (Werte in `EngineProfile.RumbleV8`): Bankfolge 01010101 mit `bankGain` 1 / 0,08. Dadurch werden die Töne beim 0,5- und 1,5-Fachen der Zündfrequenz so stark wie der Zündton. Beim klassischen V8 löschen sie sich durch die Bankfolge aus, kein Regler holt sie zurück. Beim Schalten steht ein einzelner Schlag in der Gaspause (`release`, `engageAt`, `toneHz`): Die Aufnahme zeigt 2 ms Anstieg, rund 10 ms Ausklang und den Schwerpunkt des Metalls bei 2,5 bis 4,5 kHz. Die Tabellen zeigen die drei übrigen Motoren.
 
@@ -176,6 +178,20 @@ Der **V8 Grollen** ist nach einer Aufnahme abgestimmt (Werte in `EngineProfile.R
 | `automaticClunk` | 0,3 | 0,3 | 0,5 |
 | `ignitionCut` / `bang` | 0,5 / 0,4 | 0,95 / 1 | 0 / 0 |
 | `blowOff` | 0 | 0 | 0,35 |
+
+### Raumschiff
+
+Das Raumschiff (`EngineProfile.Starship`, 1.700 bis 10.000 U/min, 6 Gänge, 800 PS) hat keine Zündungen und nutzt `StarshipSynth` statt `EngineSynth`. Drehzahl, Last, Getriebe, Regler und Kaltlauf kommen wie bei den anderen Motoren an.
+
+| Schicht | Aufbau | Regler |
+|---|---|---|
+| Reaktor | drei verstimmte Sägezähne (71 bis 420 Hz) und eine Quinte, drei Resonanzen öffnen sich mit Last und Drehzahl | Tonlage, Unruhe (Verstimmung), Resonanz |
+| Inverter | Ton beim 7-Fachen des Grundtons, ein zweiter bei 5.200 Hz minus dem 9-Fachen fällt ihm entgegen | Härte |
+| Warpfeld | Lautstärke pulsiert mit 2 bis 10 Hz | Blubbern |
+| Plasma | Rauschen unter Last | Luftrauschen |
+| Rückspeisung | Flirren mit 17 Hz ohne Last | Schubgurgeln |
+
+Beim Schalten bricht die Energie ein, ein Ton stürzt von 3.400 Hz ab (beim Herunterschalten steigt er), und beim Einrasten folgen ein Schlag und ein kurzer Kraftschub. `clack`, `automaticClunk` und `engageAt` aus `ShiftCharacter` gelten, die übrigen Schaltwerte nicht. Kalt flackert der Reaktor.
 
 Die Werte sind nach Gehör und Überlegung gewählt, **nicht an echten Motoren gemessen**.
 

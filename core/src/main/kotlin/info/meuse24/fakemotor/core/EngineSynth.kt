@@ -12,14 +12,12 @@ import kotlin.math.tanh
 /**
  * Erzeugt Motorklang aus einzelnen Zündungen: Jede Zündung regt einen Druckimpuls an, der durch
  * die Resonanzen der jeweiligen Auspuffbank läuft.
- *
- * Nur von einem Thread verwenden. [render] legt keine Objekte an.
  */
 class EngineSynth(
     private val profile: EngineProfile,
     private val sampleRate: Int,
     seed: Int = 1,
-) {
+) : EngineVoice {
     private var targetRpm = 0f
     private var targetLoad = 0f
     private var targetGain = 0f
@@ -90,23 +88,22 @@ class EngineSynth(
     private val loadSmoothing = smoothing(0.025f)
     private val gainSmoothing = smoothing(0.02f)
 
-    fun setTargets(rpm: Float, load: Float, gain: Float) {
+    override fun setTargets(rpm: Float, load: Float, gain: Float) {
         targetRpm = rpm.coerceIn(0f, profile.redlineRpm * 1.05f)
         targetLoad = load.coerceIn(0f, 1f)
         targetGain = gain.coerceIn(0f, 1f)
     }
 
-    fun setTuning(tuning: SoundTuning) {
+    override fun setTuning(tuning: SoundTuning) {
         targetTuning = tuning
     }
 
     /** 0 warm bis 1 sehr kalt: ungleichmäßige Verbrennung, vor allem ohne Last. */
-    fun setColdness(coldness: Float) {
+    override fun setColdness(coldness: Float) {
         this.coldness = coldness.coerceIn(0f, 1f)
     }
 
-    /** @param power Last vor dem Gangwechsel */
-    fun startShift(up: Boolean, power: Float, seconds: Float, settings: DriveSettings) = shift.start(
+    override fun startShift(up: Boolean, power: Float, seconds: Float, settings: DriveSettings) = shift.start(
         up = up,
         manual = settings.manualShift,
         power = power,
@@ -141,7 +138,7 @@ class EngineSynth(
         }
     }
 
-    fun render(out: FloatArray, offset: Int, frames: Int) {
+    override fun render(out: FloatArray, offset: Int, frames: Int) {
         var decay = 0f
         var pulseScale = 0f
         var driveFactor = 1f

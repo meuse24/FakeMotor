@@ -14,6 +14,7 @@
     <string name="engine_sport_v8">V8 Sport</string>
     <string name="engine_diesel_pickup">Diesel-Pickup</string>
     <string name="engine_rumble_v8">V8 Grollen</string>
+    <string name="engine_starship">Raumschiff</string>
     <string name="mode_drive">Fahren</string>
     <string name="mode_real">Echte Fahrt</string>
     <string name="mode_rev">Im Stand</string>
@@ -191,6 +192,8 @@
     <string name="feature_sound">Kein Abspielen von Aufnahmen: Der Klang entsteht in Echtzeit aus jeder einzelnen Zündung, mit Auspuffresonanz, Schubgurgeln, Dieselnageln und Turbopfeifen.</string>
     <string name="feature_real_title">Dein Auto spielt mit</string>
     <string name="feature_real">In „Echte Fahrt“ wird aus GPS, Beschleunigungssensor und Gyroskop ein V8 mit Gängen, Kickdown und Zwischengas. Die App lernt selbst, wie das Handy im Auto sitzt, und braucht keinen Adapter.</string>
+    <string name="feature_starship_title">Ein Raumschiff mit Gangschaltung</string>
+    <string name="feature_starship">Reaktor, Inverter und Warpfeld statt Zylinder: Ein Ton steigt, ein zweiter fällt ihm entgegen. Beim Schalten bricht die Energie ein, dann rastet der nächste Gang mit einem Schlag ein.</string>
     <string name="feature_brake_title">Bremsen bis zum Quietschen</string>
     <string name="feature_brake">Jedes virtuelle Auto bremst nach seiner Art. An der Haftgrenze quietschen die Reifen, ebenfalls live berechnet.</string>
     <string name="feature_cold_title">Kaltstart mit echtem Wetter</string>
@@ -225,7 +228,7 @@
     <string name="guide_start_title">Losfahren</string>
     <string name="guide_start">Unter „Fahren“ den Motor starten und das Gaspedal berühren. Je weiter oben der Finger liegt, desto mehr Gas. Beim Loslassen geht das Pedal auf null.</string>
     <string name="guide_engine_title">Motor und Leistung</string>
-    <string name="guide_engine">Oben links auf den Motornamen tippen: V8 klassisch, V8 Sport, Diesel-Pickup oder V8 Grollen, dazu die PS.</string>
+    <string name="guide_engine">Oben links auf den Motornamen tippen: V8 klassisch, V8 Sport, Diesel-Pickup, V8 Grollen oder Raumschiff, dazu die PS.</string>
     <string name="guide_trip_title">Zurücklehnen</string>
     <string name="guide_trip">Bei „Fahrt“ statt „Selbst fahren“ eine fertige Fahrt wählen, zum Beispiel Stadtverkehr oder Autobahn.</string>
     <string name="guide_shift_title">Selbst schalten</string>
