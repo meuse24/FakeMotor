@@ -293,10 +293,6 @@ class PhoneMount(private val output: SensorListener) {
         fun measuredAt(timestampNanos: Long, receivedNanos: Long) =
             minOf(timestampNanos, receivedNanos - GPS_DELAY_NANOS)
 
-        /** Im Haus meldet GPS schon einmal 8 ± 8 km/h; ein so unsicheres Tempo gilt als Stillstand. */
-        fun plausibleSpeed(speed: Float, accuracy: Float?) =
-            if (accuracy != null && speed < 1.5f * accuracy) 0f else speed
-
         private const val GPS_GAP_NANOS = 2_500_000_000L
 
         // An der Messfahrt abgestimmt: Fahrzustand so ruhig wie mit GPS allein, Nachlauf 0,3 s

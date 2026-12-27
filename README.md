@@ -9,7 +9,7 @@ Android-App, die künstlichen Motorklang in Echtzeit erzeugt: V8 klassisch, V8 S
 - Der Motor folgt GPS, Beschleunigungssensor und Gyroskop. Das Handy darf beliebig, muss aber fest im Auto sitzen: Nach etwa einer Minute Fahrt kennt die App seine Lage („Sensoren aktiv“), bis dahin gilt nur das GPS.
 - Nach dem Motorstart darf der Bildschirm aus oder die Navigation offen sein. Bei Ansagen wird der Motor leiser, bei Anrufen stumm.
 - Bedienen nur vor der Fahrt oder als Beifahrer. Warnsignale müssen hörbar bleiben.
-- Bisher an einer Fahrt mit einem Auto und einem Handy (Galaxy A53) abgestimmt.
+- Bisher mit einem Auto und zwei Handys (Galaxy A53 und S10e) abgestimmt.
 
 ### Android Auto
 

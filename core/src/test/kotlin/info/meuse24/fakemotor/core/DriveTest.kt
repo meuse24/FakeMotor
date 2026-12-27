@@ -518,9 +518,55 @@ class DriveTest {
 
     @Test
     fun uncertainGpsSpeedCountsAsStanding() {
-        assertEquals("im Haus: 7,8 ± 7,8 km/h", 0f, PhoneMount.plausibleSpeed(2.2f, 2.2f), 0f)
-        assertEquals("in der Stadt", 8f, PhoneMount.plausibleSpeed(8f, 0.4f), 0f)
-        assertEquals("ohne Angabe", 2.2f, PhoneMount.plausibleSpeed(2.2f, null), 0f)
+        assertEquals("im Haus: 7,8 ± 7,8 km/h", 0f, SpeedFilter().check(0L, 2.2f, 2.2f))
+        assertEquals("in der Stadt", 8f, SpeedFilter().check(0L, 8f, 0.4f))
+        assertEquals("ohne Angabe", 2.2f, SpeedFilter().check(0L, 2.2f, null))
+    }
+
+    /** Schickt je Sekunde ein Paar aus Tempo und Unsicherheit in km/h durch den Filter. */
+    private fun filtered(vararg values: Pair<Float, Float>): List<Float?> {
+        val filter = SpeedFilter()
+        return values.mapIndexed { i, (speed, accuracy) ->
+            filter.check(i * 1_000_000_000L, speed / 3.6f, accuracy / 3.6f)?.let { it * 3.6f }
+        }
+    }
+
+    @Test
+    fun singleBadGpsValueIsNoStop() {
+        // Zwei Stellen aus den Messfahrten vom 27.12.2026: A53 in der Stadt, S10e nach einem Tunnel
+        val city = filtered(26.2f to 2f, 21.2f to 2f, 21.5f to 19.2f, 23.1f to 2f)
+        assertEquals(null, city[2])
+        assertEquals(23.1f, city[3]!!, 0.1f)
+        assertEquals(null, filtered(48.1f to 5f, 0f to 72f, 57.4f to 5f)[1])
+    }
+
+    @Test
+    fun realStopAndGarageStillCount() {
+        assertEquals("anhalten", 0f, filtered(12f to 1f, 2.4f to 3f)[1])
+        assertEquals("genaue Null", 0f, filtered(30f to 1f, 0f to 0.7f)[1])
+        val garage = filtered(20f to 2f, 5f to 20f, 5f to 20f, 5f to 20f, 5f to 20f, 5f to 20f)
+        assertEquals("kurz ausgelassen, dann Stillstand", listOf(null, null, null, 0f, 0f), garage.drop(1))
+    }
+
+    /** Ein einzelner unbrauchbarer Wert darf weder Tempo noch Gang verändern. */
+    @Test
+    fun badGpsValueCausesNoShift() {
+        val inbox = SensorInbox()
+        val filter = SpeedFilter()
+        val chain = DriveChain(v8, inbox)
+        var before = 0
+        for (i in 1..4000) {
+            val now = i * 10_000_000L
+            if (i % 100 == 0) {
+                val bad = i == 3000
+                filter.check(now, 6f, if (bad) 5.3f else 0.4f)?.let { inbox.onGps(now, it) }
+            }
+            if (i % 2 == 0) inbox.onAcceleration(now, 0f, 0f, 0f)
+            chain.step(0.01f, now, DriveSettings())
+            if (i == 2999) before = chain.drivetrain.shiftCount
+            if (i >= 3000) assertEquals(6f, chain.motion.speed, 0.3f)
+        }
+        assertEquals(before, chain.drivetrain.shiftCount)
     }
 
     @Test

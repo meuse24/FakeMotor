@@ -18,6 +18,7 @@ import android.os.SystemClock
 import android.util.Log
 import info.meuse24.fakemotor.core.PhoneMount
 import info.meuse24.fakemotor.core.SensorInbox
+import info.meuse24.fakemotor.core.SpeedFilter
 import java.io.IOException
 
 /** Letzter GPS-Wert mit Tempo. */
@@ -66,6 +67,7 @@ class PhoneSensors(private val context: Context) {
 
     // Nur im Sensor-Thread benutzt
     private val mount = PhoneMount(inbox)
+    private val filter = SpeedFilter()
     private var recording: DriveRecording? = null
 
     fun isPermitted() = context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
@@ -90,6 +92,7 @@ class PhoneSensors(private val context: Context) {
     private fun startGps() {
         status = status.copy(gpsOn = locations.isProviderEnabled(LocationManager.GPS_PROVIDER), fix = null, position = null, aligned = false)
         mount.reset() // Das Handy kann inzwischen anders stehen.
+        filter.reset()
         // Ohne Gyroskop lässt sich die Lage nicht verfolgen, dann bleibt es beim GPS.
         if (sensors.getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null) DRIVING_SENSORS.forEach { register(mountListener, it) }
         try {
@@ -166,9 +169,10 @@ class PhoneSensors(private val context: Context) {
             if (!location.hasSpeed()) return
             val measured = PhoneMount.measuredAt(location.elapsedRealtimeNanos, received)
             val speedAccuracy = if (location.hasSpeedAccuracy()) location.speedAccuracyMetersPerSecond else null
-            val speed = PhoneMount.plausibleSpeed(location.speed, speedAccuracy)
-            mount.onGps(measured, speed)
-            inbox.onGps(measured, speed)
+            filter.check(measured, location.speed, speedAccuracy)?.let { speed ->
+                mount.onGps(measured, speed)
+                inbox.onGps(measured, speed)
+            }
             status = status.copy(
                 fix = GpsFix(
                     location.elapsedRealtimeNanos,

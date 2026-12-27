@@ -13,6 +13,7 @@ fun main(args: Array<String>) {
     val profile = EngineProfile.all.first { it.id == args.getOrElse(3) { EngineProfile.ClassicV8.id } }
     val inbox = SensorInbox()
     val mount = PhoneMount(inbox)
+    val filter = SpeedFilter()
     val chain = DriveChain(profile, inbox)
     var now = 0L
     var start = 0L
@@ -41,9 +42,9 @@ fun main(args: Array<String>) {
                 "gps" -> {
                     runUntil(cells[2].toLong())
                     val measured = PhoneMount.measuredAt(cells[1].toLong(), cells[2].toLong())
-                    val speed = PhoneMount.plausibleSpeed(
-                        cells[3].toFloatOrNull() ?: return@forEachLine, cells[4].toFloatOrNull(),
-                    )
+                    val speed = filter.check(
+                        measured, cells[3].toFloatOrNull() ?: return@forEachLine, cells[4].toFloatOrNull(),
+                    ) ?: return@forEachLine
                     mount.onGps(measured, speed)
                     inbox.onGps(measured, speed)
                 }

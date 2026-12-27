@@ -1,6 +1,6 @@
 # M24 FakeMotor: Plan und Stand
 
-Stand: 27.12.2026, Version 0.9 (noch nicht veröffentlicht)
+Stand: 27.12.2026, Version 0.9
 
 ## Aktueller Stand
 
@@ -38,7 +38,7 @@ Stand: 27.12.2026, Version 0.9 (noch nicht veröffentlicht)
 - Beim Loslassen der Regler „Schaltruck“ und „Schaltgeräusche“ ist ein Probe-Gangwechsel zu hören, auch bei ausgeschaltetem Motor
 - Diagnose mit Zeitverläufen der letzten 30 Sekunden: Tempo (wahr und geschätzt), Beschleunigung, Drehzahl, Last, Gang, Fahrzustand. Die Aufzeichnung läuft auf allen Bildschirmen mit; Antippen oder Ziehen hält an und zeigt die Werte zu diesem Zeitpunkt.
 - Auswahl der Tonausgabe, Standard ist der Handylautsprecher. Im Auto über dessen Anlage gehört, das funktioniert. Verzögerung noch nicht beurteilt.
-- 68 automatische Tests in `:core`, alle bestanden
+- 71 automatische Tests in `:core`, alle bestanden
 - 22 Gerätetests in `:app` (Zwei-Finger-Schalten, Speichern der Einstellungen, leiser bei Navigationsansagen, Sprachwahl, Android Auto, zweites Öffnen, Audiofehler), am 27.12.2026 im Emulator und auf dem S10e bestanden (dort auch mit dem Release-Build)
 - Betriebsart „Live“: Der Motor folgt GPS, Beschleunigungssensor und Gyroskop und schaltet immer selbst. Das Handy darf beliebig, muss aber fest sitzen. Auf Wunsch schreibt die App alle Sensorwerte in eine Datei (ab Werk aus).
 - Motor- und Außentemperatur, klein neben dem Drehzahlmesser (Abschnitt 4.6). Ein kalter Motor läuft unruhiger und mit höherem Leerlauf.
@@ -452,7 +452,7 @@ Die simulierten Fahrten bleiben erhalten; „Live“ ist eine weitere Betriebsar
 - [x] Handylage mit dem Gyroskop fortschreiben und langsam an der Rohbeschleunigung ausrichten (`PhoneMount`, Zeitkonstante 25 s, im Stand 1 s), Fahr- und Kurvenbeschleunigung vorher abziehen
 - [x] Gyroskop-Nullpunkt im Stand messen
 - [x] Fahrtrichtung beim Fahren lernen; bis dahin gilt allein das GPS, ebenso auf Handys ohne Gyroskop
-- [x] GPS-Verzögerung von 0,5 s abziehen; GPS-Tempo, das kleiner als sein 1,5-facher Fehler ist, gilt als Stillstand
+- [x] GPS-Verzögerung von 0,5 s abziehen; GPS-Tempo, das kleiner als sein 1,5-facher Fehler ist, gilt als Stillstand. Seit 0.9 (`SpeedFilter`) nicht mehr aus der Fahrt heraus: Ist der Fehler größer als 2 m/s, wird der Wert bis zu 3,5 s lang ausgelassen
 - [x] Steigungen erhöhen die Last, Gefälle senken sie
 - [x] Gegen die Aufzeichnung geprüft (Werte unten)
 - [ ] Probefahrt: Eindruck beim Anfahren, Bremsen und am Berg
@@ -484,6 +484,10 @@ Die Lage war je nach Startpunkt nach 20 bis 77 s erkannt. Abgestimmt und geprüf
 - Ton per Verbindung zum Auto, laut gestellt: funktioniert. Verzögerung nicht beurteilt. Navigation, ausgeschalteter Bildschirm und Anruf wurden nicht ausprobiert.
 - **Schwelle der Motorbremse** von 0,7 auf 0,35 m/s² gesenkt, weil sie am zu steilen Gefälle abgestimmt war. Im gemessenen Gefälle ist die Last bei ruhiger Fahrt jetzt zu 44 % null statt nie, in der Ebene und bergauf weiterhin nie. Gangwechsel 103 statt 97. Eindruck auf der Straße steht aus.
 
+**Einzelne unbrauchbare GPS-Werte** (Hinweis aus einem Review, 27.12.2026): In gut zwei Stunden aus vier Fahrten galten zwei davon während der Fahrt als Stillstand. Auf der zweiten Messfahrt fiel das Tempo dadurch von 23 auf 12 km/h, der Motor schaltete in den 1. Gang. Auf der dritten sackte es nach dem Tunnel auf 43 statt 57 km/h ab. `SpeedFilter` lässt solche Werte aus, sonst ändert sich auf den vier Fahrten nichts. Nach dem Tunnel liegt das Tempo dafür rund 20 s lang bis zu 3 km/h zu tief.
+
+**Tunnel ohne GPS:** Am 27.12.2026 geprüft, ob längeres Vertrauen in die Sensoren hilft. Es bringt nichts Verlässliches, das Tempo zu halten bleibt richtig.
+
 ### M11: Alltagsbetrieb
 - [x] Foreground Service (`DriveService`): Nur eine echte Fahrt läuft bei ausgeschaltetem Bildschirm oder in einer anderen App weiter. „Motor stoppen“ steht in der Benachrichtigung
 - [x] Navigation und Anrufe (`Interruptions`): bei Ansagen 15 % Lautstärke, bei Anrufen, Klingeln und Weckern stumm. Der Motor beansprucht keinen Audiofokus, damit Musik weiterläuft
@@ -509,7 +513,8 @@ Die Lage war je nach Startpunkt nach 20 bis 77 s erkannt. Abgestimmt und geprüf
   - Jede App auf dem Handy konnte eine Fahrt starten. Jetzt dürfen das nur Android Auto, vorinstallierte Apps und die eigene
 - [x] Danach mit dem Autobildschirm-Simulator und dem S10e geprüft: automatischer Start 1 s nach dem Verbinden und die Wiederholung nach 5 s bleiben wirkungslos, ein am Handy gestarteter Motor wechselt beim Antippen ins Auto, beim Abstecken geht er aus. Den Ton wegnehmen wie ein Radio kann der Simulator nicht
 - [ ] Im Auto prüfen: Radio bei geöffneter App am Handy, kein Anspringen beim Anstecken, Tasten am Lenkrad, Navigation, Musik neben dem Motor, eine Fahrt
-- [ ] Sprachsuche und neuere Android-Versionen mit Android Auto sind ungetestet
+- [ ] Sprachsuche ist ungetestet. Auf dem A53 (Android 16) erscheint die App im Elroq und spielt, mehr ist dort nicht geprüft
+- Tempo vom Auto statt vom Handy: am 27.12.2026 mit einer eigenen Test-App (`D:\projects\CarDataTest`) geprüft und verworfen. Der Elroq liefert gute Werte, aber nur an Apps aus Google Play, und im verdeckten Hörtest war der Gewinn zu klein
 - Ohne Play Store ist in den Entwicklereinstellungen von Android Auto „Unbekannte Quellen“ nötig. Android Auto schickt beim Verbinden von selbst „Start“ („Musik automatisch starten“). Bleibt es still, wiederholt es das nach genau 5 s. Die App ignoriert deshalb den ersten „Start“ in den ersten 8 s und jede Wiederholung nach 4 bis 6 s; ein eigener zweiter Tipp wirkt sofort, die Wahl eines Motors aus der Liste gilt sofort. Der Server für den Autobildschirm-Simulator muss vor der Fahrt beendet sein, sonst ist die App im Auto nicht verfügbar.
 
 ## 10. Offene Entscheidungen
