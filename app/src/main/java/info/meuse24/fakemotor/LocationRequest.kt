@@ -16,7 +16,7 @@ import androidx.compose.runtime.setValue
 /** @param refused Android fragt nicht mehr, [ask] öffnet dann die Einstellungen der App */
 internal class LocationRequest(val refused: Boolean, val ask: () -> Unit)
 
-/** @param precise für „Echte Fahrt“; für die Außentemperatur reicht der ungefähre Standort */
+/** @param precise für „Live“; für die Außentemperatur reicht der ungefähre Standort */
 @Composable
 internal fun rememberLocationRequest(model: EngineViewModel, precise: Boolean): LocationRequest {
     val activity = LocalActivity.current

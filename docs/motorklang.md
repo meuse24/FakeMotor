@@ -52,9 +52,9 @@ Tonausgabe
 
 Die Klangerzeugung bekommt nur drei Werte: Drehzahl, Last (0 bis 1) und Lautstärke. Sie werden je Sample geglättet, mit Zeitkonstanten von 4, 25 und 20 ms.
 
-- **Im Stand** liefert `FreeRevEngine` die Werte: Anlassen mit 220 U/min für 0,6 s, 0,3 s Hochdrehen, dann Leerlauf mit Last 0,12.
-- **Beim Fahren** berechnet `Drivetrain` die Drehzahl aus Tempo und Gang, die Last aus Beschleunigung und Fahrwiderstand. Im Schub und beim Bremsen ist die Last 0. Geht es in einer „Echten Fahrt“ länger bergab, bremst der Motor: Last 0 und ein kleinerer Gang, je steiler, desto höher die Drehzahl. In einer „Echten Fahrt“ kommen Tempo und Beschleunigung aus GPS und Sensoren.
-- **Von Hand** lassen sich beide Werte in der App fest einstellen. Das ist der beste Zustand für Vergleiche mit Aufnahmen.
+- **Aufheulen:** Hier liefert `FreeRevEngine` die Werte: Anlassen mit 220 U/min für 0,6 s, 0,3 s Hochdrehen, dann Leerlauf mit Last 0,12.
+- **Beim Fahren** berechnet `Drivetrain` die Drehzahl aus Tempo und Gang, die Last aus Beschleunigung und Fahrwiderstand. Im Schub und beim Bremsen ist die Last 0. Geht es in „Live“ länger bergab, bremst der Motor: Last 0 und ein kleinerer Gang, je steiler, desto höher die Drehzahl. In „Live“ kommen Tempo und Beschleunigung aus GPS und Sensoren.
+- **Prüfstand:** Hier lassen sich beide Werte in der App fest einstellen. Das ist der beste Zustand für Vergleiche mit Aufnahmen.
 - **Am Drehzahlbegrenzer** springt die Last schnell zwischen 0 und einem hohen Wert.
 
 Die Lautstärke wirkt ganz am Ende als `Regler²`. Der Standard von 60 % entspricht also 0,36 oder −8,9 dB.
@@ -151,7 +151,7 @@ Das Profilfeld `liveliness` schaltet zusätzliche Stufen ein. Motoren ohne diese
 
 ## 5. Die Motoren
 
-Der **V8 Grollen** ist nach einer Aufnahme abgestimmt (Werte in `EngineProfile.RumbleV8`): Bankfolge 01010101 mit `bankGain` 1 / 0,08. Dadurch werden die Töne beim 0,5- und 1,5-Fachen der Zündfrequenz so stark wie der Zündton. Beim klassischen V8 löschen sie sich durch die Bankfolge aus, kein Regler holt sie zurück. Beim Schalten steht ein einzelner Schlag in der Gaspause (`release`, `engageAt`, `toneHz`): Die Aufnahme zeigt 2 ms Anstieg, rund 10 ms Ausklang und den Schwerpunkt des Metalls bei 2,5 bis 4,5 kHz. Die Tabellen zeigen die drei übrigen Motoren.
+Der **V8 Grollen** ist nach einer Aufnahme abgestimmt (Werte in `EngineProfile.RumbleV8`): Bankfolge 01010101 mit `bankGain` 1 / 0,08. Dadurch werden die Töne beim 0,5- und 1,5-Fachen der Zündfrequenz so stark wie der Zündton. Beim klassischen V8 löschen sie sich durch die Bankfolge aus, kein Regler holt sie zurück. Beim Schalten steht ein einzelner Schlag in der Gaspause (`release`, `engageAt`, `toneHz`): Die Aufnahme zeigt 2 ms Anstieg, rund 10 ms Ausklang und den Schwerpunkt des Metalls bei 2,5 bis 4,5 kHz. Die Tabellen zeigen V8 klassisch, V8 Sport und Diesel-Pickup.
 
 | Wert | V8 klassisch | V8 Sport | Diesel-Pickup |
 |---|---|---|---|
@@ -178,6 +178,19 @@ Der **V8 Grollen** ist nach einer Aufnahme abgestimmt (Werte in `EngineProfile.R
 | `automaticClunk` | 0,3 | 0,3 | 0,5 |
 | `ignitionCut` / `bang` | 0,5 / 0,4 | 0,95 / 1 | 0 / 0 |
 | `blowOff` | 0 | 0 | 0,35 |
+
+### V-Twin
+
+Der V-Twin (`EngineProfile.VTwin`, 850 bis 5.500 U/min, 6 Gänge, 90 PS, 400 kg mit Fahrer) bildet einen luftgekühlten 45-Grad-Motor mit einem gemeinsamen Hubzapfen nach. Er nutzt `EngineSynth` mit eigenen Feldern, die bei den anderen Motoren neutral stehen:
+
+| Feld | Wert | Wirkung |
+|---|---|---|
+| `firingGaps` | 315/360 und 405/360 | kurze und lange Pause im Wechsel; „Blubbern“ verstärkt oder glättet sie |
+| `valvetrain` | 0,16 | Ventiltickern bei 30 und 62 % des Zündabstands, kalt lauter |
+| `lowCutHz` | 55 statt 110 | lässt den Tiefbass fürs Autoradio durch |
+| `firstGear` in `ShiftCharacter` | 1,3 | Schlag beim Einlegen des ersten Gangs, 1,2 s nach dem Anspringen oder beim ersten Gasgeben |
+
+Die Hüllkurve im Leerlauf wiederholt sich messbar nach 315, 405 und 720 Grad, nicht nach 360 (`vTwinFiresUnevenly`).
 
 ### Raumschiff
 

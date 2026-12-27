@@ -30,7 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
-/** Ersetzt in „Echte Fahrt“ die Pedale: Freigabe oder GPS-Empfang, darunter die Aufzeichnung. */
+/** Ersetzt in „Live“ die Pedale: Freigabe oder GPS-Empfang, darunter die Aufzeichnung. */
 @Composable
 internal fun RealDrivePanel(model: EngineViewModel, modifier: Modifier) {
     val phone = model.phoneStatus

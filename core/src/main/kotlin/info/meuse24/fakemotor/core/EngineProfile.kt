@@ -38,6 +38,10 @@ class Liveliness(
  * @param knock Stärke des Dieselnagelns
  * @param turbo Stärke des Turbopfeifens
  * @param liveliness Unruhe und Dynamik nach dem Vorbild einer Aufnahme; null lässt sie weg
+ * @param firingGaps Abstand bis zur nächsten Zündung je Zylinder, in Zündreihenfolge und als Vielfaches
+ *   des mittleren Abstands; null zündet gleichmäßig
+ * @param valvetrain Tickern von Stößeln und Ventilen zwischen den Zündungen
+ * @param lowCutHz darunter wird der Klang leiser, weil Handylautsprecher nur verzerren würden
  * @param starship klingt über [StarshipSynth]; die Angaben zu Zylindern und Auspuff gelten dann nicht
  */
 class EngineProfile(
@@ -62,6 +66,9 @@ class EngineProfile(
     val knock: Float = 0f,
     val turbo: Float = 0f,
     val liveliness: Liveliness? = null,
+    val firingGaps: FloatArray? = null,
+    val valvetrain: Float = 0f,
+    val lowCutHz: Float = 110f,
     val starship: Boolean = false,
 ) {
     val cylinders: Int get() = cylinderBank.size
@@ -71,6 +78,7 @@ class EngineProfile(
         require(resonancesHz.size == resonanceGains.size)
         require(bankGain.size == 2 && cylinderBank.all { it in 0..1 })
         require(idleRpm < redlineRpm)
+        require(firingGaps == null || firingGaps.size == cylinders)
     }
 
     /** Zündungen pro Sekunde beim Viertakter. */
@@ -235,6 +243,61 @@ class EngineProfile(
             ),
         )
 
+        /**
+         * Luftgekühlter 45-Grad-V-Twin eines schweren Motorrads. Beide Pleuel sitzen auf einem Hubzapfen,
+         * deshalb zündet er nach 315 und 405 Grad: „Potato-Potato“.
+         */
+        val VTwin = EngineProfile(
+            id = "v-twin",
+            name = "V-Twin",
+            idleRpm = 850f,
+            redlineRpm = 5500f,
+            cylinderBank = intArrayOf(0, 1),
+            cylinderStrength = floatArrayOf(1.1f, 0.9f),
+            bankGain = floatArrayOf(1f, 0.85f),
+            firingGaps = floatArrayOf(315f / 360f, 405f / 360f),
+            resonancesHz = floatArrayOf(78f, 145f, 340f, 760f, 1700f),
+            resonanceGains = floatArrayOf(0.8f, 0.7f, 1.1f, 1.8f, 1.5f),
+            roughness = 0.16f,
+            gearing = Gearing(
+                ratios = floatArrayOf(3.34f, 2.31f, 1.75f, 1.42f, 1.17f, 1.00f),
+                finalDrive = 2.79f,
+                wheelRadius = 0.33f,
+                shiftTime = 1.2f,
+                slipRpm = 1300f,
+                lockRpm = 2100f,
+            ),
+            // Gewicht mit Fahrer
+            vehicle = Vehicle(powerPs = 90f, massKg = 400f, traction = 7f, topSpeedKmh = 185f, braking = 8.5f),
+            shift = ShiftCharacter(
+                clickHz = floatArrayOf(1100f, 2500f),
+                clickSeconds = 0.003f,
+                thudHz = 170f,
+                clack = 1.5f,
+                automaticClunk = 0.9f,
+                ignitionCut = 0f,
+                bang = 0f,
+                firstGear = 1.3f,
+            ),
+            inertia = 1.7f,
+            brightness = 0.9f,
+            pulseLength = 0.9f,
+            level = 1.5f,
+            afterfire = 0.8f,
+            valvetrain = 0.16f,
+            lowCutHz = 55f,
+            liveliness = Liveliness(
+                rangeDb = 5f,
+                drive = 0.9f,
+                loadCalm = 0.5f,
+                timing = 0.012f,
+                wander = 0.05f,
+                idleWander = 0.02f,
+                intake = 0.12f,
+                air = 0.5f,
+            ),
+        )
+
         /** Frei erfundener Antrieb mit sechs Gängen, siehe [StarshipSynth]. */
         val Starship = EngineProfile(
             id = "starship",
@@ -270,6 +333,6 @@ class EngineProfile(
             starship = true,
         )
 
-        val all = listOf(ClassicV8, SportV8, DieselPickup, RumbleV8, Starship)
+        val all = listOf(ClassicV8, SportV8, DieselPickup, RumbleV8, VTwin, Starship)
     }
 }

@@ -69,7 +69,7 @@ class EngineTest {
                 // Hier tragen die halben Zündordnungen den Klang; die gestreuten Zündungen füllen die Lücken
                 // zufällig, deshalb zählt der Durchschnitt mehrerer Lücken.
                 val gaps = (3..14).map { magnitude(x, (it + 0.5) * rpm / 120) }.average()
-                val loudest = (1..6).map { it * firing / 2 }.filter { it > 110 }.maxOf { magnitude(x, it) }
+                val loudest = (1..maxOf(6, (400 / firing).toInt())).map { it * firing / 2 }.filter { it > 110 }.maxOf { magnitude(x, it) }
                 println("${profile.name} rpm=$rpm: stärkster Ton ${loudest / gaps}-mal so stark wie die Lücken")
                 assertTrue("${profile.name} rpm=$rpm", loudest > 10 * gaps)
                 continue
@@ -95,7 +95,11 @@ class EngineTest {
     fun phoneSpeakerGetsEnoughHarmonics() {
         for (profile in EngineProfile.all) for ((revs, load) in listOf(0f to 0.12f, 0.35f to 0f, 0.35f to 1f, 0.96f to 1f)) {
             val rpm = profile.idleRpm + revs * (profile.redlineRpm - profile.idleRpm)
-            val x = steady(rpm, load, profile = profile)
+            // Tieferen Bass gibt erst das Autoradio wieder, am Handy fällt er weg.
+            val phone = StateVariableFilter(rate).apply { set(110f, 0.707f) }
+            val x = steady(rpm, load, profile = profile).also {
+                if (profile.lowCutHz < 110f) for (i in it.indices) { phone.process(it[i]); it[i] = phone.high }
+            }
             val filter = StateVariableFilter(rate).apply { set(450f, 0.707f) }
             val audible = FloatArray(x.size) { filter.process(x[it]); filter.high }
             val share = rms(audible) / rms(x)
@@ -258,7 +262,10 @@ class EngineTest {
             val quiet = shifting(profile, manual = true, amount = 0f)
             val loud = shifting(profile, manual = true, amount = 1f)
             val clack = FloatArray(quiet.size) { loud[it] - quiet[it] }
-            assertEquals("vor dem Schalten unverändert", 0.0, rms(window(clack, 0f, 3f)), 0.0)
+            // Beim Anfahren ist beim V-Twin der erste Gang zu hören.
+            assertEquals("vor dem Schalten unverändert", 0.0, rms(window(clack, 2f, 3f)), 0.0)
+            val start = rms(window(clack, 0f, 2f))
+            assertTrue(profile.name, if (profile.shift.firstGear > 0f) start > 0.01 else start == 0.0)
             val out = rms(window(clack, 3f, 3.03f))
             val between = rms(window(clack, 3.13f, 3.18f))
             val second = 3f + 0.25f * profile.shift.engageAt * profile.gearing.shiftTime.coerceAtLeast(1f)
@@ -279,6 +286,21 @@ class EngineTest {
             println("${profile.name}: stärkste Frequenz $peak-mal so stark wie der Durchschnitt")
             assertTrue("${profile.name} klingt tonal: $peak", peak < 12)
         }
+    }
+
+    /** Kurze und lange Pause wechseln sich ab: 315 und 405 Grad statt zweimal 360. */
+    @Test
+    fun vTwinFiresUnevenly() {
+        val x = steady(900f, 0.12f, SoundTuning().with(SoundParameter.ROUGHNESS, 0f), EngineProfile.VTwin)
+        val step = rate / 1000
+        val envelope = FloatArray(x.size / step) { rms(x.copyOfRange(it * step, (it + 1) * step)).toFloat() }
+        val mean = envelope.average()
+        fun match(degrees: Float): Double {
+            val lag = (degrees / 360f / 900f * 60_000).toInt()
+            return (0 until envelope.size - lag).sumOf { (envelope[it] - mean) * (envelope[it + lag] - mean) }
+        }
+        println("V-Twin: 315° ${match(315f)}, 360° ${match(360f)}, 405° ${match(405f)}, 720° ${match(720f)}")
+        assertTrue(match(315f) > match(360f) && match(405f) > match(360f) && match(720f) > match(315f))
     }
 
     @Test

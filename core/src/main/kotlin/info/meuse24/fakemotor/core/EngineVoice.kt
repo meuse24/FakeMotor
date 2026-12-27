@@ -12,6 +12,9 @@ interface EngineVoice {
     /** @param power Last vor dem Gangwechsel */
     fun startShift(up: Boolean, power: Float, seconds: Float, settings: DriveSettings)
 
+    /** Der erste Gang wird im Stand eingelegt; nur manche Motoren lassen das hören. */
+    fun engageFirstGear(settings: DriveSettings) = Unit
+
     fun render(out: FloatArray, offset: Int, frames: Int)
 
     companion object {

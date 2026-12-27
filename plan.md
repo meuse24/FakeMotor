@@ -1,6 +1,6 @@
 # M24 FakeMotor: Plan und Stand
 
-Stand: 27.12.2026, Version 0.7 (Testversion)
+Stand: 27.12.2026, Version 0.8 (Testversion)
 
 ## Aktueller Stand
 
@@ -21,7 +21,8 @@ Stand: 27.12.2026, Version 0.7 (Testversion)
 **Das geht schon**
 - V8-Klang in Echtzeit, vollständig künstlich erzeugt. Erster Höreindruck im Emulator: „klingt gut“.
 - Fünfter Motor „Raumschiff“ (bis 10.000 U/min, 6 Gänge) mit eigener Klangerzeugung `StarshipSynth`; Getriebe, Regler, Kaltlauf und Motorbremse unverändert. Klang am 27.12.2026 vom Nutzer für gut befunden
-- Vier Verbrenner: V8 klassisch, V8 Sport (bis 8.500 U/min, 7 Gänge), Diesel-Pickup (bis 3.200 U/min, 6 Gänge, Nageln und Turbopfeifen) und V8 Grollen (bis 6.300 U/min, 6 Gänge, nach einer Aufnahme abgestimmt). Der Wechsel geht auch während der Fahrt.
+- Sechster Motor „V-Twin“ (bis 5.500 U/min, 6 Gänge): ungleicher Zündabstand 315/405 Grad, Ventiltickern, Tiefbass und Klonk des ersten Gangs. Klang am 27.12.2026 vom Nutzer für gut befunden
+- Vier weitere Verbrenner: V8 klassisch, V8 Sport (bis 8.500 U/min, 7 Gänge), Diesel-Pickup (bis 3.200 U/min, 6 Gänge, Nageln und Turbopfeifen) und V8 Grollen (bis 6.300 U/min, 6 Gänge, nach einer Aufnahme abgestimmt). Der Wechsel geht auch während der Fahrt.
 - Schaltgeräusche: metallisches Klack-Klack beim Schalten von Hand, Zündunterbrechung mit Knall in der Automatik, beim Diesel Abblasen des Turboladers
 - Leistung je Motor einstellbar (50–1.000 PS, mit Anzeige der Zeit von 0 auf 100 km/h). Gewicht, Traktion und Höchsttempo gehören zum Motorprofil. Am Drehzahlbegrenzer wird das Auto beim Schalten von Hand nicht mehr schneller.
 - Virtuelles Auto mit Gas und Bremse: Beschleunigung, 6 bis 8 Gänge je Motor, Kickdown, Zwischengas, Fahrzustände
@@ -37,9 +38,9 @@ Stand: 27.12.2026, Version 0.7 (Testversion)
 - Beim Loslassen der Regler „Schaltruck“ und „Schaltgeräusche“ ist ein Probe-Gangwechsel zu hören, auch bei ausgeschaltetem Motor
 - Diagnose mit Zeitverläufen der letzten 30 Sekunden: Tempo (wahr und geschätzt), Beschleunigung, Drehzahl, Last, Gang, Fahrzustand. Die Aufzeichnung läuft auf allen Bildschirmen mit; Antippen oder Ziehen hält an und zeigt die Werte zu diesem Zeitpunkt.
 - Auswahl der Tonausgabe, Standard ist der Handylautsprecher. Mit echtem Bluetooth oder Kabel noch nicht getestet.
-- 66 automatische Tests in `:core`, alle bestanden
+- 67 automatische Tests in `:core`, alle bestanden
 - 6 Gerätetests in `:app` (Zwei-Finger-Schalten, Speichern der Einstellungen, leiser bei Navigationsansagen, Sprachwahl), auf dem A53 bestanden
-- Betriebsart „Echte Fahrt“: Der Motor folgt GPS, Beschleunigungssensor und Gyroskop und schaltet immer selbst. Das Handy darf beliebig, muss aber fest sitzen. Auf Wunsch schreibt die App alle Sensorwerte in eine Datei (ab Werk aus).
+- Betriebsart „Live“: Der Motor folgt GPS, Beschleunigungssensor und Gyroskop und schaltet immer selbst. Das Handy darf beliebig, muss aber fest sitzen. Auf Wunsch schreibt die App alle Sensorwerte in eine Datei (ab Werk aus).
 - Motor- und Außentemperatur, klein neben dem Drehzahlmesser (Abschnitt 4.6). Ein kalter Motor läuft unruhiger und mit höherem Leerlauf.
 - Echte Fahrten laufen bei ausgeschaltetem Bildschirm und neben anderen Apps weiter. Bei Navigationsansagen wird der Motor leiser, bei Anrufen stumm.
 
@@ -54,7 +55,7 @@ Stand: 27.12.2026, Version 0.7 (Testversion)
 - Dauerlauf auf dem A53 am 26.12.2026: 15 Minuten Stadtverkehr (stumm, je 5 Minuten pro Motor) ohne Absturz, 1 Aussetzer, Puffer 12–16 ms, Akku konstant bei 35 °C. Klangberechnung im Debug-Build: V8 klassisch 8–9 %, V8 Sport 9–10 %, Diesel 11–12 % eines Kerns.
 - Diagnose auf dem A53: Seltener neu zu zeichnen senkt die Last der ganzen App von rund 168 % auf 73 % eines Kerns. Scrollen ist mit 19–20 ms je Bild etwa gleich geblieben.
 - Release-APK 0.4 am 26.12.2026 auf dem A53 geprüft (stumm): alle 4 Gerätetests zweimal bestanden, Titelsong in allen Zuständen richtig, kein Absturz.
-- Release-APK 0.5 am 27.12.2026: alle 6 Gerätetests auf dem A53 bestanden. Im Emulator Update von 0.4 und „Echte Fahrt“ mit simuliertem GPS geprüft. `TwoFingerShiftTest` scheitert im Emulator weiterhin.
+- Release-APK 0.5 am 27.12.2026: alle 6 Gerätetests auf dem A53 bestanden. Im Emulator Update von 0.4 und „Live“ mit simuliertem GPS geprüft. `TwoFingerShiftTest` scheitert im Emulator weiterhin.
 - Der Emulator zählt beim Motorstart rund 75 Audio-Aussetzer, der A53 nicht. Am 26.12.2026 lief er zudem so langsam, dass `TwoFingerShiftTest` dort mit alter und neuer Oberfläche scheiterte.
 - Neue Oberfläche auf dem A53 (Debug-Build): „Fahren“ mit 61 Bildern pro Sekunde ohne Ruckler, im Median 14 ms je Bild (vorher 17–20 ms).
 - Ein Release-Build braucht deutlich weniger als ein Debug-Build (Diagnose 46 statt 73 %, Klangberechnung 5,5 statt 11,7 % eines Kerns). Bekannte bekommen daher einen Release-Build. Mit der neuen Oberfläche auf dem A53: „Fahren“ mit 61 Bildern pro Sekunde, im Median 12 ms je Bild, ohne Ruckler.
@@ -70,6 +71,8 @@ Stand: 27.12.2026, Version 0.7 (Testversion)
 
 - Temperaturen und Kaltlauf am 27.12.2026 im Emulator geprüft: Abruf, Betrieb ohne Netz, Hintergrund, Querformat, Auskühlen über einen App-Neustart. Alle 40 Hörproben des warmen Motors blieben bitgenau gleich. Auf dem A53 installiert und vom Nutzer freigegeben, dort noch nicht gefahren.
 - `TwoFingerShiftTest` scheiterte im Emulator und am 27.12.2026 auch auf dem A53, obwohl die App richtig arbeitete: Die Test-Schnittstelle lieferte veraltete Beschreibungen („Gas ▲“ statt „Gas 90 %“). Der Test fragt die Werte jetzt frisch ab; danach alle 6 Gerätetests auf dem A53 bestanden. Er fährt seither immer mit dem V8 klassisch ab Werk, denn mit 50 PS reicht das Tempo nicht für den 3. Gang (Release-Build mit Einheiten, Gassperre, Schaltwahl und Besonderheiten auf der Info-Seite).
+
+- Zweites Handy am 27.12.2026: Galaxy S10e (Android 12, 1080 × 2280) mit Release-APK 0.7. Alle 6 Gerätetests bestanden, kein Absturz, Raumschiff bei Vollgas ohne Aussetzer, Puffer 12 ms. Klang und Außentemperatur vom Nutzer für gut befunden. Es hat einen Luftdrucksensor, der A53 nicht. „Live“ ist dort noch ungetestet.
 
 **Offene Punkte**
 - V8 Grollen samt neuem Schaltschlag am A53 und auf der Probefahrt beurteilen. Gefällt der Schlag, auf die anderen Motoren übertragen?
@@ -120,7 +123,7 @@ Phase 1 lief **ohne echte Sensoren**, Phase 2 ergänzt sie (Abschnitt 9). In der
 | Klangerzeugung | Vollständig synthetisch, daher keine Klangrechte nötig |
 | Audio-Ausgabe | Zuerst `AudioTrack` in Kotlin. Auf dem Rechner ist kein NDK installiert, und für den Klangtest reicht das. |
 | Tonausgabe | Standard ist der Handylautsprecher, weil Bluetooth den Ton verzögert. Bluetooth und Kabel bleiben wählbar. |
-| Testgeräte | Samsung Galaxy A53 (Android 16) und Emulator `Pixel_6a`; Klang und Verzögerung immer auf einem echten Handy beurteilen |
+| Testgeräte | Samsung Galaxy A53 (Android 16), Galaxy S10e (Android 12) und Emulator `Pixel_6a`; Klang und Verzögerung immer auf einem echten Handy beurteilen |
 
 ## 3. Aufbau
 
@@ -185,10 +188,11 @@ Die Achsen sind auf das Fahrzeug bezogen (x rechts, y vorn, z oben). Bei echten 
 | V8 klassisch | 320 PS | 1.700 kg | 250 km/h | 4,7 s |
 | V8 Sport | 620 PS | 1.500 kg | 320 km/h | 2,9 s |
 | V8 Grollen | 450 PS | 1.650 kg | 280 km/h | 3,7 s |
+| V-Twin | 90 PS | 400 kg | 185 km/h | 4,3 s |
 | Raumschiff | 800 PS | 1.600 kg | 350 km/h | 2,7 s |
 | Diesel-Pickup | 400 PS | 3.200 kg | 180 km/h | 6,8 s |
 
-- **Bremse:** im unteren Pedalbereich sanft, oben immer kräftiger, voll ab 90 % Pedalweg. Eine Vollbremsung verzögert je nach Auto mit 8,5 bis 11,5 m/s²; berechneter Bremsweg aus 100 km/h: V8 Sport 38 m, V8 Grollen 40 m, V8 klassisch 41 m, Diesel-Pickup 48 m, Raumschiff 37 m. Nahe der Haftgrenze quietschen die Reifen (`TyreSqueal`), nur in der Simulation; die fertigen Fahrten bremsen dafür zu sanft.
+- **Bremse:** im unteren Pedalbereich sanft, oben immer kräftiger, voll ab 90 % Pedalweg. Eine Vollbremsung verzögert je nach Auto mit 8,5 bis 11,5 m/s²; berechneter Bremsweg aus 100 km/h: V8 Sport 38 m, V8 Grollen 40 m, V8 klassisch 41 m, Diesel-Pickup 48 m, Raumschiff 37 m, V-Twin 48 m. Nahe der Haftgrenze quietschen die Reifen (`TyreSqueal`), nur in der Simulation; die fertigen Fahrten bremsen dafür zu sanft.
 - Das Auto reagiert auf Gas und Bremse; Luft- und Rollwiderstand sowie Rekuperation beim Loslassen werden vereinfacht berücksichtigt.
 - **GPS:** 1 Hz, einstellbares Rauschen und Verzögerung, abschaltbar (Tunnel).
 - **Beschleunigung:** 50 Hz, einstellbares Rauschen und Fahrbahnstöße.
@@ -272,7 +276,7 @@ Rechenbeispiel: 50 km/h im 5. Gang ergeben rund 1.760 U/min.
 - **Außentemperatur:** `OutsideTemperature` fragt Open-Meteo in allen Betriebsarten einmal je Motorstart, bei fehlendem Ort oder Netz bis zu zehnmal im Abstand von 30 s. Der Ort kommt vom GPS einer echten Fahrt, sonst einmalig von `RoughLocation` (ungefährer Standort aus WLAN und Mobilfunk). Er wird auf 0,01° und die Höhe auf 50 m gerundet. Ohne Abruf gilt der zuletzt bekannte Wert, anfangs 20 °C.
 - **Motortemperatur:** `EngineTemperature` rechnet mit einer Wärmekapazität von 100 kJ/K. Reibung und halbe Motorleistung heizen, der Thermostat öffnet ab 85 °C, Fahrtwind und Lüfter (ab 97 °C) kühlen. Simulierte Fahrten bei 20 °C außen: 80 °C nach 3 bis 6 Minuten, danach rund 87 °C; bei −10 °C dauert es 5 bis 9 Minuten.
 - **Abkühlen:** Der stehende Motor nähert sich der Außentemperatur, der Abstand sinkt in rund 1,9 Stunden auf 37 %. Von 90 °C bei 10 °C außen: nach 30 Minuten 71 °C, nach 2 Stunden 37 °C. Der Stand wird beim Abstellen und während der Fahrt jede Minute gespeichert und gilt auch nach einem Neustart der App.
-- **Kaltlauf:** Unter 60 °C schwanken die Zündungen stärker, einzelne kommen nur schwach, die Leerlaufdrehzahl liegt bis zu 40 % höher und wandert, der Diesel nagelt lauter. Unter Last tritt die Unruhe zurück. „Von Hand“ gibt die Drehzahl weiter fest vor.
+- **Kaltlauf:** Unter 60 °C schwanken die Zündungen stärker, einzelne kommen nur schwach, die Leerlaufdrehzahl liegt bis zu 40 % höher und wandert, der Diesel nagelt lauter. Unter Last tritt die Unruhe zurück. „Prüfstand“ gibt die Drehzahl weiter fest vor.
 
 ## 5. Bedienung
 
@@ -285,8 +289,8 @@ Rechenbeispiel: 50 km/h im 5. Gang ergeben rund 1.760 U/min.
 - Beim Selbstfahren Umschalter „Automatik / Hand“ neben der Fahrtauswahl (dieselbe Einstellung wie im Setup)
 - Bei manueller Schaltung große Tasten + und − zwischen Bremse und Gas, sie schalten schon beim Berühren
 - Schnellzugriff auf Motorprofil und Leistung, bei genug Höhe auch auf die Lautstärke (sonst im Setup)
-- Betriebsarten „Fahren“, „Echte Fahrt“, „Im Stand“, „Von Hand“
-- In „Echte Fahrt“ statt der Pedale: Standortfreigabe, GPS-Empfang mit Hinweis „Sensoren aktiv“ und der Schalter für die Aufzeichnung. Geschaltet wird dort immer automatisch.
+- Betriebsarten „Simulator“, „Live“, „Aufheulen“, „Prüfstand“
+- In „Live“ statt der Pedale: Standortfreigabe, GPS-Empfang mit Hinweis „Sensoren aktiv“ und der Schalter für die Aufzeichnung. Geschaltet wird dort immer automatisch.
 - Klein in den oberen Ecken neben dem Drehzahlmesser: links die letzte abgerufene Außentemperatur (höchstens drei Stunden alt, in allen Betriebsarten; sonst ein Strich, der beim Antippen nach dem ungefähren Standort fragt), rechts die Motortemperatur, ab 110 °C rot. Ist wenig Platz, stehen beide nur in der Diagnose.
 - Deutliche Kennzeichnung „Simulation“, bei echten Fahrten „GPS-Fahrt“
 
@@ -300,8 +304,8 @@ Zehn Schieberegler zum Experimentieren, jeweils 0–200 %, 100 % ist der Klang d
 
 | Gruppe | Einstellung | Bereich | Standard |
 |---|---|---|---|
-| Motor | Motorprofil | 3 Profile | V8 klassisch |
-| Motor | Leistung, je Motor gespeichert | 50–1.000 PS | V8 klassisch 320, V8 Sport 620, Diesel-Pickup 400, V8 Grollen 450, Raumschiff 800 PS |
+| Motor | Motorprofil | 6 Profile | V8 klassisch |
+| Motor | Leistung, je Motor gespeichert | 50–1.000 PS | V8 klassisch 320, V8 Sport 620, Diesel-Pickup 400, V8 Grollen 450, V-Twin 90, Raumschiff 800 PS |
 | Klang | Lautstärke | 0–100 % | 60 % |
 | Klang | Tonausgabe | Handylautsprecher / Bluetooth / Kabel | Handylautsprecher |
 | Klang | Knallen im Schub | Regler „Schubgurgeln“ im Bildschirm „Klang“, 0–200 % | 100 % |
@@ -319,7 +323,7 @@ Zehn Schieberegler zum Experimentieren, jeweils 0–200 %, 100 % ist der Klang d
 | Simulation | Beschleunigungsrauschen | 0–1 m/s² | 0,15 m/s² |
 | Simulation | GPS verfügbar | an/aus | an |
 | Simulation | Zusätzliche Tonverzögerung | 0–500 ms | 0 ms |
-| Echte Fahrt | Weg und Sensoren aufzeichnen (Schalter unter „Fahren“) | an/aus | aus |
+| Live | Weg und Sensoren aufzeichnen (Schalter unter „Fahren“) | an/aus | aus |
 | Allgemein | Auf Standard zurücksetzen | Taste mit Rückfrage | – |
 
 Die **zusätzliche Tonverzögerung** dient nur dem Vergleich: Sie macht hörbar, wie Bluetooth mit recherchierten rund 0,3 s bei älteren Handys wirken würde.
@@ -410,7 +414,7 @@ Jeder Schritt endet mit einem prüfbaren Ergebnis.
 
 ## 9. Phase 2: echte Sensoren
 
-Die simulierten Fahrten bleiben erhalten; „Echte Fahrt“ ist eine weitere Betriebsart.
+Die simulierten Fahrten bleiben erhalten; „Live“ ist eine weitere Betriebsart.
 
 ### M7: Kette für fremde Sensorquellen öffnen
 - [x] `DriveChain` (Schätzung → Fahrzustand → Getriebe) aus `DriveSimulation` herausgelöst, die `SensorSource` kommt von außen
@@ -418,7 +422,7 @@ Die simulierten Fahrten bleiben erhalten; „Echte Fahrt“ ist eine weitere Bet
 - [x] Alle 30 Hörproben sind bitgenau gleich wie vor dem Umbau (26.12.2026)
 
 ### M8: GPS und Aufzeichnung
-- [x] Standortfreigabe, Betriebsart „Echte Fahrt“, echte GPS-Quelle hinter `SensorSource`
+- [x] Standortfreigabe, Betriebsart „Live“, echte GPS-Quelle hinter `SensorSource`
 - [x] Zeitbasis: Die Schritte zählt weiter der Ton, das Alter der Messwerte bestimmt die Systemuhr (`SensorClock`)
 - [x] Tempo ohne Beschleunigungswerte fortschreiben (`MotionEstimator.advance`). Fällt GPS aus, bleibt das Tempo stehen (Tunnel); unter 30 km/h sinkt es nach 10 s auf null (Garage)
 - [x] Start ohne GPS-Empfang abgesichert: Der Beschleunigung wird nach 16 s nicht mehr geglaubt. Das gilt auch für die Simulation mit „GPS verfügbar“ aus

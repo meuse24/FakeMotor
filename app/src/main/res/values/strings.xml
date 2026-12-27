@@ -15,11 +15,12 @@
     <string name="engine_sport_v8">Sport V8</string>
     <string name="engine_diesel_pickup">Diesel pickup</string>
     <string name="engine_rumble_v8">Rumble V8</string>
+    <string name="engine_v_twin">V-twin</string>
     <string name="engine_starship">Starship</string>
-    <string name="mode_drive">Drive</string>
-    <string name="mode_real">Real drive</string>
-    <string name="mode_rev">Neutral</string>
-    <string name="mode_manual">Manual</string>
+    <string name="mode_drive">Simulator</string>
+    <string name="mode_real">Live</string>
+    <string name="mode_rev">Rev</string>
+    <string name="mode_manual">Dyno</string>
     <string name="trip">TRIP</string>
     <string name="trip_self">Drive yourself</string>
     <string name="trip_city">City traffic</string>
@@ -82,7 +83,7 @@
     <string name="recording_failed">Recording failed</string>
     <string name="grant_location">Allow precise location</string>
     <string name="grant_location_settings">Allow precise location in settings</string>
-    <string name="notification_title">Real drive running</string>
+    <string name="notification_title">Live drive running</string>
     <string name="notification_text">The engine follows GPS and sensors.</string>
 
     <!-- Tonausgabe -->
@@ -119,7 +120,7 @@
     <string name="sound_no_effect">No effect on this engine</string>
     <string name="sound_reset" formatted="false">All to 100 %</string>
     <string name="sound_manual">Engine speed and load are set manually (Drive).</string>
-    <string name="sound_real">Engine speed and load follow the real drive. To experiment, switch to “Neutral” under “Drive”.</string>
+    <string name="sound_real">Engine speed and load follow the real drive. To experiment, switch to “Rev” under “Drive”.</string>
 
     <!-- Bildschirm „Setup“ -->
     <string name="section_engine">Engine</string>
@@ -187,12 +188,14 @@
     <string name="chart_held">paused</string>
 
     <!-- Bildschirm „Info“ -->
-    <string name="info_intro">Artificial engine sound for your phone. Drives are simulated, or in “Real drive” the engine follows your own car. Only then does the app read your precise location and the sensors. If you have allowed approximate location, it is sent, rounded to about 1 km, to the weather service Open-Meteo at every engine start. Nothing else leaves the phone.</string>
+    <string name="info_intro">Artificial engine sound for your phone. Drives are simulated, or in “Live” the engine follows your own car. Only then does the app read your precise location and the sensors. If you have allowed approximate location, it is sent, rounded to about 1 km, to the weather service Open-Meteo at every engine start. Nothing else leaves the phone.</string>
     <string name="info_features">What makes it special</string>
     <string name="feature_sound_title">Every ignition computed</string>
     <string name="feature_sound">No recordings played back: the sound is built in real time from every single ignition, with exhaust resonance, overrun gurgle, diesel knock and turbo whistle.</string>
     <string name="feature_real_title">Your car plays along</string>
-    <string name="feature_real">In “Real drive”, GPS, accelerometer and gyroscope become a V8 with gears, kickdown and rev-matching. The app learns by itself how the phone sits in the car and needs no adapter.</string>
+    <string name="feature_real">In “Live”, GPS, accelerometer and gyroscope become a V8 with gears, kickdown and rev-matching. The app learns by itself how the phone sits in the car and needs no adapter.</string>
+    <string name="feature_v_twin_title">Potato-potato: the V-twin</string>
+    <string name="feature_v_twin">Two big cylinders on one crankpin, firing 315 and 405 degrees apart. That makes it lope at idle, thump deeply through the car stereo, tick with its valves and drop into first gear with a solid clunk.</string>
     <string name="feature_starship_title">A starship with a gearbox</string>
     <string name="feature_starship">Reactor, inverter and warp field instead of cylinders: one tone rises while a second falls towards it. On every shift the power collapses, then the next gear locks in with a thump.</string>
     <string name="feature_brake_title">Brake until they squeal</string>
@@ -213,7 +216,7 @@
     <string name="feature_free">Just start it. And while the engine is off, its very own theme song plays.</string>
     <string name="info_sensors">Real sensors, real physics</string>
     <string name="sensor_fusion_title">Three sensors, one driving feel</string>
-    <string name="sensor_fusion">In “Real drive”, GPS, accelerometer and gyroscope merge into a single picture of your drive. GPS alone would be too slow and too late. The motion sensors deliver about 50 readings per second, so the engine follows your right foot much faster.</string>
+    <string name="sensor_fusion">In “Live”, GPS, accelerometer and gyroscope merge into a single picture of your drive. GPS alone would be too slow and too late. The motion sensors deliver about 50 readings per second, so the engine follows your right foot much faster.</string>
     <string name="sensor_gps_title">GPS</string>
     <string name="sensor_gps">Provides the true speed and keeps the other sensors on track. The app compensates for its delay and bridges tunnels.</string>
     <string name="sensor_acceleration_title">Accelerometer: forward and sideways</string>
@@ -229,14 +232,14 @@
     <string name="guide_start_title">Setting off</string>
     <string name="guide_start">Start the engine under “Drive” and touch the gas pedal. The higher your finger, the more gas. Letting go returns the pedal to zero.</string>
     <string name="guide_engine_title">Engine and power</string>
-    <string name="guide_engine">Tap the engine name at the top left: Classic V8, Sport V8, Diesel pickup, Rumble V8 or Starship, plus horsepower.</string>
+    <string name="guide_engine">Tap the engine name at the top left: Classic V8, Sport V8, Diesel pickup, Rumble V8, V-twin or Starship, plus horsepower.</string>
     <string name="guide_trip_title">Sit back</string>
     <string name="guide_trip">Under “Trip”, pick a ready-made drive instead of “Drive yourself”, for example city traffic or highway.</string>
     <string name="guide_shift_title">Shift yourself</string>
     <string name="guide_shift">Next to “Drive yourself”, switch from “Automatic” to “Manual”. The + and − buttons then sit between brake and gas. Ready-made and real drives always shift automatically.</string>
-    <string name="guide_neutral_title">Neutral and manual</string>
-    <string name="guide_neutral">“Neutral” only revs the engine. “Manual” sets engine speed and load to fixed values.</string>
-    <string name="guide_real_title">Real drive</string>
+    <string name="guide_neutral_title">Rev and dyno</string>
+    <string name="guide_neutral">“Rev” only revs the engine. “Dyno” sets engine speed and load to fixed values.</string>
+    <string name="guide_real_title">Live in your own car</string>
     <string name="guide_real">Mount the phone firmly, in any position. Allow location, wait for GPS, start the engine and set off. After about a minute of driving “Sensors active” appears and the engine responds faster.</string>
     <string name="guide_temperature_title">Temperatures</string>
     <string name="guide_temperature">At the top, beside the rev counter. The engine temperature is calculated: it starts at the outside temperature, rises with engine speed and load, and drops over hours while the engine is off. A cold engine runs less smoothly. The outside temperature comes from the internet at every engine start; approximate location is enough for that. If you see a dash, tap it. The value stays for up to three hours. Choose °C or °F and km/h or mph under “Setup”.</string>

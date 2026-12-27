@@ -15,8 +15,8 @@ Für Überarbeitungen der Oberfläche, auch durch andere. Aussehen, Anordnung un
 | Wert | Quelle | Bereich |
 |---|---|---|
 | Drehzahl, Last | `model.status.rpm`, `.load` | 0 bis Höchstdrehzahl, 0–1 |
-| Tempo, Gang, Fahrzustand | `model.status.drive` | m/s, ab 1, `DriveState`; **null** bei stehendem Motor und in „Im Stand“ und „Von Hand“ (`DriveMode.hasDrive`) |
-| GPS, Freigabe, erkannte Lage, laufende Aufzeichnung | `model.phoneStatus`; ob aufgezeichnet werden soll: `model.recordDrives` | nur in „Echte Fahrt“ aktuell |
+| Tempo, Gang, Fahrzustand | `model.status.drive` | m/s, ab 1, `DriveState`; **null** bei stehendem Motor und in „Aufheulen“ und „Prüfstand“ (`DriveMode.hasDrive`) |
+| GPS, Freigabe, erkannte Lage, laufende Aufzeichnung | `model.phoneStatus`; ob aufgezeichnet werden soll: `model.recordDrives` | nur in „Live“ aktuell |
 | Pedale einer fertigen Fahrt | `model.status.drive?.pedal`, `.brake` | 0–1 |
 | Eingaben und Einstellungen | `model.controls` | siehe `EngineControls`, `DriveSettings` |
 | Motor (Name, Leerlauf, Höchstdrehzahl, Gänge) | `model.controls.profile` | alle Motoren: `EngineProfile.all`; angezeigter Name: `stringResource(profile.label)` |
@@ -53,10 +53,10 @@ Gespeichert wird dabei automatisch. Die Oberfläche greift nie selbst auf Shared
 - **Mehrere Finger:** Gas halten und gleichzeitig schalten muss gehen. Jedes Element verfolgt nur seinen eigenen Finger; Gesten nicht zentral für den ganzen Bildschirm abfangen. `Pedal` und `ShiftPaddle` sind die Vorlage.
 - **Schalttasten:** lösen beim Berühren aus, nicht erst beim Loslassen. Sichtbar nur bei `mode == DRIVE` und `controls.driveSettings.manualShift`. Dieser Wert ist bei fertigen und echten Fahrten immer falsch; `controls.settings.manualShift` wäre der falsche.
 - **Fertige Fahrten:** Pedale zeigen nur an und nehmen keine Eingaben an.
-- **Echte Fahrt:** keine Pedale. Ein Fehler der Aufzeichnung (`phoneStatus.recordingError`) muss sichtbar bleiben, ebenso, dass aufgezeichnet wird.
+- **Live:** keine Pedale. Ein Fehler der Aufzeichnung (`phoneStatus.recordingError`) muss sichtbar bleiben, ebenso, dass aufgezeichnet wird.
 - **Diesel:** „Schubgurgeln“ ist gesperrt, wenn `profile.afterfire` 0 ist.
-- **Bildschirm:** bleibt an, solange der Motor läuft (`KeepScreenOn`). Beim Verlassen der App stoppt der Motor, außer in „Echte Fahrt“ mit Standortfreigabe (`DriveService`); beim Drehen des Handys läuft er weiter.
-- **Kennzeichnung:** „Simulation“ bleibt auf „Fahren“ deutlich sichtbar, in „Echte Fahrt“ steht dort „GPS-Fahrt“.
+- **Bildschirm:** bleibt an, solange der Motor läuft (`KeepScreenOn`). Beim Verlassen der App stoppt der Motor, außer in „Live“ mit Standortfreigabe (`DriveService`); beim Drehen des Handys läuft er weiter.
+- **Kennzeichnung:** „Simulation“ bleibt auf „Fahren“ deutlich sichtbar, in „Live“ steht dort „GPS-Fahrt“.
 - Keine zusätzlichen Bedientöne: Sie würden den Motorklang überlagern.
 
 ## Grafik und Leistung
@@ -80,7 +80,7 @@ Gespeichert wird dabei automatisch. Die Oberfläche greift nie selbst auf Shared
 
 - `TwoFingerShiftTest` sucht nach sichtbaren Texten und Beschreibungen: „Motor starten“, „Motor stoppen“, „Gas“, „Hochschalten“, „Gang 3“, „Gas“ mit Prozentwert und „Gas ▲“. Werden sie geändert, muss der Test mitgeändert werden.
 - Er drückt das Gas nahe der Oberkante und erwartet dort rund 90 %. Ein Pedal mit anderer Geometrie braucht eine angepasste Stelle.
-- Danach prüfen: `.\gradlew :core:test`, die Gerätetests (siehe [README](../README.md)), alle fünf Motoren, alle vier Betriebsarten, Hoch- und Querformat, Motorwechsel während der Fahrt, Loslassen aller Pedale.
+- Danach prüfen: `.\gradlew :core:test`, die Gerätetests (siehe [README](../README.md)), alle sechs Motoren, alle vier Betriebsarten, Hoch- und Querformat, Motorwechsel während der Fahrt, Loslassen aller Pedale.
 
 ## Rechte und Übergabe
 

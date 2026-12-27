@@ -14,11 +14,12 @@
     <string name="engine_sport_v8">V8 Sport</string>
     <string name="engine_diesel_pickup">Diesel-Pickup</string>
     <string name="engine_rumble_v8">V8 Grollen</string>
+    <string name="engine_v_twin">V-Twin</string>
     <string name="engine_starship">Raumschiff</string>
-    <string name="mode_drive">Fahren</string>
-    <string name="mode_real">Echte Fahrt</string>
-    <string name="mode_rev">Im Stand</string>
-    <string name="mode_manual">Von Hand</string>
+    <string name="mode_drive">Simulator</string>
+    <string name="mode_real">Live</string>
+    <string name="mode_rev">Aufheulen</string>
+    <string name="mode_manual">Prüfstand</string>
     <string name="trip">FAHRT</string>
     <string name="trip_self">Selbst fahren</string>
     <string name="trip_city">Stadtverkehr</string>
@@ -81,7 +82,7 @@
     <string name="recording_failed">Aufzeichnung fehlgeschlagen</string>
     <string name="grant_location">Genauen Standort freigeben</string>
     <string name="grant_location_settings">Genauen Standort in Einstellungen freigeben</string>
-    <string name="notification_title">Echte Fahrt läuft</string>
+    <string name="notification_title">Live-Fahrt läuft</string>
     <string name="notification_text">Der Motor folgt GPS und Sensoren.</string>
 
     <!-- Tonausgabe -->
@@ -118,7 +119,7 @@
     <string name="sound_no_effect">Bei diesem Motor ohne Wirkung</string>
     <string name="sound_reset" formatted="false">Alles auf 100 %</string>
     <string name="sound_manual">Drehzahl und Last sind von Hand eingestellt (Fahren).</string>
-    <string name="sound_real">Drehzahl und Last folgen der echten Fahrt. Zum Probieren unter „Fahren“ auf „Im Stand“ wechseln.</string>
+    <string name="sound_real">Drehzahl und Last folgen der echten Fahrt. Zum Probieren unter „Fahren“ auf „Aufheulen“ wechseln.</string>
 
     <!-- Bildschirm „Setup“ -->
     <string name="section_engine">Motor</string>
@@ -186,12 +187,14 @@
     <string name="chart_held">angehalten</string>
 
     <!-- Bildschirm „Info“ -->
-    <string name="info_intro">Künstlicher Motorklang fürs Handy. Die Fahrten sind simuliert, oder der Motor folgt in „Echte Fahrt“ dem eigenen Auto. Nur dort liest die App den genauen Standort und die Sensoren. Hast du den ungefähren Standort freigegeben, geht er bei jedem Motorstart, auf etwa 1 km gerundet, an den Wetterdienst Open-Meteo. Sonst verlässt nichts das Handy.</string>
+    <string name="info_intro">Künstlicher Motorklang fürs Handy. Die Fahrten sind simuliert, oder der Motor folgt in „Live“ dem eigenen Auto. Nur dort liest die App den genauen Standort und die Sensoren. Hast du den ungefähren Standort freigegeben, geht er bei jedem Motorstart, auf etwa 1 km gerundet, an den Wetterdienst Open-Meteo. Sonst verlässt nichts das Handy.</string>
     <string name="info_features">Das Besondere</string>
     <string name="feature_sound_title">Jede Zündung einzeln berechnet</string>
     <string name="feature_sound">Kein Abspielen von Aufnahmen: Der Klang entsteht in Echtzeit aus jeder einzelnen Zündung, mit Auspuffresonanz, Schubgurgeln, Dieselnageln und Turbopfeifen.</string>
     <string name="feature_real_title">Dein Auto spielt mit</string>
-    <string name="feature_real">In „Echte Fahrt“ wird aus GPS, Beschleunigungssensor und Gyroskop ein V8 mit Gängen, Kickdown und Zwischengas. Die App lernt selbst, wie das Handy im Auto sitzt, und braucht keinen Adapter.</string>
+    <string name="feature_real">In „Live“ wird aus GPS, Beschleunigungssensor und Gyroskop ein V8 mit Gängen, Kickdown und Zwischengas. Die App lernt selbst, wie das Handy im Auto sitzt, und braucht keinen Adapter.</string>
+    <string name="feature_v_twin_title">Potato-Potato: der V-Twin</string>
+    <string name="feature_v_twin">Zwei dicke Zylinder an einem Hubzapfen, gezündet nach 315 und 405 Grad. Daher stolpert er im Leerlauf, wummert tief aus dem Autoradio, tickert mit den Ventilen und legt den ersten Gang mit einem satten Klonk ein.</string>
     <string name="feature_starship_title">Ein Raumschiff mit Gangschaltung</string>
     <string name="feature_starship">Reaktor, Inverter und Warpfeld statt Zylinder: Ein Ton steigt, ein zweiter fällt ihm entgegen. Beim Schalten bricht die Energie ein, dann rastet der nächste Gang mit einem Schlag ein.</string>
     <string name="feature_brake_title">Bremsen bis zum Quietschen</string>
@@ -212,7 +215,7 @@
     <string name="feature_free">Einfach starten. Und solange der Motor aus ist, läuft der eigene Titelsong.</string>
     <string name="info_sensors">Echte Sensoren, echte Physik</string>
     <string name="sensor_fusion_title">Drei Sensoren, ein Fahrgefühl</string>
-    <string name="sensor_fusion">In „Echte Fahrt“ verschmelzen GPS, Beschleunigungssensor und Gyroskop zu einem Bild deiner Fahrt. GPS allein käme zu selten und zu spät. Die Bewegungssensoren liefern rund 50 Werte pro Sekunde, so folgt der Motor deinem Gasfuß viel schneller.</string>
+    <string name="sensor_fusion">In „Live“ verschmelzen GPS, Beschleunigungssensor und Gyroskop zu einem Bild deiner Fahrt. GPS allein käme zu selten und zu spät. Die Bewegungssensoren liefern rund 50 Werte pro Sekunde, so folgt der Motor deinem Gasfuß viel schneller.</string>
     <string name="sensor_gps_title">GPS</string>
     <string name="sensor_gps">Liefert das wahre Tempo und hält die anderen Sensoren auf Kurs. Die App gleicht seine Verspätung aus und überbrückt Tunnel.</string>
     <string name="sensor_acceleration_title">Beschleunigungssensor: längs und quer</string>
@@ -228,14 +231,14 @@
     <string name="guide_start_title">Losfahren</string>
     <string name="guide_start">Unter „Fahren“ den Motor starten und das Gaspedal berühren. Je weiter oben der Finger liegt, desto mehr Gas. Beim Loslassen geht das Pedal auf null.</string>
     <string name="guide_engine_title">Motor und Leistung</string>
-    <string name="guide_engine">Oben links auf den Motornamen tippen: V8 klassisch, V8 Sport, Diesel-Pickup, V8 Grollen oder Raumschiff, dazu die PS.</string>
+    <string name="guide_engine">Oben links auf den Motornamen tippen: V8 klassisch, V8 Sport, Diesel-Pickup, V8 Grollen, V-Twin oder Raumschiff, dazu die PS.</string>
     <string name="guide_trip_title">Zurücklehnen</string>
     <string name="guide_trip">Bei „Fahrt“ statt „Selbst fahren“ eine fertige Fahrt wählen, zum Beispiel Stadtverkehr oder Autobahn.</string>
     <string name="guide_shift_title">Selbst schalten</string>
     <string name="guide_shift">Neben „Selbst fahren“ von „Automatik“ auf „Hand“ stellen. Dann liegen + und − zwischen Bremse und Gas. Fertige und echte Fahrten schalten immer automatisch.</string>
-    <string name="guide_neutral_title">Im Stand und von Hand</string>
-    <string name="guide_neutral">„Im Stand“ dreht nur den Motor hoch. „Von Hand“ stellt Drehzahl und Last fest ein.</string>
-    <string name="guide_real_title">Echte Fahrt</string>
+    <string name="guide_neutral_title">Aufheulen und Prüfstand</string>
+    <string name="guide_neutral">„Aufheulen“ dreht nur den Motor hoch. „Prüfstand“ stellt Drehzahl und Last fest ein.</string>
+    <string name="guide_real_title">Live im eigenen Auto</string>
     <string name="guide_real">Handy fest einbauen, die Lage ist egal. Standort freigeben, auf GPS-Empfang warten, Motor starten und losfahren. Nach etwa einer Minute Fahrt erscheint „Sensoren aktiv“, dann reagiert der Motor schneller.</string>
     <string name="guide_temperature_title">Temperaturen</string>
     <string name="guide_temperature">Oben neben dem Drehzahlmesser. Die Motortemperatur ist berechnet: Sie beginnt bei der Außentemperatur, steigt mit Drehzahl und Last und sinkt bei ausgeschaltetem Motor über Stunden. Ein kalter Motor läuft unruhiger. Die Außentemperatur kommt bei jedem Motorstart aus dem Internet, dafür reicht der ungefähre Standort. Steht dort ein Strich, tippe ihn an. Der Wert bleibt bis zu drei Stunden stehen. °C oder °F und km/h oder mph wählst du unter „Setup“.</string>

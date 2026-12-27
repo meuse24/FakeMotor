@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Ungefähr für die Außentemperatur, genau nur für „Echte Fahrt“; gefragt wird erst bei Bedarf. -->
+    <!-- Ungefähr für die Außentemperatur, genau nur für „Live“; gefragt wird erst bei Bedarf. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Nur für die Außentemperatur. -->

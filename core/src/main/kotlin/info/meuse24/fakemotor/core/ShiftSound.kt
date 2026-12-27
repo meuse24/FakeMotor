@@ -19,6 +19,7 @@ import kotlin.math.sin
  * @param release Stärke des ersten Schlags beim Schalten von Hand (Gang heraus) gegenüber dem zweiten
  * @param engageAt Zeitpunkt des zweiten Schlags als Anteil der Schaltdauer
  * @param toneHz nimmt dem Klacken das Zischeln darüber; 0 = aus
+ * @param firstGear Schlag beim Einlegen des ersten Gangs vor dem Anfahren
  */
 class ShiftCharacter(
     val clickHz: FloatArray,
@@ -32,6 +33,7 @@ class ShiftCharacter(
     val release: Float = 0.6f,
     val engageAt: Float = 0.8f,
     val toneHz: Float = 0f,
+    val firstGear: Float = 0f,
 )
 
 /** Zeitlicher Ablauf eines Gangwechsels. Nur im Audio-Thread verwenden, legt keine Objekte an. */
@@ -107,6 +109,13 @@ internal class ShiftSound(private val character: ShiftCharacter, private val sam
         cutDepth = (character.ignitionCut * pull * amount).coerceAtMost(1f)
         bangStrength = character.bang * pull * amount * (0.4f + 1.2f * strength)
         if (up) hiss = character.blowOff * pull * amount
+    }
+
+    /** Der erste Gang rastet im Stand ein. */
+    fun startFirstGear(strength: Float, amount: Float) {
+        if (amount <= 0f || character.firstGear <= 0f) return
+        start(up = false, manual = false, power = 0f, seconds = 0f, strength = strength, amount = amount)
+        hitStrength = amount * (0.5f + strength) * character.firstGear
     }
 
     /** Berechnet ein Sample und liefert den Anteil, der nicht durch den Auspuff geht. */

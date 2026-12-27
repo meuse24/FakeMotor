@@ -39,10 +39,11 @@ class EngineSynth(
     }
     private val bassFilter = StateVariableFilter(sampleRate).apply { set(200f, 0.707f) }
     private val toneFilter = StateVariableFilter(sampleRate)
-    private val speakerFilter = StateVariableFilter(sampleRate).apply { set(110f, 0.707f) }
+    private val speakerFilter = StateVariableFilter(sampleRate).apply { set(profile.lowCutHz, 0.707f) }
 
     private val shift = ShiftSound(profile.shift, sampleRate)
-    private val hasKnock = profile.knock > 0f
+    private val hasKnock = profile.knock > 0f || profile.valvetrain > 0f
+    private val firingGaps = profile.firingGaps
     private var knockEnvelope = 0f
     private var knockGain = 0f
     private val knockDecay = exp(-1f / (0.0012f * sampleRate))
@@ -112,6 +113,9 @@ class EngineSynth(
         amount = settings.shiftSound,
     )
 
+    override fun engageFirstGear(settings: DriveSettings) =
+        shift.startFirstGear(settings.shiftStrength, settings.shiftSound)
+
     private fun tuned(parameter: SoundParameter) = tuning[parameter.ordinal]
 
     /** 1 bei neutraler Einstellung, sonst bis zu [octaves] Verdopplungen nach oben oder unten. */
@@ -161,7 +165,7 @@ class EngineSynth(
                         factor(SoundParameter.BRIGHTNESS, 1.5f),
                     0.707f,
                 )
-                knockGain = profile.knock * (1f - 0.5f * load) * factor(SoundParameter.HARDNESS, 1f)
+                knockGain = (profile.knock + profile.valvetrain) * (1f - 0.5f * load) * factor(SoundParameter.HARDNESS, 1f)
                 if (hasTurbo) updateTurbo(revs)
                 airNoise = tuned(SoundParameter.AIR_NOISE)
                 knockGain *= 1f + COLD_KNOCK * coldness
@@ -211,22 +215,27 @@ class EngineSynth(
     private fun advanceCrank(): Float {
         var step = profile.firingHz(rpm) / sampleRate
         if (idleWanderAmount > 0f) step *= 1f + idleWanderAmount * idleWander * (1f - load)
+        val before = firingPhase
         firingPhase += step
+        if (profile.valvetrain > 0f) {
+            for (at in VALVE_CLOSES) if (before < at && firingPhase >= at) knockEnvelope += 1f + 0.4f * noise()
+        }
         if (firingPhase < firingThreshold) return 0f
         firingPhase -= firingThreshold
-        if (lively != null) scatterNextFiring(lively)
-
         cylinder = (cylinder + 1) % profile.cylinders
+        // Über 100 % nimmt das Blubbern doppelt so schnell zu.
+        val burble = tuned(SoundParameter.BURBLE).let { if (it > 1f) 2f * it - 1f else it }
+        val gap = if (firingGaps == null) 1f else 1f + (firingGaps[cylinder] - 1f) * burble
+        if (lively != null) scatterNextFiring(lively, gap) else firingThreshold = gap
+
         firedBank = profile.cylinderBank[cylinder]
         // Im Leerlauf verbrennt der Motor ungleichmäßiger als unter Last.
         val variation = 1f + noise() * profile.roughness * (1.4f - load * loadCalm) *
             tuned(SoundParameter.ROUGHNESS).pow(2.5f)
-        // Über 100 % nimmt das Blubbern doppelt so schnell zu.
-        val burble = tuned(SoundParameter.BURBLE).let { if (it > 1f) 2f * it - 1f else it }
         val cylinderGain = 1f + (profile.cylinderStrength[cylinder] - 1f) * burble
         val bankGain = averageBankGain + (profile.bankGain[firedBank] - averageBankGain) * burble
         val strength = cylinderGain * variation * coldCombustion() * (0.65f + 0.35f * load) * bankGain * shift.ignition + afterfire()
-        if (hasKnock) knockEnvelope += 1f + 0.4f * noise()
+        if (profile.knock > 0f) knockEnvelope += 1f + 0.4f * noise()
         val late = (firingPhase / step).coerceIn(0f, 1f)
         pending[firedBank] += strength * (1f - late)
         return strength * late
@@ -262,10 +271,10 @@ class EngineSynth(
         return (sin(whistlePhase) + 0.5f * noise()) * whistleGain
     }
 
-    /** Verschiebt die nächste Zündung gegenüber dem gleichmäßigen Takt, ohne ihn zu verstimmen. */
-    private fun scatterNextFiring(lively: Liveliness) {
+    /** Verschiebt die nächste Zündung gegenüber dem Takt, ohne ihn zu verstimmen. */
+    private fun scatterNextFiring(lively: Liveliness, gap: Float) {
         val shift = livelyNoise() * lively.timing * (1.5f - load)
-        firingThreshold = 1f + shift - lastShift
+        firingThreshold = gap + shift - lastShift
         lastShift = shift
         intakeEnvelope += 0.8f
     }
@@ -378,6 +387,9 @@ class EngineSynth(
 
         /** Etwa jede 25. Zündung bei strengem Frost ohne Last; Abstand zum Höchstwert von [livelyNoise]. */
         const val COLD_MISFIRE = 1.1f
+
+        /** Zwischen zwei Zündungen setzen Ein- und Auslassventil auf, als Anteil des mittleren Zündabstands. */
+        val VALVE_CLOSES = floatArrayOf(0.3f, 0.62f)
         val KNOCK_HZ = floatArrayOf(1500f, 2600f, 4100f)
     }
 }

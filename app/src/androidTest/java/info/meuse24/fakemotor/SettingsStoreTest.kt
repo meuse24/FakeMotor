@@ -79,7 +79,7 @@ class SettingsStoreTest {
     }
 
     /** Je Motor ein eigener Wert zwischen 0 und 2, nie der Standardwert 1. */
-    private fun bass(index: Int) = 0.4f + index * 0.35f
+    private fun bass(index: Int) = 0.4f + index * 0.25f
 
     @Test
     fun powerAndTuningBelongToOneEngine() {

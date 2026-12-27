@@ -238,7 +238,7 @@ class EngineRunner(
                 publish(current)
             }
         }
-        soundShift(current.drivetrain, c.driveSettings)
+        soundShift(seconds, current.drivetrain, c.driveSettings)
         return current.drivetrain
     }
 
@@ -259,15 +259,29 @@ class EngineRunner(
                 publish(current, now)
             }
         }
-        soundShift(current.drivetrain, c.driveSettings)
+        soundShift(seconds, current.drivetrain, c.driveSettings)
         return current.drivetrain
     }
 
-    private fun soundShift(drivetrain: Drivetrain, settings: DriveSettings) {
+    /** Zeit seit Beginn der Fahrt; unendlich, wenn der erste Gang schon eingelegt ist. */
+    private var firstGearSeconds = 0f
+
+    /** Kurz nach dem Anspringen, spätestens beim Gasgeben rastet hörbar der erste Gang ein. */
+    private fun engageFirstGear(seconds: Float, drivetrain: Drivetrain, settings: DriveSettings) {
+        if (firstGearSeconds.isInfinite()) return
+        firstGearSeconds += seconds
+        if (firstGearSeconds < FIRST_GEAR_SECONDS && drivetrain.load <= 0.2f) return
+        firstGearSeconds = Float.POSITIVE_INFINITY
+        if (preview == null && drivetrain.gear == 1) synth.engageFirstGear(settings)
+    }
+
+    private fun soundShift(seconds: Float, drivetrain: Drivetrain, settings: DriveSettings) {
         if (drivetrain !== heardDrivetrain) {
             heardDrivetrain = drivetrain
             heardShifts = 0
+            firstGearSeconds = 0f
         }
+        engageFirstGear(seconds, drivetrain, settings)
         if (drivetrain.shiftCount == heardShifts) return
         heardShifts = drivetrain.shiftCount
         if (preview == null) {
@@ -323,6 +337,7 @@ class EngineRunner(
     private companion object {
         const val BLOCK = 64
         const val SWITCH_SECONDS = 0.12f
+        const val FIRST_GEAR_SECONDS = 1.2f
         const val FAST_IDLE = 0.4f
     }
 }
