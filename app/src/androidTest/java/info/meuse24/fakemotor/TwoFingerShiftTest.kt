@@ -13,6 +13,7 @@ import android.view.MotionEvent.PointerProperties
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import info.meuse24.fakemotor.core.DriveMode
 import info.meuse24.fakemotor.core.EngineProfile
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -37,8 +38,13 @@ class TwoFingerShiftTest {
     @Before
     fun launch() {
         // Ein schwacher Motor wäre für den 3. Gang zu langsam, der Abwürgeschutz schaltet dann zurück.
-        prefs.edit().putBoolean("manualShift", true)
-            .putString("profile", EngineProfile.ClassicV8.id).remove(powerKey).commit()
+        prefs.edit().remove(powerKey).commit()
+        // Der Motor kann schon aus einem früheren Test geladen sein.
+        instrumentation.runOnMainSync {
+            val model = (context.applicationContext as FakeMotorApplication).model
+            model.selectProfile(EngineProfile.ClassicV8)
+            model.change { it.copy(mode = DriveMode.DRIVE, settings = it.settings.copy(manualShift = true)) }
+        }
         context.startActivity(
             Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),

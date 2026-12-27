@@ -85,6 +85,12 @@
     <string name="notification_title">Live-Fahrt läuft</string>
     <string name="notification_text">Der Motor folgt GPS und Sensoren.</string>
 
+    <!-- Android Auto -->
+    <string name="car_no_permission">Genauen Standort am Handy in FakeMotor freigeben</string>
+    <string name="car_gps_off">GPS ist im Handy ausgeschaltet</string>
+    <string name="car_gps_searching">GPS wird gesucht, sonst App am Handy öffnen</string>
+    <string name="car_gps_lost">Kein GPS-Empfang</string>
+
     <!-- Tonausgabe -->
     <string name="output_speaker">Handylautsprecher</string>
     <string name="output_bluetooth">Bluetooth</string>
@@ -193,6 +199,8 @@
     <string name="feature_sound">Kein Abspielen von Aufnahmen: Der Klang entsteht in Echtzeit aus jeder einzelnen Zündung, mit Auspuffresonanz, Schubgurgeln, Dieselnageln und Turbopfeifen.</string>
     <string name="feature_real_title">Dein Auto spielt mit</string>
     <string name="feature_real">In „Live“ wird aus GPS, Beschleunigungssensor und Gyroskop ein V8 mit Gängen, Kickdown und Zwischengas. Die App lernt selbst, wie das Handy im Auto sitzt, und braucht keinen Adapter.</string>
+    <string name="feature_car_title">Auf dem Autobildschirm</string>
+    <string name="feature_car">In Android Auto suchst du dir den Motor am großen Bildschirm aus. Ein Tippen startet ihn, auch wenn die App am Handy geschlossen ist, und der Klang kommt aus der Autoanlage.</string>
     <string name="feature_v_twin_title">Potato-Potato: der V-Twin</string>
     <string name="feature_v_twin">Zwei dicke Zylinder an einem Hubzapfen, gezündet nach 315 und 405 Grad. Daher stolpert er im Leerlauf, wummert tief aus dem Autoradio, tickert mit den Ventilen und legt den ersten Gang mit einem satten Klonk ein.</string>
     <string name="feature_starship_title">Ein Raumschiff mit Gangschaltung</string>
@@ -244,6 +252,7 @@
     <string name="guide_temperature">Oben neben dem Drehzahlmesser. Die Motortemperatur ist berechnet: Sie beginnt bei der Außentemperatur, steigt mit Drehzahl und Last und sinkt bei ausgeschaltetem Motor über Stunden. Ein kalter Motor läuft unruhiger. Die Außentemperatur kommt bei jedem Motorstart aus dem Internet, dafür reicht der ungefähre Standort. Steht dort ein Strich, tippe ihn an. Der Wert bleibt bis zu drei Stunden stehen. °C oder °F und km/h oder mph wählst du unter „Setup“.</string>
     <string name="guide_road_title">Unterwegs</string>
     <string name="guide_road">Nach dem Motorstart darf der Bildschirm aus oder die Navigation offen sein. „Motor stoppen“ steht auch in der Benachrichtigung. Bei Ansagen wird der Motor leiser, bei Anrufen stumm.</string>
+    <string name="guide_car">In Android Auto erscheint FakeMotor bei den Medien-Apps. Vorher einmal am Handy „Live“ öffnen und den genauen Standort freigeben. Ein Tippen auf einen Motor startet „Live“, Pause stellt ihn ab, Vor und Zurück wechseln den Motor. Der Ton kommt aus der Autoanlage.</string>
     <string name="guide_record_title">Fahrt aufzeichnen</string>
     <string name="guide_record">„Weg und Sensoren aufzeichnen“ speichert die echte Fahrt samt gefahrenem Weg auf dem Handy. Ab Werk ist das aus.</string>
     <string name="guide_sound_title">Klang anpassen</string>
@@ -262,5 +271,5 @@
     <string name="info_interface">Oberfläche</string>
     <string name="info_android">ab Version 8.0</string>
     <string name="info_version">Version %1$s</string>
-    <string name="info_technology_note">Der Motorklang wird in Echtzeit berechnet, ohne Aufnahmen. Auch die Grafik ist gezeichnet, ohne Bilddateien.</string>
+    <string name="info_technology_note">Der Motorklang wird in Echtzeit berechnet, ohne Aufnahmen. Auch die Oberfläche ist gezeichnet. Bilddateien gibt es nur für die Motoren in Android Auto.</string>
 </resources>

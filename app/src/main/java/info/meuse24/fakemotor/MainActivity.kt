@@ -8,7 +8,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 class MainActivity : ComponentActivity() {
-    private val model: EngineViewModel by viewModels()
+    private val model get() = (application as FakeMotorApplication).model
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,6 +53,12 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         // Beim Drehen des Handys laufen Motor und Titelsong weiter.
         if (!isChangingConfigurations) model.leaveForeground()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        // Mit „Zurück“ verlassen. Eine Fahrt aus Android Auto läuft weiter.
+        if (isFinishing && !model.startedFromCar) model.stopEngine()
     }
 }
 

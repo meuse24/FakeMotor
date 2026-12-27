@@ -86,11 +86,6 @@ class PhoneSensors(private val context: Context) {
         }
     }
 
-    fun release() {
-        update(active = false, recording = false)
-        thread.quitSafely() // erledigt vorher noch alles Anstehende
-    }
-
     @SuppressLint("MissingPermission") // update() prüft die Freigabe
     private fun startGps() {
         status = status.copy(gpsOn = locations.isProviderEnabled(LocationManager.GPS_PROVIDER), fix = null, position = null, aligned = false)

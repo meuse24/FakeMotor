@@ -66,12 +66,13 @@ class EngineAudio(private val context: Context, phone: SensorSource) {
     private val lock = Any()
     private var playing = false // geschützt durch lock
 
-    @Volatile private var output = OutputChoice.SPEAKER
+    @Volatile private var output: OutputChoice? = OutputChoice.SPEAKER
     @Volatile private var trackStatus = AudioStatus()
 
     val status: AudioStatus get() = trackStatus.copy(rpm = runner.rpm, load = runner.load, drive = runner.drive)
 
-    fun update(controls: EngineControls, output: OutputChoice) {
+    /** @param output null überlässt Android die Wahl, bei Android Auto ist das die Autoanlage */
+    fun update(controls: EngineControls, output: OutputChoice?) {
         this.output = output
         synchronized(lock) {
             runner.controls = controls
@@ -81,8 +82,6 @@ class EngineAudio(private val context: Context, phone: SensorSource) {
             }
         }
     }
-
-    fun release() = interruptions.release()
 
     private fun play() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
@@ -132,14 +131,14 @@ class EngineAudio(private val context: Context, phone: SensorSource) {
         // Klein anfangen und nur bei Aussetzern vergrößern, das hält die Verzögerung niedrig.
         var bufferFrames = track.setBufferSizeInFrames(burst * 3)
         var underruns = 0
-        var applied: OutputChoice? = null
+        var applied: OutputChoice? = null // anfangs entscheidet Android
         var blocksUntilStatus = 0
         track.play()
 
         while (true) {
             val wanted = output
             if (wanted != applied) {
-                track.setPreferredDevice(audioManager.findOutput(wanted))
+                track.setPreferredDevice(wanted?.let(audioManager::findOutput))
                 applied = wanted
             }
             runner.render(block, block.size)

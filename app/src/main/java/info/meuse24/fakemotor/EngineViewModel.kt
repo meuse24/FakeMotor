@@ -6,10 +6,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import info.meuse24.fakemotor.core.DriveHistory
@@ -21,12 +20,17 @@ import info.meuse24.fakemotor.core.EngineProfile
 import info.meuse24.fakemotor.core.SoundParameter
 import info.meuse24.fakemotor.core.SoundTuning
 
-class EngineViewModel(application: Application) : AndroidViewModel(application) {
+/**
+ * Motor, Sensoren und Einstellungen für Oberfläche und Android Auto. Lebt so lange wie der App-Prozess,
+ * siehe [FakeMotorApplication].
+ */
+class EngineViewModel(private val application: Application) {
+    private val scope = MainScope()
     private val phone = PhoneSensors(application)
     private val roughLocation = RoughLocation(application)
     private val audio = EngineAudio(application, phone.inbox)
     private val store = SettingsStore(application)
-    private val song = ThemeSong(application, viewModelScope)
+    private val song = ThemeSong(application, scope)
 
     var controls by mutableStateOf(store.loadControls())
         private set
@@ -42,6 +46,14 @@ class EngineViewModel(application: Application) : AndroidViewModel(application) 
         private set
     private var foreground = false
     private var serviceWanted = false
+    private var backgroundWatch: Job? = null
+
+    /** Android Auto hat den Motor gestartet. Dann wählt Android die Tonausgabe, nicht das Setup. */
+    var startedFromCar = false
+        private set
+
+    /** Meldet Android Auto, dass sich etwas geändert haben kann. */
+    var onChanged: (() -> Unit)? = null
 
     /** Sensordaten echter Fahrten in eine Datei auf dem Handy schreiben. */
     var recordDrives by mutableStateOf(store.loadRecordDrives())
@@ -81,16 +93,36 @@ class EngineViewModel(application: Application) : AndroidViewModel(application) 
         DriveService.onStopRequest = ::stopEngine
     }
 
-    fun change(transform: (EngineControls) -> EngineControls) {
+    fun change(transform: (EngineControls) -> EngineControls) = change(fromCar = false, transform)
+
+    private fun change(fromCar: Boolean, transform: (EngineControls) -> EngineControls) {
         val before = controls
         controls = transform(before).let { if (it.ignitionOn || it.pedal == 0f) it else it.copy(pedal = 0f) }
         val saved = before.volume != controls.volume || before.settings != controls.settings ||
             before.soundDelaySeconds != controls.soundDelaySeconds || before.profile !== controls.profile
         if (saved) store.save(controls, output)
-        audio.update(controls, output)
+        // Erst beim nächsten Start neu entscheiden, sonst wechselte das Ausklingen den Lautsprecher.
+        if (controls.ignitionOn && !before.ignitionOn) startedFromCar = fromCar
+        updateAudio()
         updateSong()
         updatePhone()
         if (before.ignitionOn != controls.ignitionOn) onIgnition(controls.ignitionOn)
+        onChanged?.invoke()
+    }
+
+    private fun updateAudio() = audio.update(controls, if (startedFromCar) null else output)
+
+    fun mayDriveLive() = phone.isPermitted()
+
+    /** Startet „Live“ oder wechselt bei laufendem Motor nur den Motor. */
+    fun startFromCar(profile: EngineProfile) {
+        if (profile !== controls.profile) selectProfile(profile)
+        if (controls.ignitionOn) return
+        if (mayDriveLive()) {
+            change(fromCar = true) { it.copy(mode = DriveMode.REAL, ignitionOn = true) }
+            if (!foreground) watchInBackground()
+        }
+        onChanged?.invoke()
     }
 
     private fun onIgnition(on: Boolean) {
@@ -107,7 +139,7 @@ class EngineViewModel(application: Application) : AndroidViewModel(application) 
     /** Holt die Außentemperatur: bei jedem Motorstart, nach dem Erteilen der Freigabe und auf Wunsch. */
     fun refreshOutside() {
         weather?.cancel()
-        weather = viewModelScope.launch { fetchOutside() }
+        weather = scope.launch { fetchOutside() }
     }
 
     /** Ohne Ort oder Netz einige Versuche. */
@@ -150,7 +182,7 @@ class EngineViewModel(application: Application) : AndroidViewModel(application) 
         val coldness = (temperature.coldness * 50).roundToInt() / 50f
         if (coldness != controls.coldness) {
             controls = controls.copy(coldness = coldness)
-            audio.update(controls, output)
+            updateAudio()
         }
     }
 
@@ -166,7 +198,7 @@ class EngineViewModel(application: Application) : AndroidViewModel(application) 
         val driving = real && controls.ignitionOn && phone.isPermitted()
         if (driving != serviceWanted) {
             serviceWanted = driving
-            if (driving) DriveService.start(getApplication()) else DriveService.stop(getApplication())
+            if (driving) DriveService.start(application) else DriveService.stop(application)
         }
         val active = real && (foreground || driving)
         phone.update(active, recording = active && recordDrives && controls.ignitionOn)
@@ -194,18 +226,25 @@ class EngineViewModel(application: Application) : AndroidViewModel(application) 
         song.onForeground(engineSounding = audio.status.playing)
         updateSong()
         updatePhone()
+        // Erst eine sichtbare App darf dem Dienst den Standort sichern, falls ihn das Auto gestartet hat.
+        if (serviceWanted) DriveService.start(application)
     }
 
     /** Nur eine echte Fahrt läuft weiter, wenn der Bildschirm ausgeht oder eine andere App kommt. */
     fun leaveForeground() {
         foreground = false
-        if (!serviceWanted || !DriveService.isRunning) {
+        if (!serviceWanted || !(DriveService.isRunning || startedFromCar)) {
             stopEngine()
             weather?.cancel()
             return
         }
-        // Ohne Bildaufbau fragt sonst niemand nach Audiofehlern.
-        viewModelScope.launch {
+        watchInBackground()
+    }
+
+    /** Ohne Bildaufbau fragt sonst niemand nach Audiofehlern und GPS-Empfang. */
+    private fun watchInBackground() {
+        backgroundWatch?.cancel()
+        backgroundWatch = scope.launch {
             while (!foreground && controls.ignitionOn) {
                 refreshStatus()
                 delay(1000)
@@ -269,8 +308,9 @@ class EngineViewModel(application: Application) : AndroidViewModel(application) 
 
     fun selectOutput(choice: OutputChoice) {
         output = choice
+        startedFromCar = false
         store.save(controls, choice)
-        audio.update(controls, choice)
+        updateAudio()
         updateSong()
     }
 
@@ -282,6 +322,7 @@ class EngineViewModel(application: Application) : AndroidViewModel(application) 
             calmStatus = status
             phoneStatus = phone.status
             updateTemperature()
+            onChanged?.invoke()
         }
         if (previewUntilNanos != 0L && now > previewUntilNanos && !status.playing) {
             previewUntilNanos = 0L
@@ -296,14 +337,6 @@ class EngineViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun stopEngine() = change { it.copy(ignitionOn = false, pedal = 0f, brake = 0f) }
-
-    override fun onCleared() {
-        stopEngine()
-        song.release()
-        phone.release()
-        audio.release()
-        DriveService.onStopRequest = null
-    }
 
     /** Feiner braucht es die Anzeige nicht, sonst würde sie ständig neu aufgebaut. */
     private fun tenths(value: Float) = (value * 10).roundToInt() / 10f

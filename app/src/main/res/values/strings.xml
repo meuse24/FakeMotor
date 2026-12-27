@@ -86,6 +86,12 @@
     <string name="notification_title">Live drive running</string>
     <string name="notification_text">The engine follows GPS and sensors.</string>
 
+    <!-- Android Auto -->
+    <string name="car_no_permission">Allow precise location in FakeMotor on the phone</string>
+    <string name="car_gps_off">GPS is switched off on the phone</string>
+    <string name="car_gps_searching">Searching for GPS. If it takes long, open the app on the phone</string>
+    <string name="car_gps_lost">No GPS signal</string>
+
     <!-- Tonausgabe -->
     <string name="output_speaker">Phone speaker</string>
     <string name="output_bluetooth">Bluetooth</string>
@@ -194,6 +200,8 @@
     <string name="feature_sound">No recordings played back: the sound is built in real time from every single ignition, with exhaust resonance, overrun gurgle, diesel knock and turbo whistle.</string>
     <string name="feature_real_title">Your car plays along</string>
     <string name="feature_real">In “Live”, GPS, accelerometer and gyroscope become a V8 with gears, kickdown and rev-matching. The app learns by itself how the phone sits in the car and needs no adapter.</string>
+    <string name="feature_car_title">On your car’s screen</string>
+    <string name="feature_car">In Android Auto you pick the engine on the big screen. One tap starts it, even if the app on the phone is closed, and the sound comes from the car speakers.</string>
     <string name="feature_v_twin_title">Potato-potato: the V-twin</string>
     <string name="feature_v_twin">Two big cylinders on one crankpin, firing 315 and 405 degrees apart. That makes it lope at idle, thump deeply through the car stereo, tick with its valves and drop into first gear with a solid clunk.</string>
     <string name="feature_starship_title">A starship with a gearbox</string>
@@ -245,6 +253,7 @@
     <string name="guide_temperature">At the top, beside the rev counter. The engine temperature is calculated: it starts at the outside temperature, rises with engine speed and load, and drops over hours while the engine is off. A cold engine runs less smoothly. The outside temperature comes from the internet at every engine start; approximate location is enough for that. If you see a dash, tap it. The value stays for up to three hours. Choose °C or °F and km/h or mph under “Setup”.</string>
     <string name="guide_road_title">On the road</string>
     <string name="guide_road">Once the engine is running, you can turn the screen off or open your navigation app. “Stop engine” is also in the notification. The engine gets quieter for spoken directions and goes silent for calls.</string>
+    <string name="guide_car">In Android Auto, FakeMotor appears among the media apps. First open “Live” on the phone once and allow precise location. Tapping an engine starts “Live”, pause stops it, next and previous change the engine. The sound comes from the car speakers.</string>
     <string name="guide_record_title">Record a drive</string>
     <string name="guide_record">“Record route and sensors” saves the real drive, including the route driven, on the phone. It is off by default.</string>
     <string name="guide_sound_title">Adjust the sound</string>
@@ -263,5 +272,5 @@
     <string name="info_interface">Interface</string>
     <string name="info_android">version 8.0 or later</string>
     <string name="info_version">Version %1$s</string>
-    <string name="info_technology_note">The engine sound is computed in real time, without recordings. The graphics are drawn too, without image files.</string>
+    <string name="info_technology_note">The engine sound is computed in real time, without recordings. The interface is drawn too. Only the engines in Android Auto use image files.</string>
 </resources>

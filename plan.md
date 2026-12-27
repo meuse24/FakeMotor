@@ -1,6 +1,6 @@
 # M24 FakeMotor: Plan und Stand
 
-Stand: 27.12.2026, Version 0.8.1 (Testversion)
+Stand: 27.12.2026, Version 0.9 (noch nicht veröffentlicht)
 
 ## Aktueller Stand
 
@@ -30,7 +30,7 @@ Stand: 27.12.2026, Version 0.8.1 (Testversion)
 - Zweisprachig: Deutsch, wenn das Handy auf Deutsch eingestellt ist, bei allen anderen Sprachen Englisch
 - Motor starten und abstellen, Gaspedal für den Motor im Stand, Drehzahlbegrenzer, Drehzahl und Last von Hand
 - Bildschirme „Fahren“, „Klang“, „Setup“ (Einstellungen) und „Diagnose“, dazu „Info“ mit Kurzanleitung, Credits und Technik
-- Oberfläche im Rennsport-Stil: runder Drehzahlmesser mit rotem Bereich je Motor, Schaltlichter, Metallpedale, Segmentregler. Alles ist gezeichnet, es gibt keine Bilddateien.
+- Oberfläche im Rennsport-Stil: runder Drehzahlmesser mit rotem Bereich je Motor, Schaltlichter, Metallpedale, Segmentregler. Alles ist gezeichnet; Bilddateien gibt es nur für die Motoren in Android Auto.
 - Kurzer Startbildschirm (1,3 s, Antippen überspringt ihn) mit M24-Logo, gezeichnet in `Logo.kt`; das App-Symbol zeigt denselben Schriftzug
 - Titelsong „Null Zylinder, voll Karacho“, auf Englisch „Zero Cylinders, Full Throttle“ (mit Suno erstellt) in Schleife, solange der Motor aus und die App im Vordergrund ist. Ab Werk an, abschaltbar im Setup.
 - Zehn Klangregler, auf kleinen Bildschirmen mit Scrollen. Werte bleiben für jeden Motor getrennt gespeichert
@@ -39,7 +39,7 @@ Stand: 27.12.2026, Version 0.8.1 (Testversion)
 - Diagnose mit Zeitverläufen der letzten 30 Sekunden: Tempo (wahr und geschätzt), Beschleunigung, Drehzahl, Last, Gang, Fahrzustand. Die Aufzeichnung läuft auf allen Bildschirmen mit; Antippen oder Ziehen hält an und zeigt die Werte zu diesem Zeitpunkt.
 - Auswahl der Tonausgabe, Standard ist der Handylautsprecher. Im Auto über dessen Anlage gehört, das funktioniert. Verzögerung noch nicht beurteilt.
 - 68 automatische Tests in `:core`, alle bestanden
-- 6 Gerätetests in `:app` (Zwei-Finger-Schalten, Speichern der Einstellungen, leiser bei Navigationsansagen, Sprachwahl), auf dem A53 bestanden
+- 11 Gerätetests in `:app` (Zwei-Finger-Schalten, Speichern der Einstellungen, leiser bei Navigationsansagen, Sprachwahl, Android Auto), im Emulator bestanden
 - Betriebsart „Live“: Der Motor folgt GPS, Beschleunigungssensor und Gyroskop und schaltet immer selbst. Das Handy darf beliebig, muss aber fest sitzen. Auf Wunsch schreibt die App alle Sensorwerte in eine Datei (ab Werk aus).
 - Motor- und Außentemperatur, klein neben dem Drehzahlmesser (Abschnitt 4.6). Ein kalter Motor läuft unruhiger und mit höherem Leerlauf.
 - Echte Fahrten laufen bei ausgeschaltetem Bildschirm und neben anderen Apps weiter. Bei Navigationsansagen wird der Motor leiser, bei Anrufen stumm.
@@ -153,7 +153,7 @@ Gas/Bremse oder Szenario          GPS, Beschleunigung, Gyroskop des Handys
 ### Module
 
 - **`:core`**: reines Kotlin ohne Android-Abhängigkeit. Enthält Simulation, Lageerkennung, Schätzung, Getriebe, Motor und Synthese. Damit schnell testbar, und Klänge lassen sich als WAV-Datei ausgeben.
-- **`:app`**: Oberfläche (eine Datei je Bildschirm, Gemeinsames in `Pedals.kt` und `Components.kt`), Speicherung aller Einstellungen im `SettingsStore` (SharedPreferences), Audio-Ausgabe (`EngineAudio`, `Interruptions`), Handysensoren (`PhoneSensors`, `DriveRecording`) und Hintergrundbetrieb (`DriveService`).
+- **`:app`**: Oberfläche (eine Datei je Bildschirm, Gemeinsames in `Pedals.kt` und `Components.kt`), Speicherung aller Einstellungen im `SettingsStore` (SharedPreferences), Audio-Ausgabe (`EngineAudio`, `Interruptions`), Handysensoren (`PhoneSensors`, `DriveRecording`) Hintergrundbetrieb (`DriveService`) und Android Auto (`CarMediaService`). `EngineViewModel` lebt im App-Prozess (`FakeMotorApplication`), damit Oberfläche und Android Auto denselben Motor bedienen.
 
 Bewusst ohne Use Cases, Repository-Schnittstellen und Dependency Injection: Mit nur einer einzelnen Netzabfrage und ohne Datenbank würden sie nur Aufrufe durchreichen. Die Fachlogik ist durch `:core` bereits von Android getrennt.
 
@@ -490,6 +490,17 @@ Die Lage war je nach Startpunkt nach 20 bis 77 s erkannt. Abgestimmt und geprüf
 - [x] Vor der Fahrt einstellen, während der Fahrt nichts bedienen müssen
 - [ ] Probefahrt mit ausgeschaltetem Bildschirm und mit Navigation; ein Anruf ist ungetestet
 - Lautstärke wird nicht zusätzlich begrenzt: Auf der Messfahrt war sie eher zu leise. Warnsignale müssen hörbar bleiben, das bleibt Sache des Fahrers.
+
+### M12: Android Auto
+- [x] `CarMediaService` meldet sich als Medien-App: Motorliste mit Bildern, Start und Stopp, Vor und Zurück wechseln den Motor, Zustand von „Live“ als zweite Zeile. Ein Drehzahlmesser ist während der Fahrt nicht erlaubt; als Spiel liefe er nur im Stand
+- [x] Vom Auto gestartet läuft immer „Live“. Dann beansprucht der Motor den Audiofokus, sonst schaltet das Auto nicht auf den Ton des Handys, und Android wählt die Tonausgabe statt des Setups. Startet danach Musik auf dem Handy, läuft der Motor weiter
+- [x] Am 27.12.2026 mit dem Autobildschirm-Simulator von Google (Desktop Head Unit) und dem S10e geprüft: Motor und GPS starten bei geschlossener App und laufen bei gesperrtem Handy weiter. Android stuft den vom Auto gebundenen Dienst als berechtigt ein, den Standort zu nutzen
+- [x] Erster Test im Auto am 27.12.2026 (Škoda Elroq, USB, im Stand): Motorliste, Start und Wechsel funktionieren, der Ton kommt aus dem Auto. Zwei Fehler gefunden und behoben: Nach dem Abstecken lief der Motor am Handy weiter, und nach dem Radio musste man erst stoppen und dann starten. Jetzt geht er beim Abstecken aus und beim Radio etwa 2 s nach dem Signal von Android
+- [x] Sechs Motorbilder (`drawable-nodpi/engine_*.webp`). Einen eigenen Hintergrund erlaubt Android Auto nicht, es zeigt das Motorbild verschwommen dahinter. Vorlagen (PNG, SVG) und das Skript zum Einbauen liegen nur lokal in `ablage/auto-bilder`, Anleitung in `LIESMICH.md`
+- [x] Zweiter Test im Elroq: Nach dem Radio genügt einmal Start, beim Abstecken geht der Motor aus, die Bilder gefallen
+- [ ] Im Auto prüfen: kein Anspringen beim Anstecken, Tasten am Lenkrad, Navigation, Musik neben dem Motor, eine Fahrt
+- [ ] Sprachsuche und neuere Android-Versionen mit Android Auto sind ungetestet
+- Ohne Play Store ist in den Entwicklereinstellungen von Android Auto „Unbekannte Quellen“ nötig. Android Auto schickt beim Verbinden von selbst „Start“ („Musik automatisch starten“). Die App ignoriert „Start“ deshalb in den ersten 5 s; die Wahl eines Motors aus der Liste gilt sofort. Der Server für den Autobildschirm-Simulator muss vor der Fahrt beendet sein, sonst ist die App im Auto nicht verfügbar.
 
 ## 10. Offene Entscheidungen
 

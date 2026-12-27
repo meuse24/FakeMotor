@@ -38,7 +38,6 @@ class ThemeSong(private val context: Context, private val scope: CoroutineScope)
     private var output = OutputChoice.SPEAKER
     private var wanted = false
     private var on = false
-    private var released = false
 
     /** Musik einer anderen App oder ein Anruf hat Vorrang. */
     private var yielding = false
@@ -61,14 +60,6 @@ class ThemeSong(private val context: Context, private val scope: CoroutineScope)
         refresh()
     }
 
-    fun release() {
-        released = true
-        fade?.cancel()
-        player?.release()
-        player = null
-        audioManager.abandonAudioFocusRequest(focus)
-    }
-
     private fun onFocusChange(change: Int) {
         when (change) {
             AudioManager.AUDIOFOCUS_GAIN -> yielding = false
@@ -79,7 +70,7 @@ class ThemeSong(private val context: Context, private val scope: CoroutineScope)
 
     private fun refresh() {
         val target = wanted && !yielding
-        if (target == on || released) return
+        if (target == on) return
         on = target
         val previous = fade
         fade = scope.launch {
@@ -128,12 +119,7 @@ class ThemeSong(private val context: Context, private val scope: CoroutineScope)
                 null
             }
         }
-        if (released) {
-            loaded?.release()
-            null
-        } else {
-            loaded.also { player = it }
-        }
+        loaded.also { player = it }
     }
 
     private fun applyVolume() {

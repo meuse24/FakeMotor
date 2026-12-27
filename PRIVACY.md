@@ -18,7 +18,7 @@ Günther Meusburger (MEUSE24). Fragen zum Datenschutz: über die Kontaktangabe d
 
 - **Ungefährer Standort für die Außentemperatur:** Ist er freigegeben, ruft die App bei jedem Motorstart, und wenn du die fehlende Temperaturanzeige antippst, die aktuelle Temperatur bei [Open-Meteo](https://open-meteo.com) ab. Übertragen werden der auf etwa 1 km gerundete Ort und, falls bekannt, die auf 50 m gerundete Höhe, verschlüsselt über HTTPS. Klappt der Abruf nicht, versucht die App es einige Male erneut. In „Live“ stammt der Ort vom GPS und wird vor dem Senden genauso gerundet.
 - **Genauer Standort für „Live“:** Tempo und Ort aus dem GPS steuern den Motorklang. Sie werden auf dem Handy verarbeitet und, außer gerundet für die Temperatur, nicht übertragen.
-- **Im Hintergrund:** Eine echte Fahrt läuft nach dem Motorstart weiter, auch bei ausgeschaltetem Bildschirm oder geöffneter Navigation. Solange zeigt Android eine Benachrichtigung mit „Motor stoppen“. Außerhalb einer solchen Fahrt liest die App im Hintergrund keinen Standort.
+- **Im Hintergrund:** Eine echte Fahrt läuft nach dem Motorstart weiter, auch bei ausgeschaltetem Bildschirm oder geöffneter Navigation. Das gilt auch, wenn du sie über Android Auto startest. Solange zeigt Android eine Benachrichtigung mit „Motor stoppen“. Außerhalb einer solchen Fahrt liest die App im Hintergrund keinen Standort.
 
 Rechtsgrundlage ist deine Einwilligung durch die Standortfreigabe. Du kannst sie jederzeit in den Android-Einstellungen entziehen. Ohne Freigabe funktionieren alle simulierten Fahrten weiter, nur ohne neue Außentemperatur.
 
@@ -41,6 +41,10 @@ Einstellungen, letzte Außentemperatur und berechnete Motortemperatur liegen nur
 ### Anrufe und Navigation
 
 Damit der Motor bei Ansagen leiser und bei Anrufen stumm wird, fragt die App Android, welche Art von Ton gerade läuft. Sie hört nichts mit, nutzt kein Mikrofon und erfährt weder Rufnummern noch Inhalte.
+
+### Android Auto
+
+Ist das Handy mit Android Auto verbunden, bekommt es von der App die Namen und Bilder der Motoren und den Zustand (zum Beispiel „Live-Fahrt läuft“), aber weder Ort noch Tempo.
 
 ### Löschen
 
@@ -75,7 +79,7 @@ Günther Meusburger (MEUSE24). For privacy questions, use the developer contact 
 
 - **Approximate location for the outside temperature:** If allowed, the app requests the current temperature from [Open-Meteo](https://open-meteo.com) at every engine start and when you tap the missing temperature display. It sends the location rounded to about 1 km and, if known, the altitude rounded to 50 m, encrypted via HTTPS. If a request fails, the app retries a few times. In “Live” the location comes from GPS and is rounded in the same way before sending.
 - **Precise location for “Live”:** Speed and position from GPS control the engine sound. They are processed on the phone and, apart from the rounded location for the temperature, are not transmitted.
-- **In the background:** Once the engine is started, a real drive continues with the screen off or while a navigation app is open. During that time Android shows a notification with “Stop engine”. Outside such a drive, the app does not read your location in the background.
+- **In the background:** Once the engine is started, a real drive continues with the screen off or while a navigation app is open. This also applies if you start it from Android Auto. During that time Android shows a notification with “Stop engine”. Outside such a drive, the app does not read your location in the background.
 
 The legal basis is your consent, given by allowing location access. You can withdraw it at any time in the Android settings. Without it, all simulated drives keep working, just without a new outside temperature.
 
@@ -98,6 +102,10 @@ Settings, the last outside temperature and the calculated engine temperature are
 ### Calls and navigation
 
 To lower the engine for spoken directions and mute it for calls, the app asks Android what type of audio is playing. It does not listen in, does not use the microphone and learns neither phone numbers nor content.
+
+### Android Auto
+
+When the phone is connected to Android Auto, the app gives it the names and pictures of the engines and the current state (for example “Live drive running”), but neither location nor speed.
 
 ### Deleting data
 

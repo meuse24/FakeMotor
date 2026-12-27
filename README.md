@@ -11,6 +11,14 @@ Android-App, die künstlichen Motorklang in Echtzeit erzeugt: V8 klassisch, V8 S
 - Bedienen nur vor der Fahrt oder als Beifahrer. Warnsignale müssen hörbar bleiben.
 - Bisher an einer Fahrt mit einem Auto und einem Handy (Galaxy A53) abgestimmt.
 
+### Android Auto
+
+<img src="docs/android-auto.png" width="480" alt="Motorliste in Android Auto">
+
+FakeMotor erscheint bei den Medien-Apps: Ein Tippen auf einen Motor startet „Live“, Pause stellt ihn ab, Vor und Zurück wechseln den Motor. Vorher einmal am Handy „Live“ öffnen und den genauen Standort freigeben.
+
+Für die APK von GitHub muss Android Auto unbekannte Quellen erlauben: in den Einstellungen von Android Auto unten zehnmal auf „Version“ tippen, dann oben rechts Menü → Entwicklereinstellungen → „Unbekannte Quellen“.
+
 **Datenschutz:** Nur in dieser Betriebsart liest die App den genauen Standort und die Sensoren. „Weg und Sensoren aufzeichnen“ ist ab Werk aus. Für die Außentemperatur genügt der ungefähre Standort. Ist er freigegeben, schickt die App in jeder Betriebsart bei jedem Motorstart den auf etwa 1 km gerundeten Ort samt grober Höhe an [Open-Meteo](https://open-meteo.com). Alles andere bleibt auf dem Handy. Ausführlich in der [Datenschutzerklärung](PRIVACY.md).
 
 ## Fahrphysik und Temperatur
@@ -23,7 +31,7 @@ Android-App, die künstlichen Motorklang in Echtzeit erzeugt: V8 klassisch, V8 S
 | Ordner | Inhalt |
 |---|---|
 | `core` | Reines Kotlin ohne Android: Simulation, Lageerkennung, Getriebe, Motor, Klangerzeugung |
-| `app` | Oberfläche (Jetpack Compose), Tonausgabe, Handysensoren, Hintergrundbetrieb, Titelsong, Einstellungen |
+| `app` | Oberfläche (Jetpack Compose), Tonausgabe, Handysensoren, Hintergrundbetrieb, Android Auto, Titelsong, Einstellungen |
 | `docs` | [Leitfaden für die Oberfläche](docs/oberflaeche.md), [Aufbau des Motorklangs](docs/motorklang.md), [Vorlagen für den Titelsong](docs/titelsong.md), Bildschirmfotos |
 | [`plan.md`](plan.md) | Stand, Entscheidungen, Messwerte, offene Punkte |
 | `ablage` | Nur lokal: weitergegebene APKs, Hörproben, Entwürfe, aufgezeichnete Fahrten |

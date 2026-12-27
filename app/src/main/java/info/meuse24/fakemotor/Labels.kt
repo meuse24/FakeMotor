@@ -23,6 +23,18 @@ internal val EngineProfile.label: Int
         else -> error("Kein Name für Motor $id")
     }
 
+/** Bild für Android Auto. */
+internal val EngineProfile.icon: Int
+    get() = when (this) {
+        EngineProfile.ClassicV8 -> R.drawable.engine_classic_v8
+        EngineProfile.SportV8 -> R.drawable.engine_sport_v8
+        EngineProfile.DieselPickup -> R.drawable.engine_diesel_pickup
+        EngineProfile.RumbleV8 -> R.drawable.engine_rumble_v8
+        EngineProfile.VTwin -> R.drawable.engine_v_twin
+        EngineProfile.Starship -> R.drawable.engine_starship
+        else -> error("Kein Bild für Motor $id")
+    }
+
 internal val DriveMode.label: Int
     get() = when (this) {
         DriveMode.DRIVE -> R.string.mode_drive
@@ -63,11 +75,15 @@ internal fun AudioStatus.routedLabel(): String {
     return if (choice != null) stringResource(choice.label) else stringResource(R.string.output_other, routedType)
 }
 
+/** Seit einigen Sekunden kein GPS-Wert mehr. */
+internal fun PhoneStatus.isStale() =
+    fix != null && SystemClock.elapsedRealtimeNanos() - fix.timestampNanos > 3_000_000_000L
+
 @Composable
 internal fun PhoneStatus.label(): String = when {
     !permitted -> stringResource(R.string.gps_no_permission)
     !gpsOn -> stringResource(R.string.gps_switched_off)
     fix == null -> stringResource(R.string.gps_searching)
-    SystemClock.elapsedRealtimeNanos() - fix.timestampNanos > 3_000_000_000L -> stringResource(R.string.no_reception)
+    isStale() -> stringResource(R.string.no_reception)
     else -> fix.accuracy?.let { "±${it.roundToInt()} m" } ?: stringResource(R.string.available)
 }

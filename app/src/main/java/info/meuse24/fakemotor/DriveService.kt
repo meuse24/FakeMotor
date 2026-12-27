@@ -88,10 +88,14 @@ class DriveService : Service() {
             notification.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
         }
         if (Build.VERSION.SDK_INT >= 29) {
-            startForeground(
-                NOTIFICATION, notification.build(),
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
-            )
+            val media = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+            try {
+                startForeground(NOTIFICATION, notification.build(), media or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+            } catch (e: SecurityException) {
+                // Aus dem Auto gestartet, ohne dass die App offen ist: Der Ton läuft, GPS erst nach dem Öffnen.
+                Log.w("DriveService", "Kein Standort im Hintergrund", e)
+                startForeground(NOTIFICATION, notification.build(), media)
+            }
         } else {
             startForeground(NOTIFICATION, notification.build())
         }
@@ -110,7 +114,7 @@ class DriveService : Service() {
         private const val ACTION_STOP_ENGINE = "stop"
         private const val MAX_DRIVE_MILLIS = 12 * 60 * 60 * 1000L
 
-        /** Nur aufrufen, solange die App sichtbar ist. */
+        /** Nur aufrufen, solange die App sichtbar oder mit Android Auto verbunden ist. */
         fun start(context: Context) {
             try {
                 context.startService(Intent(context, DriveService::class.java))
