@@ -74,3 +74,7 @@ Die Aufzeichnung enthält eine Zeile je Messwert, die Spalten stehen am Anfang d
 ## Credits
 
 © 2026 MEUSE24 Günther Meusburger. Entwickelt mit Claude Code (Anthropic) und Codex (OpenAI). Titelsong „Null Zylinder, voll Karacho“ erstellt mit Suno. Wetterdaten von [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0), kostenlos nur für nicht kommerzielle Nutzung.
+
+## Lizenz
+
+[MIT](LICENSE). Ausgenommen ist der mit Suno erstellte Titelsong (`theme_song.ogg`, auch in den Promo-Videos). Wetterdaten: [Open-Meteo](https://open-meteo.com), CC BY 4.0.
