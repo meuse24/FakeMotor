@@ -1,7 +1,6 @@
 package info.meuse24.fakemotor.core
 
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.pow
 import kotlin.math.sin
@@ -27,10 +26,9 @@ internal class StarshipSynth(private val profile: EngineProfile, private val sam
     private var load = 0f
     private var gain = 0f
     private var coldness = 0f
-    private var random = 3
+    private val noise = Noise(3)
 
-    @Volatile private var targetTuning = SoundTuning()
-    private val tuning = FloatArray(SoundParameter.entries.size) { SoundTuning.NEUTRAL }
+    private val tuning = TuningGlide()
 
     // Phasen von 0 bis 1
     private val sawPhase = FloatArray(4)
@@ -83,12 +81,12 @@ internal class StarshipSynth(private val profile: EngineProfile, private val sam
     private var thumpAttack = 0f
     private var surge = 0f
 
-    private val rpmSmoothing = smoothing(0.012f)
-    private val loadSmoothing = smoothing(0.04f)
-    private val gainSmoothing = smoothing(0.02f)
-    private val energySmoothing = smoothing(0.006f)
-    private val attackSmoothing = smoothing(0.002f)
-    private val flickerSmoothing = smoothing(0.01f)
+    private val rpmSmoothing = smoothing(0.012f, sampleRate)
+    private val loadSmoothing = smoothing(0.04f, sampleRate)
+    private val gainSmoothing = smoothing(0.02f, sampleRate)
+    private val energySmoothing = smoothing(0.006f, sampleRate)
+    private val attackSmoothing = smoothing(0.002f, sampleRate)
+    private val flickerSmoothing = smoothing(0.01f, sampleRate)
     private val sweepDecay = exp(-1f / (0.075f * sampleRate))
     private val thumpDecay = exp(-1f / (0.055f * sampleRate))
     private val thumpDrop = exp(-1f / (0.045f * sampleRate))
@@ -101,7 +99,7 @@ internal class StarshipSynth(private val profile: EngineProfile, private val sam
     }
 
     override fun setTuning(tuning: SoundTuning) {
-        targetTuning = tuning
+        this.tuning.target = tuning
     }
 
     override fun setColdness(coldness: Float) {
@@ -121,11 +119,6 @@ internal class StarshipSynth(private val profile: EngineProfile, private val sam
         sweepLevel = 0.5f * shiftAmount
         sweepAttack = 0f
     }
-
-    private fun tuned(parameter: SoundParameter) = tuning[parameter.ordinal]
-
-    private fun factor(parameter: SoundParameter, octaves: Float) =
-        2f.pow((tuned(parameter) - SoundTuning.NEUTRAL) * octaves)
 
     override fun render(out: FloatArray, offset: Int, frames: Int) {
         for (n in 0 until frames) {
@@ -153,7 +146,7 @@ internal class StarshipSynth(private val profile: EngineProfile, private val sam
             val wobble = bend * wave(bendPhase)
             val inverter = whine * (wave(turn(risingPhase + wobble)) + 0.55f * wave(turn(fallingPhase - wobble)))
 
-            plasma.process(noise())
+            plasma.process(noise.next())
             var sound = tanh((reactor * field + inverter * (0.6f + 0.4f * field)) * drive)
             sound += plasma.band * plasmaGain * field
             if (flutter > 0f) {
@@ -170,19 +163,15 @@ internal class StarshipSynth(private val profile: EngineProfile, private val sam
     }
 
     private fun update() {
-        val target = targetTuning
-        for (i in tuning.indices) {
-            val difference = target.valueAt(i) - tuning[i]
-            tuning[i] = if (abs(difference) < 0.001f) target.valueAt(i) else tuning[i] + difference * 0.03f
-        }
+        tuning.update()
         val seconds = 32f / sampleRate
         val revs = rpm / profile.redlineRpm
-        val unrest = tuned(SoundParameter.ROUGHNESS)
-        drift += -drift * seconds / 0.4f + gauss() * sqrt(2f * seconds / 0.4f)
+        val unrest = tuning[SoundParameter.ROUGHNESS]
+        drift += -drift * seconds / 0.4f + noise.gauss() * sqrt(2f * seconds / 0.4f)
         val cold = coldness * (1f - load)
-        flicker += -flicker * seconds / 0.12f + 0.16f * cold * gauss() * sqrt(2f * seconds / 0.12f)
+        flicker += -flicker * seconds / 0.12f + 0.16f * cold * noise.gauss() * sqrt(2f * seconds / 0.12f)
 
-        val pitch = factor(SoundParameter.EXHAUST_PITCH, 1f)
+        val pitch = tuning.factor(SoundParameter.EXHAUST_PITCH, 1f)
         val hz = rpm * HZ_PER_RPM * pitch * (1f + (0.0025f * unrest * unrest + 0.006f * cold) * drift)
         for (i in sawStep.indices) {
             val spread = if (i == 3) detune[i] else 1f + (detune[i] - 1f) * unrest
@@ -192,26 +181,26 @@ internal class StarshipSynth(private val profile: EngineProfile, private val sam
         risingStep = hz * 7f / sampleRate
         fallingStep = (5200f * pitch - 9f * hz).coerceAtLeast(300f) / sampleRate
         bendStep = hz * 0.5f / sampleRate
-        bend = (0.05f + 0.16f * load) * tuned(SoundParameter.HARDNESS)
-        whine = (0.05f + 0.17f * load) * (0.35f + 0.65f * revs) * factor(SoundParameter.HARDNESS, 1f)
+        bend = (0.05f + 0.16f * load) * tuning[SoundParameter.HARDNESS]
+        whine = (0.05f + 0.17f * load) * (0.35f + 0.65f * revs) * tuning.factor(SoundParameter.HARDNESS, 1f)
 
         pulseStep = (2.2f + 8f * revs) / sampleRate
-        pulseDepth = ((0.22f + 0.2f * load) * tuned(SoundParameter.BURBLE)).coerceAtMost(0.9f)
-        plasmaGain = (0.05f + 0.5f * load) * (0.3f + 0.7f * revs) * tuned(SoundParameter.AIR_NOISE).pow(1.5f)
+        pulseDepth = ((0.22f + 0.2f * load) * tuning[SoundParameter.BURBLE]).coerceAtMost(0.9f)
+        plasmaGain = (0.05f + 0.5f * load) * (0.3f + 0.7f * revs) * tuning[SoundParameter.AIR_NOISE].pow(1.5f)
         plasma.set((600f + 1500f * revs + 1800f * load) * pitch, 1.3f)
         val coasting = (1f - load / 0.06f).coerceIn(0f, 1f) *
             ((rpm - profile.idleRpm) / (0.5f * profile.idleRpm)).coerceIn(0f, 1f)
-        flutter = (0.42f * coasting * tuned(SoundParameter.OVERRUN)).coerceAtMost(0.9f)
+        flutter = (0.42f * coasting * tuning[SoundParameter.OVERRUN]).coerceAtMost(0.9f)
 
-        resonance = tuned(SoundParameter.RESONANCE)
-        bass = tuned(SoundParameter.BASS) - SoundTuning.NEUTRAL
-        drive = (1.5f + 1.6f * load) * factor(SoundParameter.DISTORTION, 1.5f)
+        resonance = tuning[SoundParameter.RESONANCE]
+        bass = tuning[SoundParameter.BASS] - SoundTuning.NEUTRAL
+        drive = (1.5f + 1.6f * load) * tuning.factor(SoundParameter.DISTORTION, 1.5f)
         // Die Resonanzen öffnen sich mit Last und Drehzahl wie ein Mund.
         val open = 0.45f * load + 0.55f * revs
         formants[0].set((420f + 420f * open) * pitch, 3f)
         formants[1].set((950f + 1250f * open) * pitch, 4f)
         formants[2].set((2300f + 1700f * open) * pitch, 4f)
-        toneFilter.set((1900f + 5200f * load + 1800f * revs) * factor(SoundParameter.BRIGHTNESS, 1.5f), 0.707f)
+        toneFilter.set((1900f + 5200f * load + 1800f * revs) * tuning.factor(SoundParameter.BRIGHTNESS, 1.5f), 0.707f)
     }
 
     /** Bewegt den Gangwechsel weiter und liefert die Töne, die nicht durch den Antrieb gehen. */
@@ -239,7 +228,7 @@ internal class StarshipSynth(private val profile: EngineProfile, private val sam
             thumpAttack += (1f - thumpAttack) * attackSmoothing
             thumpLevel *= thumpDecay
             surge *= surgeDecay
-            sound += thumpLevel * thumpAttack * (wave(thumpPhase) + 0.35f * noise())
+            sound += thumpLevel * thumpAttack * (wave(thumpPhase) + 0.35f * noise.next())
         }
         if (++shiftClock > shiftSamples + sampleRate) {
             shiftClock = -1
@@ -272,18 +261,6 @@ internal class StarshipSynth(private val profile: EngineProfile, private val sam
     private fun turn(phase: Float) = if (phase >= 1f) phase - phase.toInt() else if (phase < 0f) phase + 1f else phase
 
     private fun wave(phase: Float) = sin(2f * PI.toFloat() * phase)
-
-    /** Annähernd normalverteilt mit Streuung 1. */
-    private fun gauss() = noise() + noise() + noise()
-
-    private fun noise(): Float {
-        random = random xor (random shl 13)
-        random = random xor (random ushr 17)
-        random = random xor (random shl 5)
-        return random / 2147483648f
-    }
-
-    private fun smoothing(seconds: Float) = 1f - exp(-1f / (seconds * sampleRate))
 
     companion object {
         /** Grundton: 71 Hz im Leerlauf, 420 Hz bei Höchstdrehzahl. */

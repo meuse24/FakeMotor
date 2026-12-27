@@ -23,6 +23,8 @@ Stand: 26.12.2026, App-Version 0.5. Das Dokument beschreibt, wie M24 FakeMotor d
 | `ShiftSound.kt` | Schaltgeräusche |
 | `TyreSqueal.kt` | Reifenquietschen bei einer Vollbremsung |
 | `SoundTuning.kt` | die zehn Regler des Bildschirms „Klang“ |
+| `TuningGlide.kt` | führt die Reglerwerte weich nach, für alle Klangerzeuger |
+| `Noise.kt` | Zufall mit festem Startwert und Glättungsformel |
 | `Filters.kt` | ein Filterbaustein (Zustandsvariablenfilter) mit Tief-, Band- und Hochpass |
 | `EngineRunner.kt` | verbindet Bedienung, Fahrt und Klang, Lautstärke und Motorwechsel |
 | `FreeRevEngine.kt`, `Drivetrain.kt` | liefern Drehzahl und Last im Stand und beim Fahren |

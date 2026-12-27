@@ -44,15 +44,8 @@ fun SettingsScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
         Section(stringResource(R.string.section_engine))
         // In einer Zeile wären die Namen auf schmalen Handys kaum lesbar.
         EngineProfile.all.chunked(3).forEach { row ->
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                row.forEachIndexed { index, profile ->
-                    SegmentedButton(
-                        selected = model.controls.profile === profile,
-                        onClick = { model.selectProfile(profile) },
-                        shape = SegmentedButtonDefaults.itemShape(index, row.size),
-                        icon = {},
-                    ) { FitText(stringResource(profile.label), 14, color = LocalContentColor.current) }
-                }
+            ChoiceRow(row, model.controls.profile, model::selectProfile, showCheck = false) {
+                FitText(stringResource(it.label), 14, color = LocalContentColor.current)
             }
         }
         PowerSlider(model, Modifier.fillMaxWidth())
@@ -60,18 +53,14 @@ fun SettingsScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
         SwitchRow(stringResource(R.string.theme_song), model.themeSong, model::changeThemeSong)
 
         Section(stringResource(R.string.section_units))
-        UnitRow(SpeedUnit.entries, model.speedUnit, { it.symbol }, model::changeSpeedUnit)
-        UnitRow(TemperatureUnit.entries, model.temperatureUnit, { it.symbol }, model::changeTemperatureUnit)
+        ChoiceRow(SpeedUnit.entries, model.speedUnit, model::changeSpeedUnit) { Text(it.symbol, maxLines = 1) }
+        ChoiceRow(TemperatureUnit.entries, model.temperatureUnit, model::changeTemperatureUnit) {
+            Text(it.symbol, maxLines = 1)
+        }
 
         Section(stringResource(R.string.section_gearbox))
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            DriveStyle.entries.forEachIndexed { index, style ->
-                SegmentedButton(
-                    selected = settings.style == style,
-                    onClick = { model.changeSettings { it.copy(style = style) } },
-                    shape = SegmentedButtonDefaults.itemShape(index, DriveStyle.entries.size),
-                ) { Text(stringResource(style.label), maxLines = 1) }
-            }
+        ChoiceRow(DriveStyle.entries, settings.style, { style -> model.changeSettings { it.copy(style = style) } }) {
+            Text(stringResource(it.label), maxLines = 1)
         }
         SwitchRow(stringResource(R.string.manual_shift), settings.manualShift) { on ->
             model.changeSettings { it.copy(manualShift = on) }
@@ -137,14 +126,17 @@ fun SettingsScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun <T> UnitRow(units: List<T>, selected: T, symbol: (T) -> String, onSelect: (T) -> Unit) {
+private fun <T> ChoiceRow(
+    options: List<T>, selected: T, onSelect: (T) -> Unit, showCheck: Boolean = true, label: @Composable (T) -> Unit,
+) {
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        units.forEachIndexed { index, unit ->
+        options.forEachIndexed { index, option ->
             SegmentedButton(
-                selected = selected == unit,
-                onClick = { onSelect(unit) },
-                shape = SegmentedButtonDefaults.itemShape(index, units.size),
-            ) { Text(symbol(unit), maxLines = 1) }
+                selected = selected == option,
+                onClick = { onSelect(option) },
+                shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                icon = { if (showCheck) SegmentedButtonDefaults.Icon(selected == option) },
+            ) { label(option) }
         }
     }
 }

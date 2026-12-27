@@ -128,17 +128,27 @@ private fun Header(model: EngineViewModel) {
 private fun Modes(model: EngineViewModel) {
     Row(Modifier.fillMaxWidth().height(48.dp).background(Panel, RoundedCornerShape(10.dp))) {
         DriveMode.entries.forEach { mode ->
-            val active = model.controls.mode == mode
-            Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(9.dp))
-                .selectable(active, role = Role.Tab) {
-                    model.change { it.copy(mode = mode, pedal = 0f, brake = 0f) }
-                }.padding(3.dp).background(if (active) Steel else Color.Transparent, RoundedCornerShape(7.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                FitText(stringResource(mode.label), 14, color = if (active) Lime else Mist)
-                if (active) Box(Modifier.align(Alignment.BottomCenter).size(28.dp, 2.dp).background(Lime))
+            ChoiceTab(stringResource(mode.label), 14, model.controls.mode == mode, Role.Tab) {
+                model.change { it.copy(mode = mode, pedal = 0f, brake = 0f) }
             }
         }
+    }
+}
+
+/** Eine von mehreren Tasten nebeneinander; die gewählte ist hinterlegt und unterstrichen. */
+@Composable
+private fun RowScope.ChoiceTab(
+    text: String, fontSize: Int, active: Boolean, role: Role, inset: Dp = 0.dp, onClick: () -> Unit,
+) {
+    Box(
+        Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(9.dp))
+            .selectable(active, role = role, onClick = onClick)
+            .padding(3.dp).background(if (active) Steel else Color.Transparent, RoundedCornerShape(7.dp))
+            .padding(horizontal = inset),
+        contentAlignment = Alignment.Center,
+    ) {
+        FitText(text, fontSize, color = if (active) Lime else Mist)
+        if (active) Box(Modifier.align(Alignment.BottomCenter).size(28.dp, 2.dp).background(Lime))
     }
 }
 
@@ -156,16 +166,10 @@ private fun TripRow(model: EngineViewModel) {
 private fun ShiftMode(model: EngineViewModel, modifier: Modifier) {
     Row(modifier.height(48.dp).background(Panel, RoundedCornerShape(9.dp)).selectableGroup()) {
         for (manual in listOf(false, true)) {
-            val active = model.controls.settings.manualShift == manual
-            Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(9.dp))
-                .selectable(active, role = Role.RadioButton) { model.changeSettings { it.copy(manualShift = manual) } }
-                .padding(3.dp).background(if (active) Steel else Color.Transparent, RoundedCornerShape(7.dp))
-                .padding(horizontal = 4.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                FitText(stringResource(if (manual) R.string.shift_manual else R.string.shift_automatic), 13, color = if (active) Lime else Mist)
-                if (active) Box(Modifier.align(Alignment.BottomCenter).size(28.dp, 2.dp).background(Lime))
-            }
+            ChoiceTab(
+                stringResource(if (manual) R.string.shift_manual else R.string.shift_automatic), 13,
+                model.controls.settings.manualShift == manual, Role.RadioButton, inset = 4.dp,
+            ) { model.changeSettings { it.copy(manualShift = manual) } }
         }
     }
 }

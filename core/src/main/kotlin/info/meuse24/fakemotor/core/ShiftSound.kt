@@ -80,10 +80,10 @@ internal class ShiftSound(private val character: ShiftCharacter, private val sam
     private var popsLeft = 0
     private var nextPop = 0
     private var hiss = 0f
-    private var random = 7
+    private val noise = Noise(7)
     private val hissFilter = StateVariableFilter(sampleRate).apply { set(3200f, 0.9f) }
 
-    private val cutSmoothing = 1f - exp(-1f / (0.0015f * sampleRate))
+    private val cutSmoothing = smoothing(0.0015f, sampleRate)
     private val boostDecay = exp(-1f / (0.03f * sampleRate))
     private val hissDecay = exp(-1f / (0.09f * sampleRate))
 
@@ -132,16 +132,16 @@ internal class ShiftSound(private val character: ShiftCharacter, private val sam
         }
         // Mehrere dichte, schwächer werdende Druckstöße klingen als trockenes „Brap“.
         if (popsLeft > 0 && time >= nextPop) {
-            pop = 3.5f * bangStrength * (popsLeft / POPS.toFloat()) * (1f + 0.25f * noise())
+            pop = 3.5f * bangStrength * (popsLeft / POPS.toFloat()) * (1f + 0.25f * noise.next())
             popsLeft--
-            nextPop = time + ((0.011f + 0.003f * noise()) * sampleRate).toInt()
+            nextPop = time + ((0.011f + 0.003f * noise.next()) * sampleRate).toInt()
         }
         boost *= boostDecay
 
         var sound = click()
         if (character.blowOff > 0f) {
             hiss *= hissDecay
-            hissFilter.process(noise() * hiss)
+            hissFilter.process(noise.next() * hiss)
             sound += hissFilter.band
         }
         if (++time > sampleRate) finish()
@@ -158,13 +158,13 @@ internal class ShiftSound(private val character: ShiftCharacter, private val sam
         if (contactsLeft > 0 && time >= nextContact) {
             val contact = CONTACT_SHARE.size - contactsLeft
             // Kein Schlag trifft genau wie der vorige.
-            val force = hitShare * CONTACT_SHARE[contact] * (1f + 0.15f * noise())
+            val force = hitShare * CONTACT_SHARE[contact] * (1f + 0.15f * noise.next())
             clickEnvelope += force
             thud1 += thudGain * force
-            nextContact = time + (CONTACT_GAP[contact] * (1f + 0.25f * noise()) * sampleRate).toInt()
+            nextContact = time + (CONTACT_GAP[contact] * (1f + 0.25f * noise.next()) * sampleRate).toInt()
             contactsLeft--
         }
-        val x = clickEnvelope * noise() * 1.6f
+        val x = clickEnvelope * noise.next() * 1.6f
         clickEnvelope *= clickDecay
         var y = 0f
         for (filter in clickFilters) {
@@ -190,13 +190,6 @@ internal class ShiftSound(private val character: ShiftCharacter, private val sam
         clickEnvelope = 0f
         thud1 = 0f
         thud2 = 0f
-    }
-
-    private fun noise(): Float {
-        random = random xor (random shl 13)
-        random = random xor (random ushr 17)
-        random = random xor (random shl 5)
-        return random / 2147483648f
     }
 
     private companion object {

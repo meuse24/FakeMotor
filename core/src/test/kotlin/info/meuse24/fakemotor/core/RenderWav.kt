@@ -29,7 +29,7 @@ private fun writeWav(file: File, samples: FloatArray) {
 }
 
 fun main(args: Array<String>) {
-    for (profile in EngineProfile.all) renderSamples(File(args[0], profile.id).apply { mkdirs() }, profile)
+    EngineProfile.all.parallelStream().forEach { renderSamples(File(args[0], it.id).apply { mkdirs() }, it) }
 }
 
 private fun renderSamples(dir: File, profile: EngineProfile) {
