@@ -124,6 +124,8 @@ class PhoneMount(private val output: SensorListener) {
         seconds += dt
         detectStill(dt, x, y, z)
 
+        // Im Tunnel gilt der letzte GPS-Wert nicht weiter, sonst kippt die Lage um seinen Betrag.
+        if (timestampNanos - gpsTime > GPS_GAP_NANOS) gpsAcceleration = 0f
         val lateral = gpsSpeed * yaw
         val still = stillSeconds > 1f
         // Am Anfang schnell ausrichten, später kaum noch. Im Stand ist die Messung reine Erdanziehung.
@@ -294,6 +296,8 @@ class PhoneMount(private val output: SensorListener) {
         /** Im Haus meldet GPS schon einmal 8 ± 8 km/h; ein so unsicheres Tempo gilt als Stillstand. */
         fun plausibleSpeed(speed: Float, accuracy: Float?) =
             if (accuracy != null && speed < 1.5f * accuracy) 0f else speed
+
+        private const val GPS_GAP_NANOS = 2_500_000_000L
 
         // An der Messfahrt abgestimmt: Fahrzustand so ruhig wie mit GPS allein, Nachlauf 0,3 s
         private const val CLEAR_CHANGE = 0.6f // m/s²

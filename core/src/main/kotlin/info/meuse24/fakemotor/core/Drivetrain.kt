@@ -115,7 +115,7 @@ class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
         val downhill = motion.slope < -0.4f && motion.speed > 20f / 3.6f
         val push = if (downhill) -(motion.acceleration + motion.slope + VirtualCar.roadLoad(motion.speed)) else 0f
         descent += (push.coerceIn(0f, 2f) - descent) * (1f - exp(-seconds / 3f))
-        engineBraking = descent > (if (engineBraking) 0.25f else 0.7f)
+        engineBraking = descent > (if (engineBraking) 0.12f else 0.35f)
     }
 
     /** Wer von Hand nicht hochschaltet, hört den Drehzahlbegrenzer stottern. */

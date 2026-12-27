@@ -404,6 +404,7 @@ class DriveTest {
      */
     private fun runWithPhone(
         scenario: Scenario, seed: Long, rounds: Int = 1, turn: Float = Float.MAX_VALUE,
+        hasGps: (VirtualCar, Float) -> Boolean = { _, _ -> true },
         each: (VirtualCar, DriveChain, PhoneMount, Float) -> Unit,
     ) {
         val inbox = SensorInbox()
@@ -434,7 +435,7 @@ class DriveTest {
                 )
                 mount.onAcceleration(now, a[0], a[1], a[2])
             }
-            if (i % 100 == 0) {
+            if (i % 100 == 0 && hasGps(car.car, time)) {
                 val measured = abs(speeds.first() + noise(0.15f))
                 mount.onGps(now - 500_000_000L, measured)
                 inbox.onGps(now - 500_000_000L, measured)
@@ -474,6 +475,27 @@ class DriveTest {
             assertTrue("erkannt nach $alignedAt s", alignedAt < 120f)
             assertTrue("$scenario $seed: Tempo ${sumSpeed / count}", sumSpeed / count < 1.5f)
             assertTrue("$scenario $seed: Beschleunigung ${sumForward / count}", sumForward / count < 0.35f)
+        }
+    }
+
+    /** Reißt das GPS beim Beschleunigen ab, darf die ebene Straße danach nicht als Gefälle gelten. */
+    @Test
+    fun tunnelEntryWhileAcceleratingKeepsSlope() {
+        for (seed in 1L..3L) {
+            var lostAt = Float.MAX_VALUE
+            var sum = 0f
+            var count = 0
+            runWithPhone(
+                Scenario.CITY, seed, rounds = 4,
+                hasGps = { car, t ->
+                    if (t > 200f && lostAt > t && car.acceleration > 1.5f && car.speed > 5f) lostAt = t + 1.5f
+                    t < lostAt
+                },
+            ) { _, chain, _, t ->
+                if (t > lostAt + 15f && t < lostAt + 60f) { sum += chain.motion.slope; count++ }
+            }
+            println("Tunnel $seed: GPS weg ab $lostAt s, danach Hangabtrieb Ø %.2f m/s²".format(sum / count))
+            assertTrue("$seed: ${sum / count}", count > 1000 && abs(sum / count) < 0.35f)
         }
     }
 

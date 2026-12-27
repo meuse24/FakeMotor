@@ -1,6 +1,6 @@
 # M24 FakeMotor: Plan und Stand
 
-Stand: 27.12.2026, Version 0.8 (Testversion)
+Stand: 27.12.2026, Version 0.8.1 (Testversion)
 
 ## Aktueller Stand
 
@@ -37,8 +37,8 @@ Stand: 27.12.2026, Version 0.8 (Testversion)
 - Einstellungen für Motor, Leistung, Fahrstil, manuelles Schalten, Schaltruck, Schaltgeräusche, Ansprechverhalten, Bremsschwelle, Sensorfehler und Tonverzögerung, alle gespeichert
 - Beim Loslassen der Regler „Schaltruck“ und „Schaltgeräusche“ ist ein Probe-Gangwechsel zu hören, auch bei ausgeschaltetem Motor
 - Diagnose mit Zeitverläufen der letzten 30 Sekunden: Tempo (wahr und geschätzt), Beschleunigung, Drehzahl, Last, Gang, Fahrzustand. Die Aufzeichnung läuft auf allen Bildschirmen mit; Antippen oder Ziehen hält an und zeigt die Werte zu diesem Zeitpunkt.
-- Auswahl der Tonausgabe, Standard ist der Handylautsprecher. Mit echtem Bluetooth oder Kabel noch nicht getestet.
-- 67 automatische Tests in `:core`, alle bestanden
+- Auswahl der Tonausgabe, Standard ist der Handylautsprecher. Im Auto über dessen Anlage gehört, das funktioniert. Verzögerung noch nicht beurteilt.
+- 68 automatische Tests in `:core`, alle bestanden
 - 6 Gerätetests in `:app` (Zwei-Finger-Schalten, Speichern der Einstellungen, leiser bei Navigationsansagen, Sprachwahl), auf dem A53 bestanden
 - Betriebsart „Live“: Der Motor folgt GPS, Beschleunigungssensor und Gyroskop und schaltet immer selbst. Das Handy darf beliebig, muss aber fest sitzen. Auf Wunsch schreibt die App alle Sensorwerte in eine Datei (ab Werk aus).
 - Motor- und Außentemperatur, klein neben dem Drehzahlmesser (Abschnitt 4.6). Ein kalter Motor läuft unruhiger und mit höherem Leerlauf.
@@ -72,7 +72,7 @@ Stand: 27.12.2026, Version 0.8 (Testversion)
 - Temperaturen und Kaltlauf am 27.12.2026 im Emulator geprüft: Abruf, Betrieb ohne Netz, Hintergrund, Querformat, Auskühlen über einen App-Neustart. Alle 40 Hörproben des warmen Motors blieben bitgenau gleich. Auf dem A53 installiert und vom Nutzer freigegeben, dort noch nicht gefahren.
 - `TwoFingerShiftTest` scheiterte im Emulator und am 27.12.2026 auch auf dem A53, obwohl die App richtig arbeitete: Die Test-Schnittstelle lieferte veraltete Beschreibungen („Gas ▲“ statt „Gas 90 %“). Der Test fragt die Werte jetzt frisch ab; danach alle 6 Gerätetests auf dem A53 bestanden. Er fährt seither immer mit dem V8 klassisch ab Werk, denn mit 50 PS reicht das Tempo nicht für den 3. Gang (Release-Build mit Einheiten, Gassperre, Schaltwahl und Besonderheiten auf der Info-Seite).
 
-- Zweites Handy am 27.12.2026: Galaxy S10e (Android 12, 1080 × 2280) mit Release-APK 0.7. Alle 6 Gerätetests bestanden, kein Absturz, Raumschiff bei Vollgas ohne Aussetzer, Puffer 12 ms. Klang und Außentemperatur vom Nutzer für gut befunden. Es hat einen Luftdrucksensor, der A53 nicht. „Live“ ist dort noch ungetestet.
+- Zweites Handy am 27.12.2026: Galaxy S10e (Android 12, 1080 × 2280) mit Release-APK 0.7. Alle 6 Gerätetests bestanden, kein Absturz, Raumschiff bei Vollgas ohne Aussetzer, Puffer 12 ms. Klang und Außentemperatur vom Nutzer für gut befunden. Es hat einen Luftdrucksensor, der A53 nicht. Testfahrt mit „Live“ siehe dritte Messfahrt.
 
 **Offene Punkte**
 - V8 Grollen samt neuem Schaltschlag am A53 und auf der Probefahrt beurteilen. Gefällt der Schlag, auf die anderen Motoren übertragen?
@@ -471,9 +471,18 @@ Die Lage war je nach Startpunkt nach 20 bis 77 s erkannt. Abgestimmt und geprüf
 - Kein Absturz, Sensorwerte ohne Lücke, GPS auf 4 m genau. Die Lage war nach 43 s erkannt und ging nie verloren.
 - Tempo im Mittel 1,8 km/h neben dem GPS, in 95 % der Zeit höchstens 5 km/h. 168 Gangwechsel (5,2 je Minute, erste Fahrt 6,0).
 - **Tunnel, 170 s ohne GPS, im Gefälle:** Die Schätzung stieg in den ersten 14 s von 65 auf 80 km/h und blieb dort. Das stimmt mit den ziemlich genau 80 km/h überein, die der Fahrer angibt. Das Bremsen vor der Ausfahrt (dort laut GPS 51 km/h) fehlte, nach etwa 4 s stimmte das Tempo wieder.
-- Nach 6 bis 16 s ohne GPS zählt der Beschleunigungssensor absichtlich nicht mehr. Ohne diese Grenze liefe das berechnete Tempo in diesem Tunnel auf 440 km/h davon, vermutlich weil das Gefälle zu steil geschätzt wird.
+- Nach 6 bis 16 s ohne GPS zählt der Beschleunigungssensor absichtlich nicht mehr. Ohne diese Grenze liefe das berechnete Tempo in diesem Tunnel auf 440 km/h davon, weil das Gefälle zu steil geschätzt wurde (Ursache siehe dritte Messfahrt).
 - Der Fahrzustand wechselte 27,7-mal je Minute, auf der ersten Fahrt 13,6-mal, bei gleichem Auto und gleicher Halterung. Der Klang war nach Eindruck des Fahrers gut, daher unverändert.
-- **Motorbremse bergab** fehlte dem Fahrer und kam danach dazu (`Drivetrain.engineBraking`): Muss der Motor im Gefälle über einige Sekunden mehr als 0,7 m/s² zurückhalten, fällt die Last auf null, und die Automatik schaltet schrittweise herunter. In beiden Aufzeichnungen dreht der klassische V8 dort im Mittel 2.200 bis 2.600 statt 1.500 U/min; Gangwechsel 190 statt 168 und 217 statt 205. In der Simulation gibt es kein Gefälle. Eindruck auf der Straße steht aus.
+- **Motorbremse bergab** fehlte dem Fahrer und kam danach dazu (`Drivetrain.engineBraking`): Muss der Motor im Gefälle über einige Sekunden mehr als 0,35 m/s² (bis Version 0.8: 0,7) zurückhalten, fällt die Last auf null, und die Automatik schaltet schrittweise herunter. In beiden Aufzeichnungen dreht der klassische V8 dort im Mittel 2.200 bis 2.600 statt 1.500 U/min; Gangwechsel 190 statt 168 und 217 statt 205. In der Simulation gibt es kein Gefälle. Diese Zahlen gelten für Version 0.7 mit dem Tunnelfehler unten.
+
+**Dritte Messfahrt am 27.12.2026** (Version 0.8, Galaxy S10e, V-Twin, 38 min, rund 32 km, zweimal gut 150 s Tunnel mit rund 5 % Steigung, erst aufwärts, dann abwärts), nachgerechnet mit `replayDrive`:
+
+- Kein Absturz, Sensorwerte ohne Lücke, GPS außerhalb des Tunnels ohne Aussetzer. Die Lage war nach 97 s erkannt und ging nie verloren.
+- **Fehler im Tunnel gefunden:** `PhoneMount` rechnete ohne GPS mit der letzten GPS-Beschleunigung weiter. Die Lage kippte dadurch um bis zu 1,7 m/s², aufwärts klang der Motor deshalb nach Schub. Jetzt gilt der Wert höchstens 2,5 s (`tunnelEntryWhileAcceleratingKeepsSlope`).
+- **Steigung gegen den Luftdruck geprüft:** Korrelation vorher 0,34, jetzt 0,89, Streuung 0,14 m/s². Die Schätzung fällt noch etwa 20 % zu flach aus.
+- Tempo im Mittel 0,8 statt 0,9 km/h neben dem GPS. Im Tunnel aufwärts schätzt die App 100 km/h, gefahren wurden laut Fahrer höchstens 80. Schon vor der Einfahrt meldete das GPS 87, zuletzt ungenaue 94 km/h; das Abbremsen danach sieht die App ohne GPS nicht. Bewusst nicht begrenzt, denn auf der zweiten Messfahrt war der Anstieg von 65 auf 80 km/h richtig.
+- Ton per Verbindung zum Auto, laut gestellt: funktioniert. Verzögerung nicht beurteilt. Navigation, ausgeschalteter Bildschirm und Anruf wurden nicht ausprobiert.
+- **Schwelle der Motorbremse** von 0,7 auf 0,35 m/s² gesenkt, weil sie am zu steilen Gefälle abgestimmt war. Im gemessenen Gefälle ist die Last bei ruhiger Fahrt jetzt zu 44 % null statt nie, in der Ebene und bergauf weiterhin nie. Gangwechsel 103 statt 97. Eindruck auf der Straße steht aus.
 
 ### M11: Alltagsbetrieb
 - [x] Foreground Service (`DriveService`): Nur eine echte Fahrt läuft bei ausgeschaltetem Bildschirm oder in einer anderen App weiter. „Motor stoppen“ steht in der Benachrichtigung
