@@ -298,7 +298,6 @@ private fun RevScale(model: EngineViewModel, limit: Float) {
         val red = sweep * limit / max
         val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = android.graphics.Paint.Align.CENTER
-            textSize = r * .103f
             typeface = android.graphics.Typeface.DEFAULT_BOLD
         }
         fun point(angle: Float, distance: Float): Offset {
@@ -335,6 +334,8 @@ private fun RevScale(model: EngineViewModel, limit: Float) {
                 val color = if (i * 100 >= limit) Coral else if (major) Color.White else Mist
                 drawLine(color, starts[i], ends[i], if (major) .017f * r else .006f * r)
             }
+            // Auch Android spielt diese Aufzeichnung erneut ab, daher die Größe jedes Mal setzen.
+            paint.textSize = r * .103f
             for (i in labels.indices) {
                 paint.color = (if (i * 1000 >= limit) Coral else Color.White).toArgb()
                 drawContext.canvas.nativeCanvas.drawText(numbers[i], labels[i].x, labels[i].y + r * .035f, paint)

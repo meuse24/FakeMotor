@@ -1,6 +1,6 @@
 # M24 FakeMotor: Plan und Stand
 
-Stand: 27.12.2026, Version 0.6 (Testversion)
+Stand: 27.12.2026, Version 0.7 (Testversion)
 
 ## Aktueller Stand
 

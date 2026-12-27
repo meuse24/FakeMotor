@@ -252,6 +252,7 @@
     <string name="info_song_credit">Titelsong erstellt mit Suno.</string>
     <string name="info_weather_credit">Wetterdaten von Open-Meteo.com (CC BY 4.0).</string>
     <string name="info_guide">Kurzanleitung</string>
+    <string name="info_privacy">Datenschutzerklärung</string>
     <string name="info_credits_title">Credits</string>
     <string name="info_technology">Technik</string>
     <string name="info_language">Sprache</string>

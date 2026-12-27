@@ -66,7 +66,8 @@ fun InfoScreen(modifier: Modifier = Modifier) {
         Section(stringResource(R.string.info_credits_title))
         Paragraph("© 2026 MEUSE24 Günther Meusburger")
         Paragraph(stringResource(R.string.info_credits))
-        Link("github.com/meuse24/FakeMotor")
+        Link("github.com/meuse24/FakeMotor", "https://github.com/meuse24/FakeMotor")
+        Link(stringResource(R.string.info_privacy), "https://github.com/meuse24/FakeMotor/blob/master/PRIVACY.md")
         Paragraph(stringResource(R.string.info_song_credit))
         Paragraph(stringResource(R.string.info_weather_credit))
 
@@ -91,10 +92,10 @@ private fun Paragraph(text: String, color: Color = MaterialTheme.colorScheme.onS
 
 /** Öffnet die Adresse im Browser. */
 @Composable
-private fun Link(address: String) {
+private fun Link(label: String, address: String) {
     val style = SpanStyle(color = Lime, textDecoration = TextDecoration.Underline)
     val text = buildAnnotatedString {
-        withLink(LinkAnnotation.Url("https://$address", TextLinkStyles(style))) { append(address) }
+        withLink(LinkAnnotation.Url(address, TextLinkStyles(style))) { append(label) }
     }
     Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium)
 }

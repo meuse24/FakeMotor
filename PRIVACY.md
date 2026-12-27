@@ -1,0 +1,119 @@
+# Datenschutzerklärung · Privacy Policy
+
+**M24 FakeMotor** (`info.meuse24.fakemotor`) · Stand / last updated: 27.12.2026
+
+[Deutsch](#deutsch) · [English](#english)
+
+## Deutsch
+
+### Kurz gesagt
+
+M24 FakeMotor hat kein Konto, keine Werbung und keine Nutzungsanalyse. Der Entwickler erhält keine Daten von dir. Nur für die Außentemperatur sendet die App deinen gerundeten Standort an einen Wetterdienst, und nur, wenn du den Standort freigibst.
+
+### Verantwortlich
+
+Günther Meusburger (MEUSE24). Fragen zum Datenschutz: über die Kontaktangabe des Entwicklers im Google-Play-Eintrag oder über [GitHub Issues](https://github.com/meuse24/FakeMotor/issues). Beiträge auf GitHub sind öffentlich, bitte dort nichts Persönliches angeben.
+
+### Standort
+
+- **Ungefährer Standort für die Außentemperatur:** Ist er freigegeben, ruft die App bei jedem Motorstart, und wenn du die fehlende Temperaturanzeige antippst, die aktuelle Temperatur bei [Open-Meteo](https://open-meteo.com) ab. Übertragen werden der auf etwa 1 km gerundete Ort und, falls bekannt, die auf 50 m gerundete Höhe, verschlüsselt über HTTPS. Klappt der Abruf nicht, versucht die App es einige Male erneut. In „Echte Fahrt“ stammt der Ort vom GPS und wird vor dem Senden genauso gerundet.
+- **Genauer Standort für „Echte Fahrt“:** Tempo und Ort aus dem GPS steuern den Motorklang. Sie werden auf dem Handy verarbeitet und, außer gerundet für die Temperatur, nicht übertragen.
+- **Im Hintergrund:** Eine echte Fahrt läuft nach dem Motorstart weiter, auch bei ausgeschaltetem Bildschirm oder geöffneter Navigation. Solange zeigt Android eine Benachrichtigung mit „Motor stoppen“. Außerhalb einer solchen Fahrt liest die App im Hintergrund keinen Standort.
+
+Rechtsgrundlage ist deine Einwilligung durch die Standortfreigabe. Du kannst sie jederzeit in den Android-Einstellungen entziehen. Ohne Freigabe funktionieren alle simulierten Fahrten weiter, nur ohne neue Außentemperatur.
+
+### Wetterdienst Open-Meteo
+
+Wie bei jedem Internetabruf sieht der Dienst auch deine IP-Adresse. Nach eigenen Angaben kann Open-Meteo Protokolle mit IP-Adressen und Koordinaten führen, gibt sie nicht an Dritte weiter und löscht sie nach 90 Tagen. Näheres in den [Bedingungen von Open-Meteo](https://open-meteo.com/en/terms).
+
+### Bewegungssensoren
+
+In „Echte Fahrt“ wertet die App Beschleunigungssensor und Gyroskop aus, um Beschleunigen, Bremsen, Kurven und Steigungen zu erkennen. Das geschieht nur auf dem Handy.
+
+### Aufgezeichnete Fahrten
+
+„Weg und Sensoren aufzeichnen“ ist ab Werk aus. Schaltest du es ein, speichert die App deine echten Fahrten auf dem Handy: gefahrener Weg, Tempo, Uhrzeit, Werte der Bewegungssensoren, Magnetfeld und Luftdruck sowie Handymodell und Android-Version. Die App überträgt diese Dateien nicht.
+
+### Einstellungen
+
+Einstellungen, letzte Außentemperatur und berechnete Motortemperatur liegen nur auf dem Handy und werden nicht in die Google-Sicherung aufgenommen.
+
+### Anrufe und Navigation
+
+Damit der Motor bei Ansagen leiser und bei Anrufen stumm wird, fragt die App Android, welche Art von Ton gerade läuft. Sie hört nichts mit, nutzt kein Mikrofon und erfährt weder Rufnummern noch Inhalte.
+
+### Löschen
+
+- Alles auf einmal: App deinstallieren oder in den Android-Einstellungen „Daten löschen“.
+- Nur Aufzeichnungen: Dateien im Ordner `Android/data/info.meuse24.fakemotor/files/fahrten` löschen, zum Beispiel am PC per USB.
+
+Beim Entwickler gibt es nichts zu löschen, weil dort keine Daten ankommen.
+
+### Deine Rechte
+
+Dir stehen nach der DSGVO Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch zu, außerdem die Beschwerde bei einer Datenschutzbehörde. Für Daten beim Wetterdienst wende dich an Open-Meteo.
+
+### Download
+
+Lädst du die App bei Google Play oder GitHub herunter, gelten zusätzlich die Datenschutzbestimmungen dieser Anbieter.
+
+### Änderungen
+
+Ändert sich der Umgang mit Daten, wird diese Seite angepasst. Frühere Fassungen sind im Verlauf dieser Datei auf GitHub zu sehen.
+
+## English
+
+### In short
+
+M24 FakeMotor has no account, no ads and no analytics. The developer receives no data from you. The app only sends your rounded location to a weather service to get the outside temperature, and only if you allow location access.
+
+### Who is responsible
+
+Günther Meusburger (MEUSE24). For privacy questions, use the developer contact in the Google Play listing or [GitHub Issues](https://github.com/meuse24/FakeMotor/issues). Posts on GitHub are public, so please do not include personal details there.
+
+### Location
+
+- **Approximate location for the outside temperature:** If allowed, the app requests the current temperature from [Open-Meteo](https://open-meteo.com) at every engine start and when you tap the missing temperature display. It sends the location rounded to about 1 km and, if known, the altitude rounded to 50 m, encrypted via HTTPS. If a request fails, the app retries a few times. In “Real drive” the location comes from GPS and is rounded in the same way before sending.
+- **Precise location for “Real drive”:** Speed and position from GPS control the engine sound. They are processed on the phone and, apart from the rounded location for the temperature, are not transmitted.
+- **In the background:** Once the engine is started, a real drive continues with the screen off or while a navigation app is open. During that time Android shows a notification with “Stop engine”. Outside such a drive, the app does not read your location in the background.
+
+The legal basis is your consent, given by allowing location access. You can withdraw it at any time in the Android settings. Without it, all simulated drives keep working, just without a new outside temperature.
+
+### Weather service Open-Meteo
+
+As with any internet request, the service also sees your IP address. According to its own statement, Open-Meteo may keep logs containing IP addresses and coordinates, does not share them with third parties and deletes them after 90 days. See the [Open-Meteo terms](https://open-meteo.com/en/terms).
+
+### Motion sensors
+
+In “Real drive” the app uses the accelerometer and gyroscope to detect acceleration, braking, bends and gradients. This happens on the phone only.
+
+### Recorded drives
+
+“Record route and sensors” is off by default. If you turn it on, the app saves your real drives on the phone: route, speed, time, motion sensor readings, magnetic field and air pressure, plus phone model and Android version. The app does not transmit these files.
+
+### Settings
+
+Settings, the last outside temperature and the calculated engine temperature are stored on the phone only and are excluded from Google backup.
+
+### Calls and navigation
+
+To lower the engine for spoken directions and mute it for calls, the app asks Android what type of audio is playing. It does not listen in, does not use the microphone and learns neither phone numbers nor content.
+
+### Deleting data
+
+- Everything at once: uninstall the app or use “Clear data” in the Android settings.
+- Recordings only: delete the files in `Android/data/info.meuse24.fakemotor/files/fahrten`, for example from a PC via USB.
+
+There is nothing to delete on the developer’s side, because no data arrives there.
+
+### Your rights
+
+Under the GDPR you have the right to access, rectification, erasure, restriction, data portability and objection, and the right to complain to a data protection authority. For data held by the weather service, please contact Open-Meteo.
+
+### Download
+
+If you download the app from Google Play or GitHub, the privacy policies of those providers also apply.
+
+### Changes
+
+If the handling of data changes, this page will be updated. Earlier versions are visible in the history of this file on GitHub.
