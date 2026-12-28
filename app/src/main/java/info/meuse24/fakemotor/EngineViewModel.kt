@@ -34,6 +34,18 @@ class EngineViewModel(private val application: Application) {
 
     var controls by mutableStateOf(store.loadControls())
         private set
+    var sprintBest by mutableStateOf(controls.sprintKey?.let(store::best))
+        private set
+    private var savedResult: IntArray? = null
+    val sprintReading get() = status.drive?.sprint?.takeIf {
+        controls.ignitionOn && controls.sprintActive && it.key == controls.sprintKey && it.restart == controls.sprintRestart
+    }
+    val sprintLocked get() = sprintReading?.let { it.ticks > 0 && it.result == null } == true
+
+    fun restartSprint() = change {
+        it.copy(sprintRestart = it.sprintRestart + 1, pedal = 0f, brake = 0f)
+    }
+
     var output by mutableStateOf(store.loadOutput())
         private set
 
@@ -110,7 +122,13 @@ class EngineViewModel(private val application: Application) {
         val after = transform(before).let { if (it.ignitionOn || it.pedal == 0f) it else it.copy(pedal = 0f) }
         // Die Zeit bis hierher zählt noch zum alten Zustand, nach Stunden Pause also zum Auskühlen.
         if (after.ignitionOn != before.ignitionOn) updateTemperature()
+        if (sprintLocked && after.sprintActive && after.ignitionOn &&
+            (before.sprintKey != after.sprintKey || before.settings.sprintTarget != after.settings.sprintTarget)
+        ) return
         controls = after
+        if (before.sprintKey != after.sprintKey || before.sprintActive != after.sprintActive ||
+            before.ignitionOn != after.ignitionOn || before.sprintRestart != after.sprintRestart
+        ) sprintBest = after.sprintKey?.let(store::best)
         val saved = before.volume != controls.volume || before.settings != controls.settings ||
             before.soundDelaySeconds != controls.soundDelaySeconds || before.profile !== controls.profile
         if (saved) store.save(controls, output)
@@ -342,6 +360,12 @@ class EngineViewModel(private val application: Application) {
 
     fun refreshStatus() {
         status = audio.status
+        val sprint = status.drive?.sprint
+        val result = sprint?.result
+        if (result != null && result !== savedResult) {
+            store.saveSprint(sprint.key, result)
+            savedResult = result
+        }
         val now = System.nanoTime()
         if (now - calmNanos > 250_000_000) {
             calmNanos = now

@@ -18,7 +18,6 @@
     <string name="engine_starship">Raumschiff</string>
     <string name="mode_drive">Simulator</string>
     <string name="mode_real">Live</string>
-    <string name="mode_rev">Aufheulen</string>
     <string name="mode_manual">Prüfstand</string>
     <string name="trip">FAHRT</string>
     <string name="trip_self">Selbst fahren</string>
@@ -125,7 +124,7 @@
     <string name="sound_no_effect">Bei diesem Motor ohne Wirkung</string>
     <string name="sound_reset" formatted="false">Alles auf 100 %</string>
     <string name="sound_manual">Drehzahl und Last sind von Hand eingestellt (Fahren).</string>
-    <string name="sound_real">Drehzahl und Last folgen der echten Fahrt. Zum Probieren unter „Fahren“ auf „Aufheulen“ wechseln.</string>
+    <string name="sound_real">Drehzahl und Last folgen der echten Fahrt. Zum Ausprobieren im Simulator „Selbst fahren“ und „Hand“ wählen.</string>
 
     <!-- Bildschirm „Setup“ -->
     <string name="section_engine">Motor</string>
@@ -212,7 +211,7 @@
     <string name="feature_heat_title">Ein Motor mit Gedächtnis</string>
     <string name="feature_heat">Drehzahl und Last heizen, Thermostat, Fahrtwind und Lüfter kühlen. Abgestellt kühlt er über Stunden aus, auch wenn die App geschlossen ist.</string>
     <string name="feature_power_title">50 bis 1.000 PS</string>
-    <string name="feature_power">Mehr Leistung macht das virtuelle Auto wirklich schneller. Die Zeit für den Sprint wird sofort neu berechnet.</string>
+    <string name="feature_power">Mehr Leistung macht das virtuelle Auto wirklich schneller. Die Zeit unter dem Leistungsregler ist eine Schätzung. Deine tatsächliche Zeit misst du mit der Sprint Challenge.</string>
     <string name="feature_tuning_title">Zehn Klangregler</string>
     <string name="feature_tuning">Von Blubbern bis Aggressivität, alle wirken sofort, und jeder Motor merkt sich seine eigene Abstimmung.</string>
     <string name="feature_polite_title">Gut erzogen</string>
@@ -243,9 +242,12 @@
     <string name="guide_trip_title">Zurücklehnen</string>
     <string name="guide_trip">Bei „Fahrt“ statt „Selbst fahren“ eine fertige Fahrt wählen, zum Beispiel Stadtverkehr oder Autobahn.</string>
     <string name="guide_shift_title">Selbst schalten</string>
-    <string name="guide_shift">Neben „Selbst fahren“ von „Automatik“ auf „Hand“ stellen. Dann liegen + und − zwischen Bremse und Gas. Fertige und echte Fahrten schalten immer automatisch.</string>
-    <string name="guide_neutral_title">Aufheulen und Prüfstand</string>
-    <string name="guide_neutral">„Aufheulen“ dreht nur den Motor hoch. „Prüfstand“ stellt Drehzahl und Last fest ein.</string>
+    <string name="guide_shift">Neben „Selbst fahren“ von „Automatik“ auf „Hand“ stellen. Du startest im Leerlauf (N). Mit + legst du den ersten Gang ein, mit − kommst du zurück in den Leerlauf. Fertige und echte Fahrten schalten immer automatisch.</string>
+    <string name="guide_neutral_title">Leerlauf und Prüfstand</string>
+    <string name="guide_neutral">Im Leerlauf (N) kannst du Gas geben, ohne loszufahren. „Prüfstand“ stellt Drehzahl und Last fest ein.</string>
+    <string name="guide_sprint">Aktiviere unter Setup → Getriebe die Sprint Challenge und wähle dein Ziel, etwa 150 km/h. Die App schaltet auf Handschaltung um. Starte im Simulator den Motor. In N kannst du schon Gas geben. Mit + legst du den ersten Gang ein und startest die Uhr. Schalte vor dem Drehzahlbegrenzer hoch. Am Ziel bleibt die Uhr stehen. Tippe auf die Zeit für Zwischenzeiten, „Nochmal“ oder „Challenge beenden“.</string>
+    <string name="guide_records_title">Gegen die eigene Bestzeit</string>
+    <string name="guide_records">Ein Minus bedeutet, dass du dieselbe Geschwindigkeit früher erreicht hast. Ein Plus zeigt deinen Rückstand. Die App speichert Bestzeiten getrennt nach Motor, Leistung und Ziel. Werksleistung zählt als Serie, jede andere Leistung als Tuning. Während des Sprints sind diese Einstellungen gesperrt. Wechselst du später zurück, siehst du wieder deine frühere Bestzeit.</string>
     <string name="guide_real_title">Live im eigenen Auto</string>
     <string name="guide_real">Handy fest einbauen, die Lage ist egal. Standort freigeben, auf GPS-Empfang warten, Motor starten und losfahren. Nach etwa einer Minute Fahrt erscheint „Sensoren aktiv“, dann reagiert der Motor schneller.</string>
     <string name="guide_temperature_title">Temperaturen</string>
@@ -272,4 +274,19 @@
     <string name="info_android">ab Version 8.0</string>
     <string name="info_version">Version %1$s</string>
     <string name="info_technology_note">Der Motorklang wird in Echtzeit berechnet, ohne Aufnahmen. Auch die Oberfläche ist gezeichnet. Bilddateien gibt es nur für die Motoren in Android Auto.</string>
+    <string name="sprint_on">Sprint Challenge</string>
+    <string name="sprint_hint">Nur im Simulator. Von N in den ersten Gang schalten, um zu starten. Auf die Uhr tippen für Zwischenzeiten oder Neustart.</string>
+    <string name="sprint_locked">Motor, Leistung und Ziel im Sprint gesperrt</string>
+    <string name="sprint_target">Zielgeschwindigkeit</string>
+    <string name="sprint_limit">Für diese Einstellung auf %1$d km/h begrenzt. Gespeichertes Ziel %2$d km/h.</string>
+    <string name="sprint_stock">SERIE</string>
+    <string name="sprint_best">Bestzeit</string>
+    <string name="sprint_record">Neuer Rekord!</string>
+    <string name="sprint_retry">Sprint neu starten</string>
+    <string name="sprint_exit">Challenge beenden</string>
+    <string name="sprint_done">Ziel</string>
+    <string name="sprint_ready">Bereit · N → 1</string>
+    <string name="sprint_wait">Motor aus</string>
+    <string name="sprint_go">Läuft</string>
+    <string name="sprint_again">Nochmal</string>
 </resources>

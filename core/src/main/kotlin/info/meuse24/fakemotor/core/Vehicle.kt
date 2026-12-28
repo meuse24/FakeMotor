@@ -12,6 +12,8 @@ import kotlin.math.sqrt
 class Vehicle(
     val powerPs: Float, val massKg: Float, val traction: Float, val topSpeedKmh: Float, val braking: Float,
 ) {
+    internal fun topSpeedFactor(speed: Float) = ((topSpeedKmh / 3.6f - speed) / 3f).coerceIn(0f, 1f)
+
     /** Unterhalb von [LAUNCH_SPEED] begrenzt das Drehmoment, darüber die Leistung. */
     fun availableAcceleration(speed: Float, powerPs: Float?): Float {
         val power = powerPs ?: this.powerPs

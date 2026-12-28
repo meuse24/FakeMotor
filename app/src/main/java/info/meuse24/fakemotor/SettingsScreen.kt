@@ -32,6 +32,7 @@ import info.meuse24.fakemotor.core.DriveStyle
 import info.meuse24.fakemotor.core.EngineProfile
 import info.meuse24.fakemotor.core.SensorErrors
 import kotlin.math.roundToInt
+import info.meuse24.fakemotor.core.sprintLimit
 
 @Composable
 fun SettingsScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
@@ -43,7 +44,7 @@ fun SettingsScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
         Title(stringResource(R.string.screen_settings))
         Section(stringResource(R.string.section_engine))
         // In einer Zeile wären die Namen auf schmalen Handys kaum lesbar.
-        EngineProfile.all.chunked(3).forEach { row ->
+        if (!model.sprintLocked) EngineProfile.all.chunked(3).forEach { row ->
             ChoiceRow(row, model.controls.profile, model::selectProfile, showCheck = false) {
                 FitText(stringResource(it.label), 14, color = LocalContentColor.current)
             }
@@ -63,8 +64,9 @@ fun SettingsScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
             Text(stringResource(it.label), maxLines = 1)
         }
         SwitchRow(stringResource(R.string.manual_shift), settings.manualShift) { on ->
-            model.changeSettings { it.copy(manualShift = on) }
+            model.changeSettings { it.copy(manualShift = on, sprintEnabled = on && it.sprintEnabled) }
         }
+        SprintSettings(model)
         LabeledSlider(stringResource(R.string.shift_strength), percent(settings.shiftStrength), settings.shiftStrength, onFinished = model::previewShift) { v ->
             model.changeSettings { it.copy(shiftStrength = v) }
         }
@@ -167,6 +169,38 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
         Text(label)
         Switch(checked = checked, onCheckedChange = null)
     }
+}
+
+@Composable
+private fun SprintSettings(model: EngineViewModel) {
+    val controls = model.controls
+    val settings = controls.settings
+    SwitchRow(stringResource(R.string.sprint_on), settings.sprintEnabled) { on ->
+        model.change {
+            it.copy(
+                settings = settings.copy(sprintEnabled = on, manualShift = on || settings.manualShift),
+                scenario = if (on) null else it.scenario,
+            )
+        }
+    }
+    val key = controls.sprintKey ?: return
+    Text(stringResource(R.string.sprint_hint), style = MaterialTheme.typography.bodySmall)
+    val limit = key.profile.sprintLimit(key.ps)
+    val best = model.sprintReading?.result?.last()?.let { minOf(it, model.sprintBest?.last() ?: it) }
+        ?: model.sprintBest?.last()
+    Text("${sprintClass(key)} · ${ps(key.ps)} · ${stringResource(R.string.sprint_best)} ${best?.let(::sprintTime) ?: "—"}")
+    if (model.sprintLocked) {
+        Text("0–${key.target} km/h")
+        return
+    }
+    fun target(kmh: Int) = model.changeSettings { it.copy(sprintTarget = kmh) }
+    val presets = listOf(80, 100, 150, 200).filter { it <= limit }
+    if (presets.isNotEmpty()) ChoiceRow(presets, key.target, ::target, showCheck = false) { Text("$it") }
+    LabeledSlider(
+        stringResource(R.string.sprint_target), "0–${key.target} km/h",
+        key.target.toFloat(), 10f..limit.toFloat(),
+    ) { target((it / 5).roundToInt() * 5) }
+    if (settings.sprintTarget > limit) Text(stringResource(R.string.sprint_limit, limit, settings.sprintTarget))
 }
 
 private fun millis(seconds: Float) = "${(seconds * 1000).roundToInt()} ms"

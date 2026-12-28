@@ -9,9 +9,6 @@ enum class DriveMode {
     /** Das Handy misst die Fahrt; die Drehzahl folgt aus den echten Sensoren. */
     REAL,
 
-    /** Das Pedal dreht den Motor ohne Gang hoch. */
-    REV,
-
     /** Drehzahl und Last werden direkt vorgegeben. */
     MANUAL,
     ;
@@ -37,15 +34,25 @@ data class EngineControls(
     val settings: DriveSettings = DriveSettings(),
     /** Fortlaufende Summe der Schaltwünsche: hoch +1, herunter −1. */
     val shiftRequests: Int = 0,
+    val sprintRestart: Int = 0,
     val soundDelaySeconds: Float = 0f,
     /** Jede Erhöhung spielt einen Probe-Gangwechsel, auch bei ausgeschaltetem Motor. */
     val previewRequests: Int = 0,
     /** Wie kalt der Motor ist, siehe [EngineTemperature.coldness]; 0 klingt warmgelaufen. */
     val coldness: Float = 0f,
 ) {
+    val sprintKey = if (settings.sprintEnabled) {
+        val ps = settings.powerPs ?: profile.vehicle.powerPs
+        SprintKey(profile, ps, settings.sprintTarget.coerceIn(5, profile.sprintLimit(ps)))
+    } else null
     /** Fertige und echte Fahrten schalten immer automatisch, sonst bliebe das Auto im 1. Gang. */
-    val driveSettings: DriveSettings =
-        if ((scenario != null || mode == DriveMode.REAL) && settings.manualShift) settings.copy(manualShift = false) else settings
+    val driveSettings: DriveSettings = when {
+        (scenario != null || mode == DriveMode.REAL) && settings.manualShift -> settings.copy(manualShift = false)
+        sprintKey != null && settings.sprintTarget != sprintKey.target -> settings.copy(sprintTarget = sprintKey.target)
+        else -> settings
+    }
+    val sprintActive get() = mode == DriveMode.DRIVE && scenario == null && settings.manualShift && settings.sprintEnabled
+    val startingGear: Int get() = if (driveSettings.manualShift) 0 else 1
 }
 
 /** Momentaufnahme der Fahrt für die Anzeige. */
@@ -61,6 +68,7 @@ data class DriveReadout(
     val brake: Float = 0f,
     val gpsAvailable: Boolean = true,
     val real: Boolean = false,
+    val sprint: SprintReading? = null,
 )
 
 /**
@@ -130,7 +138,7 @@ class EngineRunner(
     private fun step(seconds: Float) {
         val c = controls
         val switched = switchProfile(c.profile, seconds)
-        engine.update(seconds, c.ignitionOn, if (c.mode == DriveMode.REV) c.pedal else 0f)
+        engine.update(seconds, c.ignitionOn, 0f)
         val running = engine.phase == FreeRevEngine.Phase.RUNNING
         if (!running || c.mode != DriveMode.DRIVE) simulation = null
         if (!running || c.mode != DriveMode.REAL) realChain = null
@@ -216,8 +224,14 @@ class EngineRunner(
     }
 
     private fun drive(seconds: Float, c: EngineControls): Drivetrain {
-        val current = simulation?.takeIf { simulatedScenario == c.scenario }
-            ?: DriveSimulation(profile, c.scenario, settings = c.driveSettings).also {
+        val current = simulation?.takeIf {
+            val race = it.sprint
+            simulatedScenario == c.scenario && if (race == null) !c.sprintActive else
+                c.sprintActive && race.restart == c.sprintRestart && race.key.profile === profile &&
+                    race.key.ps == (c.settings.powerPs ?: profile.vehicle.powerPs) &&
+                    race.key.target == c.driveSettings.sprintTarget
+        } ?: DriveSimulation(profile, c.scenario, settings = c.driveSettings, restart = c.sprintRestart)
+            .also {
                 simulation = it
                 simulatedScenario = c.scenario
                 pendingSeconds = 0f
@@ -268,6 +282,7 @@ class EngineRunner(
 
     /** Kurz nach dem Anspringen, spätestens beim Gasgeben rastet hörbar der erste Gang ein. */
     private fun engageFirstGear(seconds: Float, drivetrain: Drivetrain, settings: DriveSettings) {
+        if (drivetrain.neutral) firstGearSeconds = Float.POSITIVE_INFINITY
         if (firstGearSeconds.isInfinite()) return
         firstGearSeconds += seconds
         if (firstGearSeconds < FIRST_GEAR_SECONDS && drivetrain.load <= 0.2f) return
@@ -285,7 +300,12 @@ class EngineRunner(
         if (drivetrain.shiftCount == heardShifts) return
         heardShifts = drivetrain.shiftCount
         if (preview == null) {
-            synth.startShift(drivetrain.shiftedUp, drivetrain.shiftPower, drivetrain.shiftSeconds, settings)
+            if (drivetrain.shiftedUp && drivetrain.gear == 1) {
+                // N → 1: Kein vorheriger Gang, der ausgerückt werden müsste.
+                synth.engageFirstGear(settings)
+            } else {
+                synth.startShift(drivetrain.shiftedUp, drivetrain.shiftPower, drivetrain.shiftSeconds, settings)
+            }
         }
     }
 
@@ -309,7 +329,8 @@ class EngineRunner(
 
     private fun publish(s: DriveSimulation) {
         drive = DriveReadout(
-            speed = s.motion.speed,
+            speed = if (s.sprint == null) s.motion.speed else s.car.speed,
+            sprint = s.sprint?.reading(),
             trueSpeed = s.car.speed,
             acceleration = s.motion.acceleration,
             lateralAcceleration = s.motion.lateralAcceleration,

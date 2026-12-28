@@ -19,7 +19,6 @@
     <string name="engine_starship">Starship</string>
     <string name="mode_drive">Simulator</string>
     <string name="mode_real">Live</string>
-    <string name="mode_rev">Rev</string>
     <string name="mode_manual">Dyno</string>
     <string name="trip">TRIP</string>
     <string name="trip_self">Drive yourself</string>
@@ -126,7 +125,7 @@
     <string name="sound_no_effect">No effect on this engine</string>
     <string name="sound_reset" formatted="false">All to 100 %</string>
     <string name="sound_manual">Engine speed and load are set manually (Drive).</string>
-    <string name="sound_real">Engine speed and load follow the real drive. To experiment, switch to “Rev” under “Drive”.</string>
+    <string name="sound_real">Engine speed and load follow the real drive. To experiment, choose “Drive yourself” and “Manual” in the simulator.</string>
 
     <!-- Bildschirm „Setup“ -->
     <string name="section_engine">Engine</string>
@@ -213,7 +212,7 @@
     <string name="feature_heat_title">An engine that remembers</string>
     <string name="feature_heat">Revs and load heat it; thermostat, airflow and fan cool it. Switched off, it cools down over hours, even while the app is closed.</string>
     <string name="feature_power_title">50 to 1,000 hp</string>
-    <string name="feature_power">More power really makes the virtual car faster. The sprint time is recalculated instantly.</string>
+    <string name="feature_power">More power really makes the virtual car faster. The time below the power slider is an estimate. Use Sprint Challenge to measure your own run.</string>
     <string name="feature_tuning_title">Ten sound sliders</string>
     <string name="feature_tuning">From burble to aggression, all take effect immediately, and every engine remembers its own tuning.</string>
     <string name="feature_polite_title">Well-mannered</string>
@@ -244,9 +243,12 @@
     <string name="guide_trip_title">Sit back</string>
     <string name="guide_trip">Under “Trip”, pick a ready-made drive instead of “Drive yourself”, for example city traffic or highway.</string>
     <string name="guide_shift_title">Shift yourself</string>
-    <string name="guide_shift">Next to “Drive yourself”, switch from “Automatic” to “Manual”. The + and − buttons then sit between brake and gas. Ready-made and real drives always shift automatically.</string>
-    <string name="guide_neutral_title">Rev and dyno</string>
-    <string name="guide_neutral">“Rev” only revs the engine. “Dyno” sets engine speed and load to fixed values.</string>
+    <string name="guide_shift">Next to “Drive yourself”, switch from “Automatic” to “Manual”. You start in neutral (N). Press + for first gear and − to return to neutral. Ready-made and real drives always shift automatically.</string>
+    <string name="guide_neutral_title">Neutral and dyno</string>
+    <string name="guide_neutral">In neutral (N), you can rev the engine without moving. “Dyno” sets engine speed and load to fixed values.</string>
+    <string name="guide_sprint">Enable Sprint Challenge under Setup → Gearbox and pick a target such as 150 km/h. The app switches to manual shifting. Start the engine in the simulator. You can rev in N. Press + to engage first gear and start the timer. Shift up before the rev limiter kicks in. The timer stops at your target. Tap the time to see splits, try again or end the challenge.</string>
+    <string name="guide_records_title">Beat your best time</string>
+    <string name="guide_records">A minus sign means you reached the same speed sooner. A plus sign shows how far behind you are. The app saves separate records for each engine, power setting and target. Factory power counts as Stock. Any other setting counts as Tuning. These settings are locked during a run. Switch back later to see your previous best.</string>
     <string name="guide_real_title">Live in your own car</string>
     <string name="guide_real">Mount the phone firmly, in any position. Allow location, wait for GPS, start the engine and set off. After about a minute of driving “Sensors active” appears and the engine responds faster.</string>
     <string name="guide_temperature_title">Temperatures</string>
@@ -273,4 +275,19 @@
     <string name="info_android">version 8.0 or later</string>
     <string name="info_version">Version %1$s</string>
     <string name="info_technology_note">The engine sound is computed in real time, without recordings. The interface is drawn too. Only the engines in Android Auto use image files.</string>
+    <string name="sprint_on">Sprint Challenge</string>
+    <string name="sprint_hint">Simulator only. Shift from N into first to start. Tap the timer for splits or a restart.</string>
+    <string name="sprint_locked">Motor, power and target locked during sprint</string>
+    <string name="sprint_target">Target speed</string>
+    <string name="sprint_limit">Limited to %1$d km/h for this setup. Saved target %2$d km/h.</string>
+    <string name="sprint_stock">STOCK</string>
+    <string name="sprint_best">Best</string>
+    <string name="sprint_record">New record!</string>
+    <string name="sprint_retry">Restart sprint</string>
+    <string name="sprint_exit">End challenge</string>
+    <string name="sprint_done">Finish</string>
+    <string name="sprint_ready">Ready · N → 1</string>
+    <string name="sprint_wait">Engine off</string>
+    <string name="sprint_go">Running</string>
+    <string name="sprint_again">Again</string>
 </resources>

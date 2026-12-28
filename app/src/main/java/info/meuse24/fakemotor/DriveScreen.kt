@@ -104,7 +104,7 @@ private fun Header(model: EngineViewModel) {
         Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
             M24Logo(Modifier.height(if (roomy) 28.dp else 18.dp))
             Box(Modifier.weight(1f).padding(start = 10.dp)) {
-                Row(Modifier.fillMaxHeight().clickable { open = true }, verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxHeight().clickable(enabled = !model.sprintLocked) { open = true }, verticalAlignment = Alignment.CenterVertically) {
                     FitText(stringResource(model.controls.profile.label), 18, Modifier.weight(1f, false))
                     FitText(ps(model.controls.powerPs), 12, Modifier.padding(start = 7.dp).widthIn(max = 58.dp), Lime)
                     Icon(Icons.Default.ArrowDropDown, null)
@@ -155,6 +155,10 @@ private fun RowScope.ChoiceTab(
 /** Fertige Fahrten schalten immer automatisch, deshalb gibt es die Schaltwahl nur beim Selbstfahren. */
 @Composable
 private fun TripRow(model: EngineViewModel) {
+    if (model.controls.sprintActive) {
+        SprintBar(model)
+        return
+    }
     val self = model.controls.scenario == null
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ScenarioPicker(model, Modifier.weight(1f), showTitle = !self)
@@ -202,7 +206,7 @@ private fun ScenarioPicker(model: EngineViewModel, modifier: Modifier, showTitle
 @Composable
 private fun Dashboard(model: EngineViewModel, modifier: Modifier) {
     val controls = model.controls
-    val status = model.calmStatus
+    val status = if (controls.sprintActive) model.status else model.calmStatus
     val drive = status.drive
     val driving = controls.mode.hasDrive
     val limit = controls.profile.redlineRpm
@@ -243,8 +247,8 @@ private fun Dashboard(model: EngineViewModel, modifier: Modifier) {
         Row(footer, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             val cell = Modifier.weight(1f, false)
             if (driving) {
-                val gear by remember(model) { derivedStateOf { model.status.drive?.gear ?: 1 } }
-                FitText(stringResource(R.string.value_gear, gear), 15, cell, Lime)
+                val gear by remember(model) { derivedStateOf { model.status.drive?.gear ?: model.controls.startingGear } }
+                FitText(stringResource(R.string.value_gear, gearLabel(gear)), 15, cell, Lime)
                 if (radius < 85.dp) FitText(model.speedUnit.text(drive?.speed ?: 0f), 16, cell)
                 else FitText(stringResource(drive?.state?.label ?: R.string.engine_off), 13, cell, Mist)
             } else FitText(stringResource(R.string.value_load, percent(status.load)), 15, cell, Lime)

@@ -42,7 +42,7 @@ private fun renderSamples(dir: File, profile: EngineProfile) {
             in 5.5f..8f -> 1f
             else -> 0f
         }
-        on.copy(ignitionOn = t < 9f, mode = DriveMode.REV, pedal = pedal)
+        on.copy(ignitionOn = t < 9f, settings = DriveSettings(manualShift = true), pedal = pedal)
     })
     writeWav(File(dir, "3-volllast-und-schub.wav"), renderScript(14f) { t ->
         val rpm = profile.redlineRpm / 6200f *
@@ -55,13 +55,13 @@ private fun renderSamples(dir: File, profile: EngineProfile) {
         if (t < 11f) pull else pull.copy(pedal = 0f, brake = 0.35f)
     })
     writeWav(File(dir, "6-schalten-von-hand.wav"), renderScript(16f) { t ->
-        val shifts = listOf(3f, 4.5f, 6.5f, 8.5f).count { t > it } - listOf(11.5f, 12.5f, 13.5f).count { t > it }
+        val shifts = listOf(1f, 3f, 4.5f, 6.5f, 8.5f).count { t > it } - listOf(11.5f, 12.5f, 13.5f).count { t > it }
         val manual = pull.copy(settings = DriveSettings(manualShift = true), shiftRequests = shifts)
         if (t < 11f) manual else manual.copy(pedal = 0f, brake = 0.35f)
     })
     // Kalt gestartet, in der Mitte ein Gasstoß; zum Vergleich mit 1-leerlauf
     writeWav(File(dir, "7-kaltstart.wav"), renderScript(12f) { t ->
-        on.copy(mode = DriveMode.REV, pedal = if (t in 7f..7.4f) 0.5f else 0f, coldness = 0.8f)
+        on.copy(settings = DriveSettings(manualShift = true), pedal = if (t in 7f..7.4f) 0.5f else 0f, coldness = 0.8f)
     })
     // Zuerst eine Vollbremsung, danach zum Vergleich sanft
     writeWav(File(dir, "8-bremsen.wav"), renderScript(22f) { t ->

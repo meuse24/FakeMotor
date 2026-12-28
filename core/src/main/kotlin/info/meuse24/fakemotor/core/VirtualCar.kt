@@ -8,8 +8,10 @@ class VirtualCar(var vehicle: Vehicle) {
     /** Eingestellte Leistung; null bedeutet Leistung ab Werk. */
     var powerPs: Float? = null
 
+    var driveFactor = 1f
     /** Der Drehzahlbegrenzer nimmt dem Antrieb die Kraft. */
     var driveCut = false
+    var neutral = false
 
     var speed = 0f // m/s
         private set
@@ -25,7 +27,8 @@ class VirtualCar(var vehicle: Vehicle) {
     fun step(seconds: Float, pedal: Float, brake: Float, curvature: Float) {
         val wanted = accelerationFor(pedal.coerceIn(0f, 1f), brake.coerceIn(0f, 1f))
         // Antrieb und Bremsen bauen sich nicht schlagartig auf.
-        val built = acceleration + (wanted - acceleration) * (1f - exp(-seconds / 0.1f))
+        val previous = if (neutral) acceleration.coerceAtMost(0f) else acceleration
+        val built = previous + (wanted - previous) * (1f - exp(-seconds / 0.1f))
         val next = (speed + built * seconds).coerceAtLeast(0f)
         acceleration = if (next == 0f && speed == 0f) 0f else built
         speed = next
@@ -37,8 +40,9 @@ class VirtualCar(var vehicle: Vehicle) {
     /** Beschleunigung, auf die das Auto bei dieser Pedalstellung zustrebt. */
     fun accelerationFor(pedal: Float, brake: Float): Float {
         val resistance = roadLoad(speed)
-        val top = ((vehicle.topSpeedKmh / 3.6f - speed) / 3f).coerceIn(0f, 1f)
-        val drive = if (driveCut) 0f else vehicle.availableAcceleration(speed, powerPs) * pedal * top
+        if (neutral) return -resistance - brakeForce(brake) * vehicle.braking
+        val top = vehicle.topSpeedFactor(speed)
+        val drive = if (driveCut) 0f else vehicle.availableAcceleration(speed, powerPs) * pedal * top * driveFactor
         val regeneration = REGENERATION * (1f - pedal / 0.15f).coerceAtLeast(0f)
         return drive - regeneration - brakeForce(brake) * strongestBrake - resistance
     }

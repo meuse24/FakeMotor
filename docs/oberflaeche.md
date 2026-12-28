@@ -15,7 +15,7 @@ Für Überarbeitungen der Oberfläche, auch durch andere. Aussehen, Anordnung un
 | Wert | Quelle | Bereich |
 |---|---|---|
 | Drehzahl, Last | `model.status.rpm`, `.load` | 0 bis Höchstdrehzahl, 0–1 |
-| Tempo, Gang, Fahrzustand | `model.status.drive` | m/s, ab 1, `DriveState`; **null** bei stehendem Motor und in „Aufheulen“ und „Prüfstand“ (`DriveMode.hasDrive`) |
+| Tempo, Gang, Fahrzustand | `model.status.drive` | m/s, 0 für N oder Gang ab 1, `DriveState`; **null** bei stehendem Motor und im „Prüfstand“ (`DriveMode.hasDrive`) |
 | GPS, Freigabe, erkannte Lage, laufende Aufzeichnung | `model.phoneStatus`; ob aufgezeichnet werden soll: `model.recordDrives` | nur in „Live“ aktuell |
 | Pedale einer fertigen Fahrt | `model.status.drive?.pedal`, `.brake` | 0–1 |
 | Eingaben und Einstellungen | `model.controls` | siehe `EngineControls`, `DriveSettings` |
@@ -80,7 +80,7 @@ Gespeichert wird dabei automatisch. Die Oberfläche greift nie selbst auf Shared
 
 - `TwoFingerShiftTest` sucht nach sichtbaren Texten und Beschreibungen: „Motor starten“, „Motor stoppen“, „Gas“, „Hochschalten“, „Gang 3“, „Gas“ mit Prozentwert und „Gas ▲“. Werden sie geändert, muss der Test mitgeändert werden.
 - Er drückt das Gas nahe der Oberkante und erwartet dort rund 90 %. Ein Pedal mit anderer Geometrie braucht eine angepasste Stelle.
-- Danach prüfen: `.\gradlew :core:test`, die Gerätetests (siehe [README](../README.md)), alle sechs Motoren, alle vier Betriebsarten, Hoch- und Querformat, Motorwechsel während der Fahrt, Loslassen aller Pedale.
+- Danach prüfen: `.\gradlew :core:test`, die Gerätetests (siehe [README](../README.md)), alle sechs Motoren, alle drei Betriebsarten, Hoch- und Querformat, Motorwechsel während der Fahrt, Loslassen aller Pedale.
 
 ## Rechte und Übergabe
 

@@ -39,7 +39,6 @@ internal val DriveMode.label: Int
     get() = when (this) {
         DriveMode.DRIVE -> R.string.mode_drive
         DriveMode.REAL -> R.string.mode_real
-        DriveMode.REV -> R.string.mode_rev
         DriveMode.MANUAL -> R.string.mode_manual
     }
 

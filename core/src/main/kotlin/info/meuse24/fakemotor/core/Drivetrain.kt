@@ -29,6 +29,8 @@ class Gearing(
  * @param initialSpeed Tempo in m/s, falls der Motor während der Fahrt gewechselt wird
  */
 class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
+    private val freeEngine = FreeRevEngine(profile)
+    val neutral: Boolean get() = gear == 0
     var gear = 1
         private set
     var rpm = profile.idleRpm
@@ -71,15 +73,34 @@ class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
         repeat(abs(steps)) {
             val next = wanted + (if (steps > 0) 1 else -1)
             // Herunterschalten nur, wenn der Motor dabei nicht überdreht
-            if (next in 1..gearing.ratios.size && (steps > 0 || gearing.rpm(speed, next) < profile.redlineRpm * 0.97f)) {
+            if (next == 0 || next in 1..gearing.ratios.size &&
+                (steps > 0 && wanted > 0 || gearing.rpm(speed, next) < profile.redlineRpm * 0.97f)
+            ) {
                 wanted = next
             }
         }
-        if (wanted != gear) shift(wanted, manualShiftSeconds(gearing))
+        if (wanted == 0 && !neutral) {
+            freeEngine.disengage(rpm)
+            gear = 0
+            shiftRemaining = 0f
+            limiterSeconds = 0f
+            descent = 0f
+            engineBraking = false
+            demand = IDLE_LOAD
+        } else if (wanted != gear) shift(wanted, manualShiftSeconds(gearing))
     }
 
-    fun update(seconds: Float, motion: MotionEstimator, state: DriveState, settings: DriveSettings) {
+    fun update(seconds: Float, motion: MotionEstimator, state: DriveState, settings: DriveSettings, pedal: Float = 0f) {
         val speed = motion.speed
+        if (neutral) {
+            if (settings.manualShift) {
+                freeEngine.rev(seconds, pedal.coerceIn(0f, 1f))
+                rpm = freeEngine.rpm
+                load = freeEngine.load
+                return
+            }
+            shift(1, automaticShiftSeconds(gearing, settings.shiftStrength))
+        }
         updateEngineBraking(seconds, motion)
         val roadLoad = roadLoad(speed, motion.acceleration + motion.slope, state, settings.powerPs)
         val wantedLoad = if (engineBraking && roadLoad < 0.2f) 0f else roadLoad

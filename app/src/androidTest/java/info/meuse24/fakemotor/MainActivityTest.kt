@@ -17,7 +17,7 @@ class MainActivityTest {
     fun open() {
         grantPermissions()
         openApp()
-        onMain { model.change { it.copy(mode = DriveMode.REV) } }
+        onMain { model.change { it.copy(mode = DriveMode.DRIVE) } }
     }
 
     @After

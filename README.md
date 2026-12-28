@@ -4,6 +4,18 @@ Android-App, die künstlichen Motorklang in Echtzeit erzeugt: V8 klassisch, V8 S
 
 <img src="docs/fahren.png" width="240" alt="Bildschirm Fahren"> <img src="docs/echte-fahrt.png" width="240" alt="Bildschirm Live"> <img src="docs/setup.png" width="240" alt="Bildschirm Setup"> <img src="docs/info.png" width="240" alt="Bildschirm Info">
 
+## Sprint Challenge im Simulator
+
+Wie schnell schaffst du 0–150 km/h? Aktiviere unter **Setup → Getriebe → Sprint Challenge** die Handschaltung mit Zeitmessung. Wähle 80, 100, 150 oder 200 km/h oder stelle das Ziel in 5-km/h-Schritten ein. Die Auswahl hängt von Motor und Leistung ab.
+
+1. Starte den Motor im Simulator. Im Leerlauf **N** kannst du bereits Gas geben.
+2. Drücke **+** für den ersten Gang. Jetzt läuft die Uhr. Schalte vor dem Drehzahlbegrenzer hoch.
+3. Am Ziel bleibt die Zeit stehen. Tippe auf die Uhr für die Zwischenzeiten oder auf **Nochmal** im Dialog für einen Start aus dem Stand. Der Motor läuft weiter.
+
+Ein Wert von **−0,18 s** bedeutet, dass du dieselbe Geschwindigkeit 18 Hundertstel früher erreicht hast als bei deiner Bestzeit. Die App speichert die Rekorde lokal je Motor, PS-Zahl und Ziel. Werksleistung zählt als **Serie**, jede Abweichung als **Tuning**. Beim Zurückwechseln erscheint deine frühere Bestzeit wieder.
+
+Die Challenge läuft ausschließlich im Simulator. [Details zu Zeitmessung, Fahrphysik und Rekorden](docs/sprint.md)
+
 ## Live im eigenen Auto
 
 - Der Motor folgt GPS, Beschleunigungssensor und Gyroskop. Das Handy darf beliebig, muss aber fest im Auto sitzen: Nach etwa einer Minute Fahrt kennt die App seine Lage („Sensoren aktiv“), bis dahin gilt nur das GPS.

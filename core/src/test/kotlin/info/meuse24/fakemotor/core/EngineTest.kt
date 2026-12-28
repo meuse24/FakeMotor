@@ -148,7 +148,7 @@ class EngineTest {
             val value = if (moving && (t * 4).toInt() % 2 == 1) 1.5f else 1f
             val tuning = SoundParameter.entries.fold(SoundTuning()) { s, p -> s.with(p, value) }
             EngineControls(
-                ignitionOn = true, mode = DriveMode.REV, pedal = 0.4f, volume = 1f, tuning = tuning,
+                ignitionOn = true, settings = DriveSettings(manualShift = true), pedal = 0.4f, volume = 1f, tuning = tuning,
             )
         }
         val high = SoundParameter.entries.fold(SoundTuning()) { s, p -> s.with(p, 1.5f) }
@@ -166,7 +166,8 @@ class EngineTest {
             EngineControls(
                 ignitionOn = t < 10f,
                 pedal = if (t in 2f..5f || t in 6f..6.2f) 1f else 0f,
-                mode = if (t in 7f..8f) DriveMode.MANUAL else DriveMode.REV,
+                mode = if (t in 7f..8f) DriveMode.MANUAL else DriveMode.DRIVE,
+                settings = DriveSettings(manualShift = true),
                 manualRpm = 4000f,
                 volume = 1f,
             )
@@ -185,7 +186,10 @@ class EngineTest {
     fun allEnginesRevCleanly() {
         for (profile in EngineProfile.all) {
             val x = renderScript(8f) { t ->
-                EngineControls(profile, t < 6f, DriveMode.REV, if (t in 2f..4f) 1f else 0f, volume = 1f)
+                EngineControls(
+                    profile, t < 6f, pedal = if (t in 2f..4f) 1f else 0f, volume = 1f,
+                    settings = DriveSettings(manualShift = true),
+                )
             }
             assertTrue(profile.name, x.all { it.isFinite() && abs(it) < 1f })
             val normalStep = listOf(0.25f, 0.5f, 0.75f, 1f).maxOf {
@@ -249,7 +253,11 @@ class EngineTest {
         EngineControls(
             profile, ignitionOn = true, pedal = 1f, volume = 1f,
             settings = DriveSettings(manualShift = manual, shiftSound = amount),
-            shiftRequests = if (manual && t > 3f) 1 else 0,
+            shiftRequests = when {
+                !manual || t <= 1f -> 0
+                t <= 3f -> 1 // N → 1
+                else -> 2 // 1 → 2
+            },
         )
     }
 
@@ -264,7 +272,8 @@ class EngineTest {
             val clack = FloatArray(quiet.size) { loud[it] - quiet[it] }
             // Beim Anfahren ist beim V-Twin der erste Gang zu hören.
             assertEquals("vor dem Schalten unverändert", 0.0, rms(window(clack, 2f, 3f)), 0.0)
-            val start = rms(window(clack, 0f, 2f))
+            assertEquals("im Leerlauf kein Einrasten", 0.0, rms(window(clack, 0f, 1f)), 0.0)
+            val start = rms(window(clack, 1f, 2f))
             assertTrue(profile.name, if (profile.shift.firstGear > 0f) start > 0.01 else start == 0.0)
             val out = rms(window(clack, 3f, 3.03f))
             val between = rms(window(clack, 3.13f, 3.18f))

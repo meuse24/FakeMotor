@@ -1,6 +1,7 @@
 package info.meuse24.fakemotor
 
 import android.content.Context
+import info.meuse24.fakemotor.core.SprintKey
 import android.content.SharedPreferences
 import info.meuse24.fakemotor.core.DriveSettings
 import info.meuse24.fakemotor.core.DriveStyle
@@ -19,6 +20,21 @@ import info.meuse24.fakemotor.core.SoundTuning
 class SettingsStore(private val context: Context, private val filePrefix: String = "") {
     private val prefs = open("settings")
 
+    private val sprints = open("sprints")
+
+    fun best(key: SprintKey): IntArray? {
+        val raw = sprints.getString(key.storageKey, null) ?: return null
+        val times = raw.split(',').map { it.toIntOrNull() ?: return null }
+        return times.takeIf { it.size == key.target + 1 && it.first() == 0 && it.last() > 0 }?.toIntArray()
+    }
+
+    fun saveSprint(key: SprintKey, times: IntArray) {
+        val old = best(key)
+        if (old == null || times.last() < old.last()) {
+            sprints.edit().putString(key.storageKey, times.joinToString(",")).apply()
+        }
+    }
+
     fun loadOutput() = prefs.enum("output", OutputChoice.SPEAKER)
 
     fun loadControls(): EngineControls {
@@ -35,6 +51,8 @@ class SettingsStore(private val context: Context, private val filePrefix: String
             settings = DriveSettings(
                 powerPs = loadPower(profile),
                 style = prefs.enum("style", drive.style),
+                sprintEnabled = prefs.getBoolean("sprintEnabled", false),
+                sprintTarget = prefs.getInt("sprintTarget", 150).coerceIn(10, 350),
                 manualShift = prefs.getBoolean("manualShift", drive.manualShift),
                 shiftStrength = prefs.getFloat("shiftStrength", drive.shiftStrength),
                 shiftSound = prefs.getFloat("shiftSound", drive.shiftSound),
@@ -111,6 +129,8 @@ class SettingsStore(private val context: Context, private val filePrefix: String
             .putFloat("volume", controls.volume)
             .putFloat("soundDelay", controls.soundDelaySeconds)
             .putString("style", drive.style.name)
+            .putBoolean("sprintEnabled", drive.sprintEnabled)
+            .putInt("sprintTarget", drive.sprintTarget)
             .putBoolean("manualShift", drive.manualShift)
             .putFloat("shiftStrength", drive.shiftStrength)
             .putFloat("shiftSound", drive.shiftSound)

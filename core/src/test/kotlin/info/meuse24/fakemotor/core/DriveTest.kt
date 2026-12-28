@@ -179,8 +179,61 @@ class DriveTest {
     }
 
     @Test
+    fun neutralRevsWithoutMovingAndReturnsToIdle() {
+        for (profile in EngineProfile.all) {
+            val sim = DriveSimulation(profile, settings = DriveSettings(manualShift = true))
+            assertTrue(sim.drivetrain.neutral)
+            sim.requestShift(-1)
+            repeat(300) { sim.step(1f, 0f) }
+            assertEquals(0, sim.drivetrain.gear)
+            assertEquals(0f, sim.car.speed, 0f)
+            assertTrue(sim.drivetrain.rpm in profile.redlineRpm * 0.8f..profile.redlineRpm)
+            repeat(1200) { sim.step(0f, 0f) }
+            assertEquals(profile.idleRpm, sim.drivetrain.rpm, 2f)
+            sim.requestShift(1)
+            repeat(100) { sim.step(0.7f, 0f) }
+            assertEquals(1, sim.drivetrain.gear)
+            assertTrue(sim.car.speed > 0f)
+        }
+    }
+
+    @Test
+    fun neutralCoastsAndBrakesAndAutomaticReengages() {
+        val sim = DriveSimulation(v8, settings = DriveSettings(manualShift = true))
+        sim.requestShift(1)
+        repeat(150) { sim.step(0.7f, 0f) }
+        val speed = sim.car.speed
+        sim.requestShift(-1)
+        repeat(100) { sim.step(1f, 0f) }
+        assertTrue(sim.car.speed in (speed - 0.3f)..speed && sim.car.speed < speed)
+        assertFalse(sim.drivetrain.engineBraking)
+        sim.changeProfile(EngineProfile.all.first { it != v8 })
+        repeat(400) { sim.step(1f, 1f) }
+        assertTrue(sim.drivetrain.neutral)
+        assertEquals(0f, sim.car.speed, 0f)
+        sim.settings = sim.settings.copy(manualShift = false)
+        repeat(100) { sim.step(0.5f, 0f) }
+        assertTrue(sim.drivetrain.gear > 0 && sim.car.speed > 0f)
+    }
+
+    @Test
+    fun selectingManualOnlyDisengagesAtRest() {
+        val sim = DriveSimulation(v8)
+        assertEquals(1, sim.drivetrain.gear)
+        sim.settings = DriveSettings(manualShift = true)
+        assertTrue(sim.drivetrain.neutral)
+        sim.settings = DriveSettings()
+        repeat(100) { sim.step(0.5f, 0f) }
+        assertTrue(sim.car.speed > 0f)
+        val gear = sim.drivetrain.gear
+        sim.settings = DriveSettings(manualShift = true)
+        assertEquals(gear, sim.drivetrain.gear)
+    }
+
+    @Test
     fun manualShiftingOnlyFollowsDriver() {
         val simulation = DriveSimulation(v8, settings = DriveSettings(manualShift = true))
+        simulation.requestShift(1)
         val loads = mutableSetOf<Boolean>()
         repeat(800) {
             simulation.step(1f, 0f)
@@ -392,10 +445,11 @@ class DriveTest {
         assertEquals(24f, drive.speed, 1.5f)
         assertTrue("schaltet trotz Handschaltung selbst", drive.gear > 1)
         assertTrue(runner.rpm > v8.idleRpm + 200f)
-        drive(1, DriveMode.REV) { 20f }
+        drive(1, DriveMode.MANUAL) { 20f }
         assertEquals(null, runner.drive)
         drive(1, DriveMode.DRIVE) { 20f }
         assertEquals(0f, runner.drive!!.speed, 0f)
+        assertEquals(0, runner.drive!!.gear)
     }
 
     /**

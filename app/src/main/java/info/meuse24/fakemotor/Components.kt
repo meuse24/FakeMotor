@@ -103,6 +103,10 @@ internal fun KeepScreenOn(on: Boolean) {
 
 @Composable
 internal fun PowerSlider(model: EngineViewModel, modifier: Modifier = Modifier) {
+    if (model.sprintLocked) {
+        Text(stringResource(R.string.sprint_locked), modifier)
+        return
+    }
     val vehicle = model.controls.profile.vehicle
     val power = model.controls.powerPs
     val mph = model.speedUnit == SpeedUnit.MPH

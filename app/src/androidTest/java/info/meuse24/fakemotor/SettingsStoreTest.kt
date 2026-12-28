@@ -28,7 +28,7 @@ class SettingsStoreTest {
     @Before
     @After
     fun deleteTestFiles() {
-        val names = listOf("settings", "tuning") + EngineProfile.all.map { "tuning-${it.id}" }
+        val names = listOf("settings", "tuning", "sprints") + EngineProfile.all.map { "tuning-${it.id}" }
         names.map { PREFIX + it }.forEach {
             // Wartet auf noch laufende Schreibvorgänge, sonst taucht die Datei danach wieder auf.
             context.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().commit()
@@ -47,6 +47,21 @@ class SettingsStoreTest {
         assertEquals(SpeedUnit.KMH, store().loadSpeedUnit())
         assertEquals(TemperatureUnit.CELSIUS, store().loadTemperatureUnit())
         assertNull(store().loadWeather())
+    }
+
+    @Test
+    fun sprintRecordsSurvivePowerChanges() {
+        val controls = EngineControls(settings = DriveSettings(manualShift = true, sprintEnabled = true, sprintTarget = 100))
+        val stock = controls.sprintKey!!
+        val tuned = stock.copy(ps = 600f)
+        store().save(controls, OutputChoice.SPEAKER)
+        assertEquals(stock, store().loadControls().sprintKey)
+        store().saveSprint(stock, IntArray(101) { it * 5 })
+        assertNull(store().best(tuned))
+        store().saveSprint(tuned, IntArray(101) { it * 3 })
+        store().saveSprint(stock, IntArray(101) { it * 6 })
+        assertEquals(500, store().best(stock)!!.last())
+        assertEquals(300, store().best(tuned)!!.last())
     }
 
     @Test

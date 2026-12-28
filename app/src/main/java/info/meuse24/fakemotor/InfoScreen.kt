@@ -57,6 +57,8 @@ fun InfoScreen(modifier: Modifier = Modifier) {
         Step(stringResource(R.string.guide_trip_title), stringResource(R.string.guide_trip))
         Step(stringResource(R.string.guide_shift_title), stringResource(R.string.guide_shift))
         Step(stringResource(R.string.guide_neutral_title), stringResource(R.string.guide_neutral))
+        Step(stringResource(R.string.sprint_on), stringResource(R.string.guide_sprint))
+        Step(stringResource(R.string.guide_records_title), stringResource(R.string.guide_records))
         Step(stringResource(R.string.guide_real_title), stringResource(R.string.guide_real))
         Step(stringResource(R.string.guide_temperature_title), stringResource(R.string.guide_temperature))
         Step(stringResource(R.string.guide_road_title), stringResource(R.string.guide_road))

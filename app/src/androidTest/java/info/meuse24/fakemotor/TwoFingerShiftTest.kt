@@ -62,9 +62,63 @@ class TwoFingerShiftTest {
     }
 
     @Test
+    fun startsInNeutralAndReturnsToNeutral() {
+        tap(find(text(R.string.engine_start))!!)
+        SystemClock.sleep(1500)
+        assertTrue(find(context.getString(R.string.value_gear, "N")) != null)
+        tap(find(text(R.string.shift_up))!!)
+        assertTrue(find("− N") != null)
+        tap(find(text(R.string.shift_down))!!)
+        assertTrue(find(context.getString(R.string.value_gear, "N")) != null)
+        tap(find(text(R.string.shift_up))!!)
+        assertTrue(find(context.getString(R.string.value_gear, "1")) != null)
+    }
+
+    @Test
+    fun sprintStartsFinishesAndResets() {
+        val model = (context.applicationContext as FakeMotorApplication).model
+        val before = model.controls.settings
+        val records = context.getSharedPreferences("sprints", Context.MODE_PRIVATE)
+        val setup = before.copy(sprintEnabled = true, sprintTarget = 20)
+        val key = model.controls.copy(settings = setup).sprintKey!!.storageKey
+        val previous = records.getString(key, null)
+        try {
+            instrumentation.runOnMainSync { model.changeSettings { setup } }
+            tap(find(text(R.string.engine_start))!!)
+            SystemClock.sleep(1600)
+            tap(find(text(R.string.shift_up))!!)
+            SystemClock.sleep(500)
+            instrumentation.runOnMainSync {
+                assertTrue(model.sprintLocked)
+                model.changeSettings { it.copy(powerPs = 700f) }
+                assertEquals(setup, model.controls.settings)
+            }
+            val gas = find(text(R.string.pedal_gas))!!.let { PointF(it.exactCenterX(), it.top + it.height() * .1f) }
+            val start = SystemClock.uptimeMillis()
+            send(start, MotionEvent.ACTION_DOWN, gas)
+            SystemClock.sleep(3000)
+            send(start, MotionEvent.ACTION_UP, gas)
+            instrumentation.runOnMainSync { assertTrue(model.sprintReading?.result != null) }
+            tap(find("0–20 km/h", prefix = true)!!)
+            tap(find(text(R.string.sprint_again))!!)
+            SystemClock.sleep(500)
+            instrumentation.runOnMainSync {
+                assertEquals(0, model.sprintReading?.ticks)
+                assertEquals(0, model.status.drive?.gear)
+                assertTrue(model.sprintBest != null)
+            }
+        } finally {
+            instrumentation.runOnMainSync { model.changeSettings { before } }
+            records.edit().putString(key, previous).commit()
+        }
+    }
+
+    @Test
     fun shiftsWhileGasIsHeld() {
         tap(find(text(R.string.engine_start))!!)
         SystemClock.sleep(1500)
+        tap(find(text(R.string.shift_up))!!)
+        assertTrue(find(context.getString(R.string.value_gear, "1")) != null)
         val pedal = text(R.string.pedal_gas)
         val gas = find(pedal)!!.let { PointF(it.exactCenterX(), it.top + it.height() * 0.1f) }
         val up = find(text(R.string.shift_up))!!.let { PointF(it.exactCenterX(), it.exactCenterY()) }

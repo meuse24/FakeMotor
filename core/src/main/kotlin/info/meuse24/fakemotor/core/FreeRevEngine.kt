@@ -45,6 +45,11 @@ class FreeRevEngine(private var profile: EngineProfile) {
     private fun run(seconds: Float, pedal: Float) {
         // Kurzes Hochdrehen direkt nach dem Anspringen.
         val throttle = if (phaseSeconds < FLARE_SECONDS) maxOf(pedal, 0.4f) else pedal
+        rev(seconds, throttle)
+    }
+
+    /** Bereits laufender Motor, ohne erneuten Startstoß beim Auskuppeln. */
+    internal fun rev(seconds: Float, throttle: Float) {
         val range = profile.redlineRpm - profile.idleRpm
         val revs = (rpm - profile.idleRpm) / range
 
@@ -60,6 +65,11 @@ class FreeRevEngine(private var profile: EngineProfile) {
             throttle < 0.02f && revs > 0.03f -> 0f
             else -> (0.12f + 0.2f * throttle + 1.6f * excess.coerceAtLeast(0f)).coerceAtMost(1f)
         }
+    }
+
+    internal fun disengage(currentRpm: Float) {
+        rpm = currentRpm
+        fuelCut = false
     }
 
     private fun enter(next: Phase) {

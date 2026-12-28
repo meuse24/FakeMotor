@@ -21,6 +21,8 @@ data class DriveSettings(
     val response: Float = 0.6f,
     /** Verzögerung in m/s², ab der es mehr als Rekuperation sein muss. */
     val brakeThreshold: Float = -1.5f,
+    val sprintEnabled: Boolean = false,
+    val sprintTarget: Int = 150,
     val sensorErrors: SensorErrors = SensorErrors(),
 ) {
     /** Streckt oder staucht alle Glättungszeiten; 1 beim Standardwert von [response]. */

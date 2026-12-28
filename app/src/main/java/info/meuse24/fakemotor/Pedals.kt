@@ -34,7 +34,7 @@ internal fun Pedals(model: EngineViewModel, modifier: Modifier, showShift: Boole
             ) { v -> model.change { it.copy(brake = v) } }
         }
         if (driving && showShift && controls.driveSettings.manualShift) {
-            val gear by remember(model) { derivedStateOf { model.status.drive?.gear ?: 1 } }
+            val gear by remember(model) { derivedStateOf { model.status.drive?.gear ?: model.controls.startingGear } }
             ShiftPaddles(gear, model::shift, Modifier.width(72.dp).fillMaxHeight())
         }
         // Ohne laufenden Motor bleibt das Gaspedal wirkungslos.
@@ -46,6 +46,8 @@ internal fun Pedals(model: EngineViewModel, modifier: Modifier, showShift: Boole
     }
 }
 
+internal fun gearLabel(gear: Int) = if (gear == 0) "N" else gear.toString()
+
 /** Liegt zwischen Bremse und Gas: Ein Daumen hält das Gas, der andere schaltet. */
 @Composable
 private fun ShiftPaddles(gear: Int, onShift: (Int) -> Unit, modifier: Modifier) {
@@ -54,9 +56,11 @@ private fun ShiftPaddles(gear: Int, onShift: (Int) -> Unit, modifier: Modifier) 
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             ShiftPaddle("+", stringResource(R.string.shift_up), Modifier.weight(1f)) { onShift(1) }
             if (showGear) {
-                FitText("$gear", 18, Modifier.heightIn(max = 26.dp), Lime)
+                FitText(gearLabel(gear), 18, Modifier.heightIn(max = 26.dp), Lime)
             }
-            ShiftPaddle("−", stringResource(R.string.shift_down), Modifier.weight(1f)) { onShift(-1) }
+            ShiftPaddle(if (gear == 1) "− N" else "−", stringResource(R.string.shift_down), Modifier.weight(1f)) {
+                onShift(-1)
+            }
         }
     }
 }

@@ -8,9 +8,13 @@ class DriveSimulation(
     private var profile: EngineProfile,
     private val scenario: Scenario? = null,
     seed: Long = 1,
-    var settings: DriveSettings = DriveSettings(),
+    settings: DriveSettings = DriveSettings(),
+    restart: Int = 0,
 ) {
     val car = VirtualCar(profile.vehicle)
+    val sprint = if (scenario == null && settings.manualShift && settings.sprintEnabled) {
+        SprintChallenge(SprintKey(profile, settings.powerPs ?: profile.vehicle.powerPs, settings.sprintTarget), restart)
+    } else null
     var pedal = 0f
         private set
     var brake = 0f
@@ -27,11 +31,25 @@ class DriveSimulation(
     val drivetrain: Drivetrain get() = chain.drivetrain
     val state: DriveState get() = chain.state
 
+    var settings: DriveSettings = settings
+        set(value) {
+            if (value.manualShift && !field.manualShift && car.speed == 0f && scenario == null) {
+                requestShift(-drivetrain.gear)
+            }
+            field = value
+        }
+
+    init {
+        if (settings.manualShift && scenario == null) requestShift(-1)
+    }
+
     /** Fertige Szenarien beginnen nach dem Ende von vorn. [manualPedal] gilt nur ohne Szenario. */
     fun step(manualPedal: Float, manualBrake: Float) {
-        car.powerPs = settings.powerPs
+        car.powerPs = sprint?.key?.ps ?: settings.powerPs
+        car.driveFactor = sprint?.output(car.speed, drivetrain) ?: 1f
         // Wer selbst fährt und nicht hochschaltet, wird nicht schneller.
-        car.driveCut = settings.manualShift &&
+        car.neutral = settings.manualShift && drivetrain.neutral
+        car.driveCut = settings.manualShift && !car.neutral &&
             profile.gearing.rpm(car.speed, drivetrain.gear) > profile.redlineRpm
         var curvature = 0f
         if (scenario == null) {
@@ -46,10 +64,11 @@ class DriveSimulation(
             gpsAvailable = scenario.gpsAvailable(time)
         }
         car.step(STEP_SECONDS, pedal, brake, curvature)
+        sprint?.step(car.speed)
         steps++
         sensors.errors = settings.sensorErrors
         sensors.gpsAvailable = gpsAvailable
-        chain.step(STEP_SECONDS, steps * STEP_NANOS, settings)
+        chain.step(STEP_SECONDS, steps * STEP_NANOS, settings, pedal)
     }
 
     /** Setzt mitten in der Fahrt einen anderen Motor samt Getriebe ein. */
@@ -60,7 +79,12 @@ class DriveSimulation(
     }
 
     /** Schaltwunsch des Fahrers: positiv hoch, negativ herunter. */
-    fun requestShift(steps: Int) = chain.requestShift(steps)
+    fun requestShift(steps: Int) {
+        val launch = sprint != null && !sprint.started && drivetrain.neutral && car.speed == 0f
+        val rpm = drivetrain.rpm
+        chain.requestShift(if (launch && steps > 0) 1 else steps)
+        if (launch && drivetrain.gear == 1) sprint?.start(rpm)
+    }
 
     companion object {
         const val STEP_SECONDS = 0.01f
