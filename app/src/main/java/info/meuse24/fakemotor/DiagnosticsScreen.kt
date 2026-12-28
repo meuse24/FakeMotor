@@ -32,7 +32,10 @@ fun DiagnosticsScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
         Value(stringResource(R.string.underruns), "${status.underruns}")
         Value(stringResource(R.string.rpm), rpmText(status.rpm))
         Value(stringResource(R.string.load), percent(status.load))
-        Value(stringResource(R.string.engine_temperature), model.temperatureUnit.text(model.engineCelsius))
+        val profile = model.controls.profile
+        val temperature = if (profile.starship) R.string.reactor_temperature else R.string.engine_temperature
+        Value(stringResource(temperature), model.temperatureUnit.text(model.engineCelsius))
+        Value(stringResource(R.string.thermal_state), stringResource(profile.thermal.state(model.engineCelsius).label))
         Value(stringResource(R.string.outside_temperature), model.outsideCelsius?.let(model.temperatureUnit::text) ?: "–")
         Value(stringResource(R.string.firing_frequency), "${model.controls.profile.firingHz(status.rpm).roundToInt()} Hz")
         status.drive?.let { drive ->

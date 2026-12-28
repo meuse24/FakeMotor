@@ -4,6 +4,7 @@ import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import info.meuse24.fakemotor.core.DriveMode
+import info.meuse24.fakemotor.core.ThermalState
 import info.meuse24.fakemotor.core.DriveState
 import info.meuse24.fakemotor.core.DriveStyle
 import info.meuse24.fakemotor.core.EngineProfile
@@ -11,6 +12,15 @@ import info.meuse24.fakemotor.core.Scenario
 import kotlin.math.roundToInt
 
 // `:core` kennt keine Sprachen. Hier bekommen seine Begriffe ihren Text aus strings.xml.
+
+internal val ThermalState.label: Int
+    get() = when (this) {
+        ThermalState.COLD -> R.string.temp_cold
+        ThermalState.WARMING -> R.string.temp_warming
+        ThermalState.NORMAL -> R.string.temp_normal
+        ThermalState.HOT -> R.string.temp_hot
+        ThermalState.OVERHEATED -> R.string.temp_overheated
+    }
 
 internal val EngineProfile.label: Int
     get() = when (this) {

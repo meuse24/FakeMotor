@@ -6,13 +6,18 @@ Android-App, die künstlichen Motorklang in Echtzeit erzeugt: V8 klassisch, V8 S
 
 ## Sprint Challenge im Simulator
 
-Wie schnell schaffst du 0–150 km/h? Aktiviere unter **Setup → Getriebe → Sprint Challenge** die Handschaltung mit Zeitmessung. Wähle 80, 100, 150 oder 200 km/h oder stelle das Ziel in 5-km/h-Schritten ein. Die Auswahl hängt von Motor und Leistung ab.
+Wie schnell schaffst du 0–150 km/h? Tippe unter **Fahren** auf **🏁 Sprint**. Die Stoppuhr ersetzt die beiden Menüzeilen. Tippe vor dem Start auf das Zieltempo oder öffne **Setup → Sprint Challenge**. Wähle 80, 100, 150 oder 200 km/h oder stelle das Ziel in 5-km/h-Schritten ein. Die Auswahl hängt von Motor und Leistung ab.
 
 1. Starte den Motor im Simulator. Im Leerlauf **N** kannst du bereits Gas geben.
 2. Drücke **+** für den ersten Gang. Jetzt läuft die Uhr. Schalte vor dem Drehzahlbegrenzer hoch.
-3. Am Ziel bleibt die Zeit stehen. Tippe auf die Uhr für die Zwischenzeiten oder auf **Nochmal** im Dialog für einen Start aus dem Stand. Der Motor läuft weiter.
+3. Am Ziel bleibt die Zeit stehen. Tippe auf **Auswertung** für die Geschwindigkeitskurven, Zwischenzeiten und Schaltpunkte oder auf **Nochmal** für einen Start aus dem Stand. Der Motor läuft weiter.
+4. Mit **×** kehrst du jederzeit zum Simulator zurück. Deine vorherige Wahl zwischen Automatik und Handschaltung bleibt erhalten.
 
 Ein Wert von **−0,18 s** bedeutet, dass du dieselbe Geschwindigkeit 18 Hundertstel früher erreicht hast als bei deiner Bestzeit. Die App speichert die Rekorde lokal je Motor, PS-Zahl und Ziel. Werksleistung zählt als **Serie**, jede Abweichung als **Tuning**. Beim Zurückwechseln erscheint deine frühere Bestzeit wieder.
+
+**Ampelstart** lässt sich über das Zieltempo zuschalten. Starte den Motor und tippe auf **Ampel starten**. Jede rote Lampe hat einen kurzen Ton. Sobald alle fünf Lampen erlöschen und der höhere Startton erklingt, zählt die Zeit inklusive deiner Reaktion. Ein zu früher Gangwechsel ist ein Fehlstart. Tippe auf ↻ für einen neuen Versuch.
+
+**🏆 Bestzeiten** zeigt die Ranglisten für freie Starts und Ampelstarts getrennt. Tippe auf eine Motorzeile für deine zehn schnellsten Zeiten und den direkten Wechsel zur gewählten Konfiguration. Im Rennen zeigt Grün deinen Fortschritt und Gold die Bestfahrt zum gleichen Zeitpunkt.
 
 Die Challenge läuft ausschließlich im Simulator. [Details zu Zeitmessung, Fahrphysik und Rekorden](docs/sprint.md)
 
@@ -36,7 +41,9 @@ Für die APK von GitHub muss Android Auto unbekannte Quellen erlauben: in den Ei
 ## Fahrphysik und Temperatur
 
 - Jedes virtuelle Auto beschleunigt und bremst nach seiner Art. Bei einer Vollbremsung quietschen die Reifen.
-- Der Motor startet mit der Außentemperatur vor Ort, läuft kalt unruhiger, wird durch Drehzahl und Last warm und kühlt abgestellt über Stunden aus.
+- Jeder Motor hat eine eigene Temperatur. Ein kalter Motor dreht im Leerlauf höher und läuft unruhiger. Beim Wechsel kühlt der bisherige Motor weiter ab. Die App speichert die Restwärme auch über einen Neustart hinweg.
+- Tippe auf den Motornamen, um die Temperaturen aller sechs Profile zu sehen. Blau bedeutet kalt, Weiß zeigt die Aufwärmphase, Grün den Betriebsbereich, Orange einen heißen Motor und Rot eine Überhitzung. Beim Raumschiff siehst du die Reaktortemperatur.
+- [Temperaturverläufe, Richtwerte und Speicherung](docs/temperatur.md)
 
 ## Aufbau
 

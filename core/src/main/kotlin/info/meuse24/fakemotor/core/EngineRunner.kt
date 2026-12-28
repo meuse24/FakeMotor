@@ -35,23 +35,25 @@ data class EngineControls(
     /** Fortlaufende Summe der Schaltwünsche: hoch +1, herunter −1. */
     val shiftRequests: Int = 0,
     val sprintRestart: Int = 0,
+    val lightsRequest: Int = 0,
     val soundDelaySeconds: Float = 0f,
     /** Jede Erhöhung spielt einen Probe-Gangwechsel, auch bei ausgeschaltetem Motor. */
     val previewRequests: Int = 0,
     /** Wie kalt der Motor ist, siehe [EngineTemperature.coldness]; 0 klingt warmgelaufen. */
     val coldness: Float = 0f,
 ) {
-    val sprintKey = if (settings.sprintEnabled) {
+    fun configuredSprint(): SprintKey {
         val ps = settings.powerPs ?: profile.vehicle.powerPs
-        SprintKey(profile, ps, settings.sprintTarget.coerceIn(5, profile.sprintLimit(ps)))
-    } else null
+        return SprintKey(profile, ps, settings.sprintTarget.coerceIn(5, profile.sprintLimit(ps)), settings.sprintLights)
+    }
+    val sprintActive get() = mode == DriveMode.DRIVE && scenario == null && settings.sprintEnabled
+    val sprintKey = if (sprintActive) configuredSprint() else null
     /** Fertige und echte Fahrten schalten immer automatisch, sonst bliebe das Auto im 1. Gang. */
     val driveSettings: DriveSettings = when {
         (scenario != null || mode == DriveMode.REAL) && settings.manualShift -> settings.copy(manualShift = false)
-        sprintKey != null && settings.sprintTarget != sprintKey.target -> settings.copy(sprintTarget = sprintKey.target)
+        sprintKey != null -> settings.copy(manualShift = true, sprintTarget = sprintKey.target)
         else -> settings
     }
-    val sprintActive get() = mode == DriveMode.DRIVE && scenario == null && settings.manualShift && settings.sprintEnabled
     val startingGear: Int get() = if (driveSettings.manualShift) 0 else 1
 }
 
@@ -104,9 +106,18 @@ class EngineRunner(
     private var synth = synths.getValue(profile)
     private var switchSeconds = 0f
     private val tyres = TyreSqueal(sampleRate)
+    private val startSignal = StartSignal(sampleRate)
+    private val fireworks = FireworkSound(sampleRate)
+    @Volatile private var celebrated: IntArray? = null
+
+    fun celebrate(record: IntArray) {
+        celebrated = record
+    }
+
     private var tyreGain = 0f
     private val delay = SoundDelay(sampleRate)
     private var silentSeconds = 0f
+    private var handledLights = 0
     private var handledShiftRequests = 0
     private var heardDrivetrain: Drivetrain? = null
     private var heardShifts = 0
@@ -131,6 +142,10 @@ class EngineRunner(
             val car = simulation?.car
             tyres.mix(out, done, count, car?.tyreSlip ?: 0f, car?.speed ?: 0f, tyreGain)
             delay.process(out, done, count, controls.soundDelaySeconds)
+            // Die simulierte Bluetooth-Verzögerung darf die Reaktionszeit nicht verfälschen.
+            startSignal.mix(out, done, count, simulation?.sprint, tyreGain)
+            val result = drive?.sprint?.result
+            fireworks.mix(out, done, count, if (result === celebrated) result else null, tyreGain)
             done += count
         }
     }
@@ -216,6 +231,7 @@ class EngineRunner(
         if (rpm > 0f && switchSeconds < SWITCH_SECONDS) return false
         switchSeconds = 0f
         profile = wanted
+        fastIdleExtra = 0f
         synth = synths.getValue(wanted)
         engine.changeProfile(wanted)
         simulation?.changeProfile(wanted)
@@ -229,16 +245,21 @@ class EngineRunner(
             simulatedScenario == c.scenario && if (race == null) !c.sprintActive else
                 c.sprintActive && race.restart == c.sprintRestart && race.key.profile === profile &&
                     race.key.ps == (c.settings.powerPs ?: profile.vehicle.powerPs) &&
-                    race.key.target == c.driveSettings.sprintTarget
+                    race.key.target == c.driveSettings.sprintTarget && race.key.lights == c.settings.sprintLights
         } ?: DriveSimulation(profile, c.scenario, settings = c.driveSettings, restart = c.sprintRestart)
             .also {
                 simulation = it
                 simulatedScenario = c.scenario
                 pendingSeconds = 0f
                 stepsUntilReadout = 0
+                handledLights = c.lightsRequest
                 handledShiftRequests = c.shiftRequests
             }
         current.settings = c.driveSettings
+        if (handledLights != c.lightsRequest) {
+            handledLights = c.lightsRequest
+            current.sprint?.arm()
+        }
         if (c.shiftRequests != handledShiftRequests) {
             if (c.driveSettings.manualShift) current.requestShift(c.shiftRequests - handledShiftRequests)
             handledShiftRequests = c.shiftRequests
@@ -247,8 +268,10 @@ class EngineRunner(
         while (pendingSeconds >= DriveSimulation.STEP_SECONDS) {
             pendingSeconds -= DriveSimulation.STEP_SECONDS
             current.step(c.pedal, c.brake)
-            if (stepsUntilReadout-- <= 0) {
-                stepsUntilReadout = 4 // 20-mal pro Sekunde
+            val race = current.sprint
+            if (stepsUntilReadout-- <= 0 || (race != null &&
+                    (race.phase != drive?.sprint?.phase || race.lamps != drive?.sprint?.lamps))) {
+                stepsUntilReadout = 4 // 20-mal pro Sekunde, Ampelwechsel sofort
                 publish(current)
             }
         }

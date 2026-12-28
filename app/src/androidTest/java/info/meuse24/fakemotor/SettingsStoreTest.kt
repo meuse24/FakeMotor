@@ -37,6 +37,37 @@ class SettingsStoreTest {
     }
 
     @Test
+    fun legacyHeatOnlyGoesToLastProfile() {
+        val prefs = context.getSharedPreferences(PREFIX + "settings", Context.MODE_PRIVATE)
+        val selected = EngineProfile.SportV8
+        prefs.edit().putString("profile", selected.id).putFloat("engineCelsius", 90f)
+            .putFloat("outsideCelsius", 10f).putLong("temperatureMillis", System.currentTimeMillis()).commit()
+        val loaded = store().loadTemperatures(store().loadControls().profile)
+        assertEquals(90f, loaded[selected].celsius, .1f)
+        assertEquals(10f, loaded[EngineProfile.ClassicV8].celsius, .1f)
+        val restored = store().loadTemperatures(EngineProfile.ClassicV8)
+        assertEquals(90f, restored[selected].celsius, .1f)
+        assertEquals(10f, restored[EngineProfile.ClassicV8].celsius, .1f)
+    }
+
+    @Test
+    fun allEnginesRetainHeatAndCoolIndependently() {
+        store().saveWeather(10f)
+        val engines = store().loadTemperatures(EngineProfile.Starship)
+        for (profile in EngineProfile.all) {
+            assertEquals(10f, engines[profile].celsius, .01f)
+            engines[profile].restore(90f, 10f)
+        }
+        store().saveTemperatures(engines)
+        context.getSharedPreferences(PREFIX + "settings", Context.MODE_PRIVATE).edit()
+            .putLong("temperatureMillis", System.currentTimeMillis() - 32 * 60_000L).commit()
+        val loaded = store().loadTemperatures(EngineProfile.DieselPickup)
+        assertEquals(30f, loaded[EngineProfile.Starship].celsius, .1f)
+        assertEquals(50f, loaded[EngineProfile.VTwin].celsius, .1f)
+        assertEquals(6, EngineProfile.all.map { loaded[it].celsius }.distinct().size)
+    }
+
+    @Test
     fun emptyStoreGivesDefaults() {
         val loaded = store().loadControls()
         assertEquals(EngineControls().copy(tuning = loaded.tuning), loaded)
@@ -55,13 +86,29 @@ class SettingsStoreTest {
         val stock = controls.sprintKey!!
         val tuned = stock.copy(ps = 600f)
         store().save(controls, OutputChoice.SPEAKER)
-        assertEquals(stock, store().loadControls().sprintKey)
+        assertNull(store().loadControls().sprintKey)
+        assertEquals(stock, store().loadControls().configuredSprint())
         store().saveSprint(stock, IntArray(101) { it * 5 })
         assertNull(store().best(tuned))
         store().saveSprint(tuned, IntArray(101) { it * 3 })
         store().saveSprint(stock, IntArray(101) { it * 6 })
         assertEquals(500, store().best(stock)!!.last())
         assertEquals(300, store().best(tuned)!!.last())
+    }
+
+    @Test
+    fun legacyAndLightsKeepSeparateTopTen() {
+        val key = EngineControls().configuredSprint()
+        val lights = key.copy(lights = true)
+        val prefs = context.getSharedPreferences(PREFIX + "sprints", Context.MODE_PRIVATE)
+        fun times(scale: Int) = IntArray(key.target + 1) { it * scale }
+        prefs.edit().putString(key.storageKey, times(5).joinToString(",")).commit()
+        assertEquals(0L, store().history(key).single().date)
+        for (scale in 20 downTo 6) store().saveSprint(key, times(scale))
+        store().saveSprint(lights, times(4), 26)
+        assertEquals((5..14).map { it * key.target }, store().history(key).map { it.ticks })
+        assertEquals(26, store().history(lights).single().reaction)
+        assertEquals(mapOf(key to 750, lights to 600), store().rankings())
     }
 
     @Test

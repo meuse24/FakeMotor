@@ -1,5 +1,7 @@
 package info.meuse24.fakemotor
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,7 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import info.meuse24.fakemotor.core.DriveMode
 import info.meuse24.fakemotor.core.EngineProfile
-import info.meuse24.fakemotor.core.EngineTemperature
+import info.meuse24.fakemotor.core.ThermalState
 import info.meuse24.fakemotor.core.Scenario
 import kotlin.math.*
 
@@ -59,10 +61,14 @@ fun DriveScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
                 Column(Modifier.weight(1f)) {
                     Header(model)
                     Dashboard(model, Modifier.weight(1f))
-                    Modes(model)
+                    Crossfade(controls.sprintActive, animationSpec = tween(200)) { sprint ->
+                        if (sprint) SprintClock(model) else Modes(model)
+                    }
                 }
                 Column(Modifier.weight(1f).padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(gap)) {
-                    if (driving) TripRow(model)
+                    if (driving) Crossfade(controls.sprintActive, animationSpec = tween(200)) { sprint ->
+                        if (sprint) SprintActions(model) else TripRow(model)
+                    }
                     pedals(Modifier.weight(1f).fillMaxWidth())
                     IgnitionButton(model, Modifier.fillMaxWidth().height(48.dp))
                 }
@@ -74,8 +80,22 @@ fun DriveScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
             ) {
                 Header(model)
                 Dashboard(model, Modifier.weight(1.35f))
-                Modes(model)
-                if (driving) TripRow(model)
+                if (driving) {
+                    Crossfade(controls.sprintActive, animationSpec = tween(200)) { sprint ->
+                        if (sprint) {
+                            Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(10.dp))) {
+                                SprintClock(model)
+                                Spacer(Modifier.height(gap))
+                                SprintActions(model)
+                            }
+                        } else {
+                            Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                                Modes(model)
+                                TripRow(model)
+                            }
+                        }
+                    }
+                } else Modes(model)
                 val available = this@BoxWithConstraints.maxHeight - 48.dp * (if (driving) 4 else 3) - gap * 7
                 val minArea = if (controls.mode == DriveMode.MANUAL || real) 160.dp else 128.dp
                 val area = if (available < minArea * 2.35f) {
@@ -111,7 +131,13 @@ private fun Header(model: EngineViewModel) {
                 }
                 DropdownMenu(open, onDismissRequest = { open = false }) {
                     EngineProfile.all.forEach { profile ->
-                        DropdownMenuItem(text = { Text(stringResource(profile.label)) }, onClick = {
+                        val degrees = model.temperatureOf(profile)
+                        val state = profile.thermal.state(degrees)
+                        val description = stringResource(state.label)
+                        DropdownMenuItem(text = { Text(stringResource(profile.label)) }, trailingIcon = {
+                            FitText(model.temperatureUnit.text(degrees), 14,
+                                Modifier.semantics { stateDescription = description }, state.tint)
+                        }, onClick = {
                             open = false
                             model.selectProfile(profile)
                         })
@@ -130,6 +156,9 @@ private fun Modes(model: EngineViewModel) {
         DriveMode.entries.forEach { mode ->
             ChoiceTab(stringResource(mode.label), 14, model.controls.mode == mode, Role.Tab) {
                 model.change { it.copy(mode = mode, pedal = 0f, brake = 0f) }
+            }
+            if (mode == DriveMode.DRIVE) {
+                ChoiceTab(stringResource(R.string.sprint_tab), 14, false, Role.Tab) { model.selectSprint(true) }
             }
         }
     }
@@ -155,10 +184,6 @@ private fun RowScope.ChoiceTab(
 /** Fertige Fahrten schalten immer automatisch, deshalb gibt es die Schaltwahl nur beim Selbstfahren. */
 @Composable
 private fun TripRow(model: EngineViewModel) {
-    if (model.controls.sprintActive) {
-        SprintBar(model)
-        return
-    }
     val self = model.controls.scenario == null
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ScenarioPicker(model, Modifier.weight(1f), showTitle = !self)
@@ -229,9 +254,13 @@ private fun Dashboard(model: EngineViewModel, modifier: Modifier) {
         // Die Ecken neben dem runden Instrument sind frei, außer bei wenig Platz.
         if (radius >= 85.dp && cornerIsFree(maxWidth / 2, radius)) {
             OutsideTemperatureView(model, Modifier.align(Alignment.TopStart))
+            val state = controls.profile.thermal.state(model.engineCelsius)
+            val description = stringResource(state.label)
+            val label = if (controls.profile.starship) R.string.temperature_reactor else R.string.temperature_engine
+            val warning = if (state == ThermalState.OVERHEATED) "! " else ""
             Temperature(
-                stringResource(R.string.temperature_engine), model.temperatureUnit.text(model.engineCelsius),
-                if (model.engineCelsius >= EngineTemperature.HOT) Coral else Mist, Modifier.align(Alignment.TopEnd),
+                stringResource(label), warning + model.temperatureUnit.text(model.engineCelsius),
+                state.tint, Modifier.align(Alignment.TopEnd).semantics { stateDescription = description },
             )
         }
         if (radius < 85.dp && maxHeight >= 54.dp) {
@@ -243,6 +272,10 @@ private fun Dashboard(model: EngineViewModel, modifier: Modifier) {
                     drawRect(if (i < level * 32) tint else Steel, Offset(i * step, 0f), Size(step * .83f, size.height))
                 }
             })
+        }
+        if (controls.sprintActive) {
+            val result = model.sprintReading?.result
+            SprintFireworks(result?.takeIf { it.last() < (model.sprintBest?.last() ?: Int.MAX_VALUE) }, model::celebrate)
         }
         Row(footer, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             val cell = Modifier.weight(1f, false)
@@ -258,6 +291,15 @@ private fun Dashboard(model: EngineViewModel, modifier: Modifier) {
         error?.let { Text(it, Modifier.background(Panel), color = MaterialTheme.colorScheme.error) }
     }
 }
+
+private val ThermalState.tint: Color
+    get() = when (this) {
+        ThermalState.COLD -> Color(0xFF67BEFF)
+        ThermalState.WARMING -> Color.White
+        ThermalState.NORMAL -> Lime
+        ThermalState.HOT -> Color(0xFFFFAB46)
+        ThermalState.OVERHEATED -> Coral
+    }
 
 private val TemperatureSize = DpSize(48.dp, 32.dp)
 

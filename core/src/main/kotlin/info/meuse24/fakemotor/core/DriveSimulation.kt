@@ -13,7 +13,7 @@ class DriveSimulation(
 ) {
     val car = VirtualCar(profile.vehicle)
     val sprint = if (scenario == null && settings.manualShift && settings.sprintEnabled) {
-        SprintChallenge(SprintKey(profile, settings.powerPs ?: profile.vehicle.powerPs, settings.sprintTarget), restart)
+        SprintChallenge(SprintKey(profile, settings.powerPs ?: profile.vehicle.powerPs, settings.sprintTarget, settings.sprintLights), restart)
     } else null
     var pedal = 0f
         private set
@@ -68,7 +68,10 @@ class DriveSimulation(
         steps++
         sensors.errors = settings.sensorErrors
         sensors.gpsAvailable = gpsAvailable
+        val gear = drivetrain.gear
+        val rpm = drivetrain.rpm
         chain.step(STEP_SECONDS, steps * STEP_NANOS, settings, pedal)
+        sprint?.observeGear(gear, drivetrain.gear, rpm, car.driveCut)
     }
 
     /** Setzt mitten in der Fahrt einen anderen Motor samt Getriebe ein. */
@@ -81,8 +84,11 @@ class DriveSimulation(
     /** Schaltwunsch des Fahrers: positiv hoch, negativ herunter. */
     fun requestShift(steps: Int) {
         val launch = sprint != null && !sprint.started && drivetrain.neutral && car.speed == 0f
+        if (launch && steps > 0 && sprint?.allowLaunch() == false) return
+        val gear = drivetrain.gear
         val rpm = drivetrain.rpm
         chain.requestShift(if (launch && steps > 0) 1 else steps)
+        sprint?.observeGear(gear, drivetrain.gear, rpm, car.driveCut)
         if (launch && drivetrain.gear == 1) sprint?.start(rpm)
     }
 

@@ -75,15 +75,47 @@ class TwoFingerShiftTest {
     }
 
     @Test
+    fun lightsRejectEarlyShiftAndMeasureReaction() {
+        val model = (context.applicationContext as FakeMotorApplication).model
+        val before = model.controls.settings
+        try {
+            instrumentation.runOnMainSync {
+                model.changeSettings { before.copy(sprintEnabled = true, sprintLights = true) }
+            }
+            tap(find(text(R.string.engine_start))!!)
+            tap(find(text(R.string.lights_start))!!)
+            SystemClock.sleep(350)
+            tap(find(text(R.string.shift_up))!!)
+            assertTrue(find(text(R.string.false_start)) != null)
+            tap(find(text(R.string.sprint_retry))!!)
+            tap(find(text(R.string.lights_start))!!)
+            assertTrue(find(text(R.string.go_now)) != null)
+            tap(find(text(R.string.shift_up))!!)
+            SystemClock.sleep(400)
+            instrumentation.runOnMainSync {
+                assertTrue(model.sprintReading!!.reaction!! > 0)
+                assertEquals(1, model.status.drive?.gear)
+            }
+        } finally {
+            instrumentation.runOnMainSync { model.changeSettings { before } }
+        }
+    }
+
+    @Test
     fun sprintStartsFinishesAndResets() {
         val model = (context.applicationContext as FakeMotorApplication).model
         val before = model.controls.settings
         val records = context.getSharedPreferences("sprints", Context.MODE_PRIVATE)
-        val setup = before.copy(sprintEnabled = true, sprintTarget = 20)
-        val key = model.controls.copy(settings = setup).sprintKey!!.storageKey
+        val setup = before.copy(manualShift = false, sprintEnabled = false, sprintTarget = 20, sprintLights = false)
+        val key = model.controls.copy(settings = setup).configuredSprint().storageKey
         val previous = records.getString(key, null)
+        val history = records.getString("top-$key", null)
         try {
             instrumentation.runOnMainSync { model.changeSettings { setup } }
+            tap(find(text(R.string.sprint_tab))!!)
+            SystemClock.sleep(350)
+            tap(find("0–20 km/h", prefix = true)!!)
+            tap(find(text(android.R.string.ok))!!)
             tap(find(text(R.string.engine_start))!!)
             SystemClock.sleep(1600)
             tap(find(text(R.string.shift_up))!!)
@@ -91,7 +123,8 @@ class TwoFingerShiftTest {
             instrumentation.runOnMainSync {
                 assertTrue(model.sprintLocked)
                 model.changeSettings { it.copy(powerPs = 700f) }
-                assertEquals(setup, model.controls.settings)
+                assertEquals(setup.copy(sprintEnabled = true), model.controls.settings)
+                assertTrue(model.controls.driveSettings.manualShift)
             }
             val gas = find(text(R.string.pedal_gas))!!.let { PointF(it.exactCenterX(), it.top + it.height() * .1f) }
             val start = SystemClock.uptimeMillis()
@@ -99,7 +132,11 @@ class TwoFingerShiftTest {
             SystemClock.sleep(3000)
             send(start, MotionEvent.ACTION_UP, gas)
             instrumentation.runOnMainSync { assertTrue(model.sprintReading?.result != null) }
-            tap(find("0–20 km/h", prefix = true)!!)
+            tap(find(text(R.string.board))!!)
+            assertTrue(find("0–20 km/h", prefix = true) != null)
+            tap(find(text(android.R.string.cancel))!!)
+            tap(find(text(R.string.sprint_analysis))!!)
+            tap(find(text(android.R.string.ok))!!)
             tap(find(text(R.string.sprint_again))!!)
             SystemClock.sleep(500)
             instrumentation.runOnMainSync {
@@ -107,9 +144,12 @@ class TwoFingerShiftTest {
                 assertEquals(0, model.status.drive?.gear)
                 assertTrue(model.sprintBest != null)
             }
+            tap(find(text(R.string.sprint_exit))!!)
+            assertTrue(find(text(R.string.sprint_tab)) != null)
+            instrumentation.runOnMainSync { assertEquals(setup, model.controls.settings) }
         } finally {
             instrumentation.runOnMainSync { model.changeSettings { before } }
-            records.edit().putString(key, previous).commit()
+            records.edit().putString(key, previous).putString("top-$key", history).commit()
         }
     }
 

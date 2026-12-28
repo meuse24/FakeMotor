@@ -86,6 +86,8 @@ class EngineAudio(private val context: Context, phone: SensorSource) {
         }
     }
 
+    fun celebrate(record: IntArray) = runner.celebrate(record)
+
     private fun play() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
         try {

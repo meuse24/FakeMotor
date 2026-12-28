@@ -3,7 +3,7 @@ package info.meuse24.fakemotor
 import android.app.Application
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlin.math.roundToInt
@@ -19,6 +19,7 @@ import info.meuse24.fakemotor.core.EngineControls
 import info.meuse24.fakemotor.core.EngineProfile
 import info.meuse24.fakemotor.core.SoundParameter
 import info.meuse24.fakemotor.core.SoundTuning
+import info.meuse24.fakemotor.core.SprintKey
 
 /**
  * Motor, Sensoren und Einstellungen für Oberfläche und Android Auto. Lebt so lange wie der App-Prozess,
@@ -40,7 +41,34 @@ class EngineViewModel(private val application: Application) {
     val sprintReading get() = status.drive?.sprint?.takeIf {
         controls.ignitionOn && controls.sprintActive && it.key == controls.sprintKey && it.restart == controls.sprintRestart
     }
-    val sprintLocked get() = sprintReading?.let { it.ticks > 0 && it.result == null } == true
+    val sprintLocked get() = sprintReading?.locked == true
+
+    fun celebrate(record: IntArray) = audio.celebrate(record)
+
+    fun armSprint() = change { it.copy(lightsRequest = it.lightsRequest + 1) }
+
+    fun rankings() = store.rankings()
+    fun history(key: SprintKey) = store.history(key)
+
+    fun raceAgainst(key: SprintKey) = change {
+        it.copy(
+            profile = key.profile, tuning = store.loadTuning(key.profile),
+            manualRpm = it.manualRpm.coerceIn(key.profile.idleRpm, key.profile.redlineRpm),
+            pedal = 0f, brake = 0f, sprintRestart = it.sprintRestart + 1,
+            settings = it.settings.copy(powerPs = key.ps, sprintTarget = key.target, sprintLights = key.lights),
+        )
+    }
+
+    // Die Getriebewahl bleibt erhalten. Nur driveSettings erzwingt im Sprint die Handschaltung.
+    fun selectSprint(enabled: Boolean) = change {
+        it.copy(
+            mode = DriveMode.DRIVE, scenario = null, pedal = 0f, brake = 0f,
+            settings = it.settings.copy(sprintEnabled = enabled),
+            sprintRestart = it.sprintRestart + 1,
+        )
+    }
+
+    fun configuredBest() = if (controls.sprintActive) sprintBest else store.best(controls.configuredSprint())
 
     fun restartSprint() = change {
         it.copy(sprintRestart = it.sprintRestart + 1, pedal = 0f, brake = 0f)
@@ -98,13 +126,14 @@ class EngineViewModel(private val application: Application) {
         private set
     private var calmNanos = 0L
 
-    private val temperature = store.loadTemperature()
+    private val temperatures = store.loadTemperatures(controls.profile)
+    private val readings = mutableStateMapOf<EngineProfile, Float>()
     private var temperatureMillis = SystemClock.elapsedRealtime()
     private var temperatureSavedMillis = 0L
 
     /** Berechnete Motortemperatur in °C. */
-    var engineCelsius by mutableFloatStateOf(tenths(temperature.celsius))
-        private set
+    val engineCelsius get() = temperatureOf(controls.profile)
+    fun temperatureOf(profile: EngineProfile) = readings.getValue(profile)
 
     /** Letzte Außentemperatur in °C vom Wetterdienst, in allen Betriebsarten; null, wenn keine oder nur eine veraltete da ist. */
     var outsideCelsius by mutableStateOf(store.loadWeather())
@@ -112,6 +141,7 @@ class EngineViewModel(private val application: Application) {
     private var weather: Job? = null
 
     init {
+        publishTemperatures()
         DriveService.onStopRequest = ::stopEngine
     }
 
@@ -120,12 +150,17 @@ class EngineViewModel(private val application: Application) {
     private fun change(fromCar: Boolean, transform: (EngineControls) -> EngineControls) {
         val before = controls
         val after = transform(before).let { if (it.ignitionOn || it.pedal == 0f) it else it.copy(pedal = 0f) }
-        // Die Zeit bis hierher zählt noch zum alten Zustand, nach Stunden Pause also zum Auskühlen.
-        if (after.ignitionOn != before.ignitionOn) updateTemperature()
         if (sprintLocked && after.sprintActive && after.ignitionOn &&
             (before.sprintKey != after.sprintKey || before.settings.sprintTarget != after.settings.sprintTarget)
         ) return
-        controls = after
+        // Bis zum Wechsel gelten noch Profil, Zündung und Leistung des bisherigen Motors.
+        val switched = before.profile !== after.profile
+        if (switched || before.ignitionOn != after.ignitionOn || before.powerPs != after.powerPs) {
+            advanceTemperatures()
+            updateReadings()
+            if (switched) store.saveTemperatures(temperatures)
+            controls = after.copy(coldness = coldness(after.profile))
+        } else controls = after
         if (before.sprintKey != after.sprintKey || before.sprintActive != after.sprintActive ||
             before.ignitionOn != after.ignitionOn || before.sprintRestart != after.sprintRestart
         ) sprintBest = after.sprintKey?.let(store::best)
@@ -158,7 +193,7 @@ class EngineViewModel(private val application: Application) {
                 updateAudio()
             }
         } else if (mayDriveLive()) {
-            change(fromCar = true) { it.copy(mode = DriveMode.REAL, ignitionOn = true) }
+            change(fromCar = true) { it.copy(mode = DriveMode.REAL, ignitionOn = true, settings = it.settings.copy(sprintEnabled = false)) }
             if (!foreground) watchInBackground()
         }
         onChanged?.invoke()
@@ -169,7 +204,7 @@ class EngineViewModel(private val application: Application) {
             refreshOutside()
         } else {
             weather?.cancel()
-            store.saveTemperature(temperature)
+            store.saveTemperatures(temperatures)
         }
     }
 
@@ -188,37 +223,39 @@ class EngineViewModel(private val application: Application) {
             val position = phone.status.position ?: roughLocation.find()
             val celsius = position?.let { OutsideTemperature.fetch(it) }
             if (celsius != null) {
-                updateTemperature() // bis hierher galt noch der alte Wert
-                temperature.updateOutside(celsius)
+                advanceTemperatures()
+                temperatures.updateOutside(celsius)
                 store.saveWeather(celsius)
-                outsideCelsius = celsius
+                store.saveTemperatures(temperatures)
+                publishTemperatures()
                 return
             }
             delay(WEATHER_RETRY_MILLIS)
         }
     }
 
-    /** Rechnet die Motortemperatur seit dem letzten Aufruf weiter, auch über eine lange Pause. */
-    private fun updateTemperature() {
+    private fun advanceTemperatures() {
         val now = SystemClock.elapsedRealtime()
         val seconds = (now - temperatureMillis) / 1000f
         temperatureMillis = now
-        if (controls.ignitionOn) {
-            temperature.run(
-                seconds, status.rpm, status.load, status.drive?.speed ?: 0f, controls.profile, controls.powerPs,
-            )
-            // Falls Android die App während der Fahrt beendet
-            if (now - temperatureSavedMillis > 60_000) {
-                temperatureSavedMillis = now
-                store.saveTemperature(temperature)
-            }
-        } else {
-            temperature.rest(seconds)
+        temperatures.advance(seconds, controls.profile.takeIf { controls.ignitionOn },
+            status.rpm, status.load, status.drive?.speed ?: 0f, controls.powerPs)
+        if (controls.ignitionOn && now - temperatureSavedMillis > 60_000) {
+            temperatureSavedMillis = now
+            store.saveTemperatures(temperatures)
         }
-        engineCelsius = tenths(temperature.celsius)
-        outsideCelsius = store.loadWeather() // läuft nach einigen Stunden ab
-        // In groben Stufen, damit die Oberfläche nicht ständig neu aufgebaut wird
-        val coldness = (temperature.coldness * 50).roundToInt() / 50f
+    }
+
+    private fun updateReadings() {
+        for (profile in EngineProfile.all) readings[profile] = tenths(temperatures[profile].celsius)
+    }
+
+    private fun coldness(profile: EngineProfile) = (temperatures[profile].coldness * 50).roundToInt() / 50f
+
+    private fun publishTemperatures() {
+        updateReadings()
+        outsideCelsius = store.loadWeather()
+        val coldness = coldness(controls.profile)
         if (coldness != controls.coldness) {
             controls = controls.copy(coldness = coldness)
             updateAudio()
@@ -363,7 +400,7 @@ class EngineViewModel(private val application: Application) {
         val sprint = status.drive?.sprint
         val result = sprint?.result
         if (result != null && result !== savedResult) {
-            store.saveSprint(sprint.key, result)
+            store.saveSprint(sprint.key, result, sprint.reaction)
             savedResult = result
         }
         val now = System.nanoTime()
@@ -371,7 +408,8 @@ class EngineViewModel(private val application: Application) {
             calmNanos = now
             calmStatus = status
             phoneStatus = phone.status
-            updateTemperature()
+            advanceTemperatures()
+            publishTemperatures()
             onChanged?.invoke()
         }
         if (previewUntilNanos != 0L && now > previewUntilNanos && !status.playing) {

@@ -58,6 +58,7 @@ class EngineProfile(
     val gearing: Gearing,
     val shift: ShiftCharacter,
     val vehicle: Vehicle,
+    val thermal: ThermalProfile,
     val inertia: Float = 1f,
     val brightness: Float = 1f,
     val pulseLength: Float = 1f,
@@ -88,6 +89,7 @@ class EngineProfile(
         /** Kreuzkurbelwelle, Zündfolge 1-8-4-3-6-5-7-2: Bänke L R R L R L L R. */
         val ClassicV8 = EngineProfile(
             id = "classic-v8",
+            thermal = ThermalProfile(nominal = 90f, capacityKJ = 100f, halfLifeMinutes = 77f),
             name = "V8 klassisch",
             idleRpm = 650f,
             redlineRpm = 6200f,
@@ -117,6 +119,7 @@ class EngineProfile(
         /** Flache Kurbelwelle: Die Bänke zünden streng abwechselnd, das klingt glatt und hell. */
         val SportV8 = EngineProfile(
             id = "sport-v8",
+            thermal = ThermalProfile(nominal = 95f, capacityKJ = 85f, halfLifeMinutes = 54f),
             name = "V8 Sport",
             idleRpm = 950f,
             redlineRpm = 8500f,
@@ -157,6 +160,7 @@ class EngineProfile(
          */
         val DieselPickup = EngineProfile(
             id = "diesel-pickup",
+            thermal = ThermalProfile(nominal = 85f, capacityKJ = 145f, halfLifeMinutes = 105f),
             name = "Diesel-Pickup",
             idleRpm = 650f,
             redlineRpm = 3200f,
@@ -201,6 +205,7 @@ class EngineProfile(
          */
         val RumbleV8 = EngineProfile(
             id = "rumble-v8",
+            thermal = ThermalProfile(nominal = 92f, capacityKJ = 110f, halfLifeMinutes = 83f),
             name = "V8 Grollen",
             idleRpm = 950f,
             redlineRpm = 6300f,
@@ -249,6 +254,7 @@ class EngineProfile(
          */
         val VTwin = EngineProfile(
             id = "v-twin",
+            thermal = ThermalProfile(nominal = 105f, capacityKJ = 48f, halfLifeMinutes = 32f),
             name = "V-Twin",
             idleRpm = 850f,
             redlineRpm = 5500f,
@@ -301,6 +307,7 @@ class EngineProfile(
         /** Frei erfundener Antrieb mit sechs Gängen, siehe [StarshipSynth]. */
         val Starship = EngineProfile(
             id = "starship",
+            thermal = ThermalProfile(nominal = 75f, capacityKJ = 68f, halfLifeMinutes = 16f),
             name = "Raumschiff",
             idleRpm = 1700f,
             redlineRpm = 10_000f,

@@ -22,6 +22,8 @@ Für Überarbeitungen der Oberfläche, auch durch andere. Aussehen, Anordnung un
 | Motor (Name, Leerlauf, Höchstdrehzahl, Gänge) | `model.controls.profile` | alle Motoren: `EngineProfile.all`; angezeigter Name: `stringResource(profile.label)` |
 | Verlauf der letzten 30 s | `model.history` | rund 10 Werte pro Sekunde |
 | Motortemperatur, Außentemperatur | `model.engineCelsius`, `model.outsideCelsius` | °C; außen **null**, wenn kein Abruf aus den letzten drei Stunden da ist. Dann zeigt „Fahren“ einen Strich, Antippen ruft `model.refreshOutside()` oder fragt nach dem Standort (`rememberLocationRequest`) |
+| Restwärme in der Motorliste | `model.temperatureOf(profile)` | In °C. `profile.thermal.state(celsius)` liefert den [Wärmezustand](temperatur.md) für Farbe und Vorlesetext. |
+| Sprint | `model.controls.sprintActive`, `model.sprintReading`, `model.sprintBest` | [Startampel, laufender Versuch und Referenzfahrt](sprint.md). Während der Challenge ersetzen Uhr und Aktionen die beiden Menüzeilen. |
 | Einheiten der Anzeige | `model.speedUnit`, `model.temperatureUnit` | Umrechnung nur über `Units.kt`, gerechnet wird in m/s und °C |
 | Fehler der Tonausgabe | `model.status.error` | Text oder null, muss sichtbar bleiben |
 

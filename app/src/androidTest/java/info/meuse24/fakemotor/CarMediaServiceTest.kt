@@ -16,7 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import info.meuse24.fakemotor.core.DriveMode
 import info.meuse24.fakemotor.core.EngineProfile
-import info.meuse24.fakemotor.core.EngineTemperature
+import info.meuse24.fakemotor.core.EngineTemperatures
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.After
@@ -234,21 +234,21 @@ class CarMediaServiceTest {
     /** Im Hintergrund rechnet bei stehendem Motor niemand mit, die Pause zählt trotzdem zum Auskühlen. */
     @Test
     fun engineCoolsDownWhileOff() {
-        val temperature = hidden(model, "temperature").get(model) as EngineTemperature
-        val before = temperature.celsius
-        val outside = temperature.outside
+        val temperatures = hidden(model, "temperatures").get(model) as EngineTemperatures
+        val temperature = temperatures[EngineProfile.VTwin]
+        val before = EngineProfile.all.associateWith { temperatures[it].celsius to temperatures[it].outside }
         try {
             onMain {
                 temperature.restore(90f, 20f)
-                hidden(model, "temperatureMillis").setLong(model, SystemClock.elapsedRealtime() - 5 * 3_600_000L)
+                hidden(model, "temperatureMillis").setLong(model, SystemClock.elapsedRealtime() - 128 * 60_000L)
             }
             start()
             assertEquals(25f, model.engineCelsius, 5f)
         } finally {
             onMain {
                 model.stopEngine()
-                temperature.restore(before, outside)
-                model.stopEngine()
+                for ((profile, state) in before) temperatures[profile].restore(state.first, state.second)
+                SettingsStore(context).saveTemperatures(temperatures)
             }
         }
     }

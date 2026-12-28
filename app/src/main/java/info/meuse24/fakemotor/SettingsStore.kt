@@ -8,9 +8,12 @@ import info.meuse24.fakemotor.core.DriveStyle
 import info.meuse24.fakemotor.core.EngineControls
 import info.meuse24.fakemotor.core.EngineProfile
 import info.meuse24.fakemotor.core.EngineTemperature
+import info.meuse24.fakemotor.core.EngineTemperatures
 import info.meuse24.fakemotor.core.SensorErrors
 import info.meuse24.fakemotor.core.SoundParameter
 import info.meuse24.fakemotor.core.SoundTuning
+
+data class SprintEntry(val ticks: Int, val date: Long, val reaction: Int? = null)
 
 /**
  * Speichert alle Einstellungen samt Klangreglern.
@@ -28,10 +31,40 @@ class SettingsStore(private val context: Context, private val filePrefix: String
         return times.takeIf { it.size == key.target + 1 && it.first() == 0 && it.last() > 0 }?.toIntArray()
     }
 
-    fun saveSprint(key: SprintKey, times: IntArray) {
+    fun history(key: SprintKey): List<SprintEntry> {
+        val raw = sprints.getString("top-${key.storageKey}", null)
+        // Vor Einführung der Historie wurde kein Datum gespeichert.
+        if (raw == null) return best(key)?.let { listOf(SprintEntry(it.last(), 0)) }.orEmpty()
+        return raw.lines().mapNotNull { line ->
+            val fields = line.split(',')
+            if (fields.size != 3) return@mapNotNull null
+            SprintEntry(fields[0].toIntOrNull() ?: return@mapNotNull null,
+                fields[1].toLongOrNull() ?: return@mapNotNull null, fields[2].toIntOrNull())
+        }
+    }
+
+    fun saveSprint(key: SprintKey, times: IntArray, reaction: Int? = null) {
         val old = best(key)
+        val top = (history(key) + SprintEntry(times.last(), System.currentTimeMillis(), reaction))
+            .sortedBy { it.ticks }.take(10)
+        val edit = sprints.edit()
         if (old == null || times.last() < old.last()) {
-            sprints.edit().putString(key.storageKey, times.joinToString(",")).apply()
+            edit.putString(key.storageKey, times.joinToString(","))
+        }
+        edit.putString("top-${key.storageKey}", top.joinToString("\n") {
+            "${it.ticks},${it.date},${it.reaction ?: ""}"
+        }).apply()
+    }
+
+    fun rankings(): Map<SprintKey, Int> = buildMap {
+        for ((id, raw) in sprints.all) {
+            if (raw !is String || !id.startsWith("v1-")) continue
+            val profile = EngineProfile.all.firstOrNull { id.startsWith("v1-${it.id}-") } ?: continue
+            val parts = id.removePrefix("v1-${profile.id}-").split('-')
+            val ps = parts.first().toFloatOrNull() ?: continue
+            val target = parts.getOrNull(1)?.toIntOrNull() ?: continue
+            val key = SprintKey(profile, ps, target, id.endsWith("-lights"))
+            if (key.storageKey == id) put(key, raw.substringAfterLast(',').toIntOrNull() ?: continue)
         }
     }
 
@@ -51,7 +84,7 @@ class SettingsStore(private val context: Context, private val filePrefix: String
             settings = DriveSettings(
                 powerPs = loadPower(profile),
                 style = prefs.enum("style", drive.style),
-                sprintEnabled = prefs.getBoolean("sprintEnabled", false),
+                sprintLights = prefs.getBoolean("sprintLights", false),
                 sprintTarget = prefs.getInt("sprintTarget", 150).coerceIn(10, 350),
                 manualShift = prefs.getBoolean("manualShift", drive.manualShift),
                 shiftStrength = prefs.getFloat("shiftStrength", drive.shiftStrength),
@@ -97,18 +130,32 @@ class SettingsStore(private val context: Context, private val filePrefix: String
         return if (age in 0..WEATHER_MAX_AGE_MILLIS) prefs.getFloat("weatherCelsius", 0f) else null
     }
 
-    /** Damit der Motor nach einem kurzen Halt noch warm ist, auch wenn die App beendet wurde. */
-    fun saveTemperature(temperature: EngineTemperature) = prefs.edit()
-        .putFloat("engineCelsius", temperature.celsius)
-        .putFloat("outsideCelsius", temperature.outside)
-        .putLong("temperatureMillis", System.currentTimeMillis())
-        .apply()
+    /** Alle Profile haben denselben Zeitstempel, da sie gemeinsam fortgeschrieben werden. */
+    fun saveTemperatures(temperatures: EngineTemperatures) {
+        val edit = prefs.edit().remove("engineCelsius")
+            .putFloat("outsideCelsius", temperatures[EngineProfile.ClassicV8].outside)
+            .putLong("temperatureMillis", System.currentTimeMillis())
+        for (profile in EngineProfile.all) {
+            edit.putFloat("engineCelsius-${profile.id}", temperatures[profile].celsius)
+        }
+        edit.apply()
+    }
 
-    /** Motortemperatur nach dem Auskühlen seit dem letzten Speichern. */
-    fun loadTemperature() = EngineTemperature().apply {
-        if (!prefs.contains("temperatureMillis")) return@apply
-        restore(prefs.getFloat("engineCelsius", celsius), prefs.getFloat("outsideCelsius", outside))
-        rest((System.currentTimeMillis() - prefs.getLong("temperatureMillis", 0)) / 1000f)
+    fun loadTemperatures(selected: EngineProfile): EngineTemperatures {
+        val weather = loadWeather()
+        val outside = prefs.getFloat("outsideCelsius", weather ?: EngineTemperature.ASSUMED_OUTSIDE)
+        val temperatures = EngineTemperatures(outside)
+        val legacy = prefs.contains("engineCelsius")
+        val elapsed = (System.currentTimeMillis() - prefs.getLong("temperatureMillis", System.currentTimeMillis()))
+            .coerceAtLeast(0L) / 1000f
+        for (profile in EngineProfile.all) {
+            val fallback = if (legacy && profile === selected) prefs.getFloat("engineCelsius", outside) else outside
+            temperatures[profile].restore(prefs.getFloat("engineCelsius-${profile.id}", fallback), outside)
+            temperatures[profile].rest(elapsed)
+        }
+        if (weather != null && weather != outside) temperatures.updateOutside(weather)
+        if (legacy) saveTemperatures(temperatures)
+        return temperatures
     }
 
     /** Jeder Motor hat seine eigene Leistung; null bedeutet Leistung ab Werk. */
@@ -129,7 +176,8 @@ class SettingsStore(private val context: Context, private val filePrefix: String
             .putFloat("volume", controls.volume)
             .putFloat("soundDelay", controls.soundDelaySeconds)
             .putString("style", drive.style.name)
-            .putBoolean("sprintEnabled", drive.sprintEnabled)
+            .remove("sprintEnabled")
+            .putBoolean("sprintLights", drive.sprintLights)
             .putInt("sprintTarget", drive.sprintTarget)
             .putBoolean("manualShift", drive.manualShift)
             .putFloat("shiftStrength", drive.shiftStrength)

@@ -63,10 +63,11 @@ fun SettingsScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
         ChoiceRow(DriveStyle.entries, settings.style, { style -> model.changeSettings { it.copy(style = style) } }) {
             Text(stringResource(it.label), maxLines = 1)
         }
-        SwitchRow(stringResource(R.string.manual_shift), settings.manualShift) { on ->
-            model.changeSettings { it.copy(manualShift = on, sprintEnabled = on && it.sprintEnabled) }
+        if (!model.controls.sprintActive) {
+            SwitchRow(stringResource(R.string.manual_shift), settings.manualShift) { on ->
+                model.changeSettings { it.copy(manualShift = on) }
+            }
         }
-        SprintSettings(model)
         LabeledSlider(stringResource(R.string.shift_strength), percent(settings.shiftStrength), settings.shiftStrength, onFinished = model::previewShift) { v ->
             model.changeSettings { it.copy(shiftStrength = v) }
         }
@@ -76,6 +77,10 @@ fun SettingsScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
         ) { v ->
             model.changeSettings { it.copy(shiftSound = v) }
         }
+
+        Section(stringResource(R.string.sprint_on))
+        Text(stringResource(R.string.sprint_hint), style = MaterialTheme.typography.bodySmall)
+        SprintSettings(model)
 
         Section(stringResource(R.string.section_reaction))
         LabeledSlider(stringResource(R.string.response), percent(settings.response), settings.response) { v ->
@@ -128,7 +133,7 @@ fun SettingsScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun <T> ChoiceRow(
+internal fun <T> ChoiceRow(
     options: List<T>, selected: T, onSelect: (T) -> Unit, showCheck: Boolean = true, label: @Composable (T) -> Unit,
 ) {
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -172,27 +177,20 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
 }
 
 @Composable
-private fun SprintSettings(model: EngineViewModel) {
+internal fun SprintSettings(model: EngineViewModel) {
     val controls = model.controls
     val settings = controls.settings
-    SwitchRow(stringResource(R.string.sprint_on), settings.sprintEnabled) { on ->
-        model.change {
-            it.copy(
-                settings = settings.copy(sprintEnabled = on, manualShift = on || settings.manualShift),
-                scenario = if (on) null else it.scenario,
-            )
-        }
-    }
-    val key = controls.sprintKey ?: return
-    Text(stringResource(R.string.sprint_hint), style = MaterialTheme.typography.bodySmall)
+    val key = controls.sprintKey ?: controls.configuredSprint()
+    val stored = remember(key, controls.sprintActive, model.sprintBest) { model.configuredBest()?.last() }
     val limit = key.profile.sprintLimit(key.ps)
-    val best = model.sprintReading?.result?.last()?.let { minOf(it, model.sprintBest?.last() ?: it) }
-        ?: model.sprintBest?.last()
+    val best = model.sprintReading?.result?.last()?.let { minOf(it, stored ?: it) } ?: stored
     Text("${sprintClass(key)} · ${ps(key.ps)} · ${stringResource(R.string.sprint_best)} ${best?.let(::sprintTime) ?: "—"}")
     if (model.sprintLocked) {
         Text("0–${key.target} km/h")
         return
     }
+    StartChoice(settings.sprintLights) { lights -> model.changeSettings { it.copy(sprintLights = lights) } }
+    if (settings.sprintLights) Text(stringResource(R.string.lights_help), style = MaterialTheme.typography.bodySmall)
     fun target(kmh: Int) = model.changeSettings { it.copy(sprintTarget = kmh) }
     val presets = listOf(80, 100, 150, 200).filter { it <= limit }
     if (presets.isNotEmpty()) ChoiceRow(presets, key.target, ::target, showCheck = false) { Text("$it") }
