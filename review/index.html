@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>M24 FakeMotor 0.9 | Foreground services</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b0c;color:#f8fafc;font:16px/1.55 system-ui,sans-serif}
+main{width:min(92%,860px);margin:auto;min-height:100svh;display:flex;align-items:center;justify-content:center;gap:7%;padding:28px 0}
+section{max-width:435px}
+strong,a{color:#c0fa25}
+strong{font-weight:850;font-style:italic;letter-spacing:.04em}
+h1{font-size:clamp(34px,5vw,54px);line-height:1.04;letter-spacing:-.04em;margin:16px 0}
+p,li{color:#c4c6c8}
+ul{list-style:none;padding:0;margin:24px 0}
+li{padding:10px 0;border-top:1px solid #303234;display:flex;gap:14px}
+time{font-variant-numeric:tabular-nums;color:#fff}
+video{display:block;width:min(34vw,33vh,340px);aspect-ratio:9/22;border-radius:12px;background:black}
+@media(max-width:720px){main{flex-direction:column;gap:18px}video{width:min(88vw,29svh)}section{display:contents}h1,p{margin:0;text-align:center}video{order:1}ul,a{order:2}ul{margin:0}}
+</style>
+</head>
+<body>
+<main>
+<section>
+<strong>M24 FAKEMOTOR / 0.9</strong>
+<h1>Foreground services</h1>
+<p>Android emulator with simulated GPS and location permission already granted. Turn on sound to hear the engine respond to speed changes.</p>
+<ul>
+<li><time>0:03</time> Select Live and start the engine.</li>
+<li><time>0:10</time> GPS speed controls the engine sound.</li>
+<li><time>0:18</time> Audio continues on the home screen.</li>
+<li><time>0:23</time> Open the notification and stop the engine.</li>
+</ul>
+<a href="foreground.mp4">Open video directly (MP4, 1.9 MB)</a>
+</section>
+<video aria-label="FakeMotor location and media playback demonstration" src="foreground.mp4" controls playsinline preload="auto"></video>
+</main>
+</body>
+</html>
