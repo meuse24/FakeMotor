@@ -129,7 +129,7 @@
 
     <!-- Bildschirm „Setup“ -->
     <string name="section_engine">Engine</string>
-    <string name="theme_song">Theme song when engine is off</string>
+    <string name="theme_song">Music when engine is off</string>
     <string name="section_units">Units</string>
     <string name="section_gearbox">Gearbox</string>
     <string name="manual_shift">Shift manually</string>
@@ -220,7 +220,7 @@
     <string name="feature_scope_title">A look under the hood</string>
     <string name="feature_scope">Diagnostics plots speed, acceleration, engine speed, load and gear over the last 30 seconds, live.</string>
     <string name="feature_free_title">No account, no ads</string>
-    <string name="feature_free">Just start it. And while the engine is off, its very own theme song plays.</string>
+    <string name="feature_free">With the engine off, you can hear the theme song or the dedicated Sprint music.</string>
     <string name="info_sensors">Real sensors, real physics</string>
     <string name="sensor_fusion_title">Three sensors, one driving feel</string>
     <string name="sensor_fusion">In “Live”, GPS, accelerometer and gyroscope merge into a single picture of your drive. GPS alone would be too slow and too late. The motion sensors deliver about 50 readings per second, so the engine follows your right foot much faster.</string>
@@ -260,11 +260,11 @@
     <string name="guide_record">“Record route and sensors” saves the real drive, including the route driven, on the phone. It is off by default.</string>
     <string name="guide_sound_title">Adjust the sound</string>
     <string name="guide_sound" formatted="false">All sliders under “Sound” take effect immediately. “All to 100 %” restores the engine’s own sound.</string>
-    <string name="guide_song_title">Theme song</string>
-    <string name="guide_song">It plays while the engine is off and the phone is not connected to Android Auto. You can turn it off under “Setup”.</string>
+    <string name="guide_song_title">Theme and Sprint music</string>
+    <string name="guide_song">Selecting Sprint stops the engine. “Me Versus Me” loops until you start the engine, then fades out. Elsewhere, “Zero Cylinders, Full Throttle” plays while the engine is off. Use “Music when engine is off” in Setup to control both songs. Music stays off while connected to Android Auto.</string>
     <string name="info_safety">Set everything up before driving; on the road only a passenger should operate the app. Warning signals must remain audible.</string>
     <string name="info_credits">Vibe-coded with Claude Code (Anthropic) and Codex (OpenAI).</string>
-    <string name="info_song_credit">Theme song created with Suno.</string>
+    <string name="info_song_credit">“Zero Cylinders, Full Throttle” and “Me Versus Me” were created with Suno.</string>
     <string name="info_weather_credit">Weather data by Open-Meteo.com (CC BY 4.0).</string>
     <string name="info_guide">Quick guide</string>
     <string name="info_privacy">Privacy policy</string>

@@ -8,6 +8,8 @@ Android-App, die künstlichen Motorklang in Echtzeit erzeugt: V8 klassisch, V8 S
 
 Wie schnell schaffst du 0–150 km/h? Tippe unter **Fahren** auf **🏁 Sprint**. Die Stoppuhr ersetzt die beiden Menüzeilen. Tippe vor dem Start auf das Zieltempo oder öffne **Setup → Sprint Challenge**. Wähle 80, 100, 150 oder 200 km/h oder stelle das Ziel in 5-km/h-Schritten ein. Die Auswahl hängt von Motor und Leistung ab.
 
+Beim Wechsel zu Sprint stoppt der Motor. **„Ich gegen mich“** läuft in Schleife, auf Englisch **„Me Versus Me“**. Beim Motorstart blendet der Song aus. Unter **Setup → Musik bei Motor aus** kannst du Sprint-Musik und Titelsong gemeinsam abschalten. [Songtexte und Audioformat](docs/sprint-song.md)
+
 1. Starte den Motor im Simulator. Im Leerlauf **N** kannst du bereits Gas geben.
 2. Drücke **+** für den ersten Gang. Jetzt läuft die Uhr. Schalte vor dem Drehzahlbegrenzer hoch.
 3. Am Ziel bleibt die Zeit stehen. Tippe auf **Auswertung** für die Geschwindigkeitskurven, Zwischenzeiten und Schaltpunkte oder auf **Nochmal** für einen Start aus dem Stand. Der Motor läuft weiter.
@@ -100,8 +102,8 @@ Die Aufzeichnung enthält eine Zeile je Messwert, die Spalten stehen am Anfang d
 
 ## Credits
 
-© 2026 MEUSE24 Günther Meusburger. Entwickelt mit Claude Code (Anthropic) und Codex (OpenAI). Titelsong „Null Zylinder, voll Karacho“ erstellt mit Suno. Wetterdaten von [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0), kostenlos nur für nicht kommerzielle Nutzung.
+© 2026 MEUSE24 Günther Meusburger. Entwickelt mit Claude Code (Anthropic) und Codex (OpenAI). Titelsong „Null Zylinder, voll Karacho“ und Sprint-Song „Ich gegen mich“ samt englischen Fassungen erstellt mit Suno. Wetterdaten von [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0), kostenlos nur für nicht kommerzielle Nutzung.
 
 ## Lizenz
 
-[MIT](LICENSE). Ausgenommen ist der mit Suno erstellte Titelsong (`theme_song.ogg`, auch in den Promo-Videos). Wetterdaten: [Open-Meteo](https://open-meteo.com), CC BY 4.0.
+[MIT](LICENSE). Ausgenommen sind die mit Suno erstellten Songs (`theme_song.ogg` und `sprint_song.ogg` in beiden Sprachen, auch in den Promo-Videos). Wetterdaten: [Open-Meteo](https://open-meteo.com), CC BY 4.0.

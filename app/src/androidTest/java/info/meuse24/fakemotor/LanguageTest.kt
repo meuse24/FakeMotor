@@ -1,15 +1,18 @@
 package info.meuse24.fakemotor
 
 import android.content.res.Configuration
+import android.media.MediaPlayer
+import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Deutsch bekommt deutsche Texte und den deutschen Titelsong, jede andere Sprache die englischen. */
+/** Android wählt Texte und beide Musikstücke gemeinsam nach Sprache aus. */
 @RunWith(AndroidJUnit4::class)
 class LanguageTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -19,7 +22,31 @@ class LanguageTest {
     ).resources
 
     private fun content(language: String) = with(resources(language)) {
-        getString(R.string.engine_start) to openRawResourceFd(R.raw.theme_song).use { it.length }
+        Triple(
+            getString(R.string.engine_start),
+            openRawResourceFd(R.raw.theme_song).use { it.length },
+            openRawResourceFd(R.raw.sprint_song).use { it.length },
+        )
+    }
+
+    @Test
+    fun bothSprintTracksLoop() {
+        for ((language, duration) in listOf("de-DE" to 59537, "en-US" to 64060)) {
+            val player = MediaPlayer()
+            try {
+                resources(language).openRawResourceFd(R.raw.sprint_song).use { player.setDataSource(it) }
+                player.prepare()
+                assertEquals(language, duration.toDouble(), player.duration.toDouble(), 100.0)
+                player.setVolume(0f, 0f)
+                player.isLooping = true
+                player.seekTo(duration - 800L, MediaPlayer.SEEK_CLOSEST)
+                player.start()
+                SystemClock.sleep(1800)
+                assertTrue(language, player.isPlaying && player.currentPosition in 1..4000)
+            } finally {
+                player.release()
+            }
+        }
     }
 
     @Test
@@ -29,6 +56,9 @@ class LanguageTest {
         assertEquals("Motor starten", german.first)
         assertEquals("Start engine", english.first)
         assertNotEquals("Titelsongs", german.second, english.second)
+        assertNotEquals("Sprint-Songs", german.third, english.third)
+        assertNotEquals("Deutsch", german.second, german.third)
+        assertNotEquals("Englisch", english.second, english.third)
         for (language in listOf("de-AT", "de-CH")) assertEquals(language, german, content(language))
         for (language in listOf("en-GB", "fr-FR", "it-IT", "ar")) assertEquals(language, english, content(language))
     }

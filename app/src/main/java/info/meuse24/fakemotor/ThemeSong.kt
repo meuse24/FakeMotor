@@ -37,7 +37,9 @@ class ThemeSong(private val context: Context, private val scope: CoroutineScope)
     private var volume = 0f
     private var output = OutputChoice.SPEAKER
     private var wanted = false
-    private var on = false
+    private var track = R.raw.theme_song
+    private var targetTrack: Int? = null
+    private val songs = mutableMapOf<Int, MediaPlayer>()
 
     /** Musik einer anderen App oder ein Anruf hat Vorrang. */
     private var yielding = false
@@ -47,7 +49,8 @@ class ThemeSong(private val context: Context, private val scope: CoroutineScope)
         yielding = !engineSounding && player?.isPlaying != true && audioManager.isMusicActive
     }
 
-    fun update(wanted: Boolean, volume: Float, output: OutputChoice) {
+    fun update(wanted: Boolean, volume: Float, output: OutputChoice, sprint: Boolean) {
+        track = if (sprint) R.raw.sprint_song else R.raw.theme_song
         this.wanted = wanted
         if (volume != this.volume) {
             this.volume = volume
@@ -70,18 +73,28 @@ class ThemeSong(private val context: Context, private val scope: CoroutineScope)
     }
 
     private fun refresh() {
-        val target = wanted && !yielding
-        if (target == on) return
-        on = target
+        val target = track.takeIf { wanted && !yielding }
+        if (target == targetTrack) return
+        targetTrack = target
         val previous = fade
         fade = scope.launch {
             previous?.cancelAndJoin()
-            if (target) fadeIn() else fadeOut()
+            if (target == null) {
+                fadeOut()
+            } else {
+                if (player != null && player !== songs[target]) {
+                    fadeTo(0f, FADE_OUT_MILLIS)
+                    player?.pause()
+                }
+                fadeIn(target)
+            }
         }
     }
 
-    private suspend fun fadeIn() {
-        val song = player ?: load() ?: return
+    private suspend fun fadeIn(resource: Int) {
+        val song = songs[resource] ?: load(resource) ?: return
+        if (targetTrack != resource) return
+        player = song
         if (audioManager.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
         applyOutput()
         applyVolume()
@@ -105,12 +118,12 @@ class ThemeSong(private val context: Context, private val scope: CoroutineScope)
         }
     }
 
-    private suspend fun load(): MediaPlayer? = withContext(NonCancellable) {
+    private suspend fun load(resource: Int): MediaPlayer? = withContext(NonCancellable) {
         val loaded = withContext(Dispatchers.IO) {
             val song = MediaPlayer()
             try {
                 song.setAudioAttributes(attributes)
-                context.resources.openRawResourceFd(R.raw.theme_song).use { song.setDataSource(it) }
+                context.resources.openRawResourceFd(resource).use { song.setDataSource(it) }
                 song.isLooping = true
                 song.prepare()
                 song
@@ -120,7 +133,7 @@ class ThemeSong(private val context: Context, private val scope: CoroutineScope)
                 null
             }
         }
-        loaded.also { player = it }
+        loaded?.also { songs[resource] = it }
     }
 
     private fun applyVolume() {

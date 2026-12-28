@@ -81,6 +81,7 @@ private fun FakeMotorApp(model: EngineViewModel) {
     MaterialTheme(colorScheme = colors) {
         var screen by rememberSaveable { mutableStateOf(Screen.DRIVE) }
         var splash by rememberSaveable { mutableStateOf(true) }
+        LaunchedEffect(model, screen) { model.showDriveScreen(screen == Screen.DRIVE) }
         LaunchedEffect(model) {
             while (true) withFrameNanos { model.refreshStatus() }
         }

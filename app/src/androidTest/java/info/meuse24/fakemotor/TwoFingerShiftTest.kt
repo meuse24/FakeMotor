@@ -75,6 +75,53 @@ class TwoFingerShiftTest {
     }
 
     @Test
+    fun sprintStopsEngineAndPlaysMusicUntilRestart() {
+        val previous = model.themeSong
+        val song = hidden(model, "song").get(model)!!
+        fun musicMatches(playing: Boolean): Boolean {
+            var matches = false
+            onMain {
+                val player = hidden(song, "player").get(song) as? android.media.MediaPlayer
+                matches = player != null && player.isLooping && player.isPlaying == playing &&
+                    hidden(song, "track").getInt(song) == R.raw.sprint_song
+            }
+            return matches
+        }
+        try {
+            onMain { model.changeThemeSong(true) }
+            tap(find(text(R.string.engine_start))!!)
+            await("Motor läuft") { model.status.rpm > 300f }
+            tap(find(text(R.string.sprint_tab))!!)
+            await("Sprint stoppt den Motor") { model.controls.sprintActive && !model.controls.ignitionOn && !model.status.playing }
+            await("Menümusik") { musicMatches(true) }
+            onMain {
+                val player = hidden(song, "player").get(song) as android.media.MediaPlayer
+                assertTrue("Sprint-Song statt Titelsong", player.duration in 59_000..65_000)
+                player.seekTo(player.duration - 1500L, android.media.MediaPlayer.SEEK_CLOSEST)
+            }
+            fun position(): Int {
+                var value = -1
+                onMain {
+                    val player = hidden(song, "player").get(song) as android.media.MediaPlayer
+                    if (player.isPlaying) value = player.currentPosition
+                }
+                return value
+            }
+            await("Sprint-Song vor dem Loop-Ende") { position() > 55_000 }
+            await("Sprint-Song läuft in Schleife") { position() in 1..4000 }
+            tap(find(text(R.string.engine_start))!!)
+            await("Musik endet beim Motorstart") { model.status.rpm > 300f && musicMatches(false) }
+            tap(find(text(R.string.sprint_exit))!!)
+            await("Beim Verlassen läuft der Motor weiter") { !model.controls.sprintActive && model.controls.ignitionOn }
+        } finally {
+            onMain {
+                model.selectSprint(false)
+                model.changeThemeSong(previous)
+            }
+        }
+    }
+
+    @Test
     fun lightsRejectEarlyShiftAndMeasureReaction() {
         val model = (context.applicationContext as FakeMotorApplication).model
         val before = model.controls.settings

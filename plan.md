@@ -264,7 +264,9 @@ Rechenbeispiel: 50 km/h im 5. Gang ergeben rund 1.760 U/min.
 2. **V8 Sport**: hochdrehend bis etwa 8.500 U/min, heller Klang (Richtung italienischer Sportwagen)
 3. **Diesel-Pickup**: Reihensechszylinder, niedrige Drehzahl, Nageln und Turbopfeifen (Richtung schwerer US-Pickup)
 
-### 4.5 Titelsong
+### 4.5 Titel- und Sprint-Musik
+
+- Die Sprintansicht nutzt `sprint_song.ogg` in Deutsch und Englisch. Beim Wechsel in den Sprint stoppt der Motor. Die Musik endet mit dem Motorstart. Beide Musikstücke behalten ihre eigene Wiedergabeposition. [Vorlagen und Kodierung](docs/sprint-song.md)
 
 - `ThemeSong` spielt `theme_song.ogg` (deutsch aus `res/raw-de`, sonst englisch aus `res/raw`) mit dem `MediaPlayer`, getrennt vom Motorklang. Einblenden 0,5 s, Ausblenden 0,3 s. Nach einer Pause geht es an derselben Stelle weiter.
 - Er folgt dem Regler „Lautstärke“ und der gewählten Tonausgabe (diese erst ab Android 9).
@@ -309,7 +311,7 @@ Zehn Schieberegler zum Experimentieren, jeweils 0–200 %, 100 % ist der Klang d
 | Klang | Lautstärke | 0–100 % | 60 % |
 | Klang | Tonausgabe | Handylautsprecher / Bluetooth / Kabel | Handylautsprecher |
 | Klang | Knallen im Schub | Regler „Schubgurgeln“ im Bildschirm „Klang“, 0–200 % | 100 % |
-| Klang | Titelsong bei Motor aus | an/aus | an |
+| Klang | Musik bei Motor aus | an/aus | an |
 | Einheiten | Tempo | km/h / mph | km/h |
 | Einheiten | Temperatur | °C / °F | °C |
 | Getriebe | Fahrstil | Komfort / Normal / Sport | Normal |

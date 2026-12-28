@@ -2,6 +2,8 @@
 
 ## Ablauf
 
+Beim Wechsel in den Sprint schaltet die App den Motor aus und setzt Gas und Bremse zurück. Bei eingeschalteter Menü-Musik läuft der [Sprint-Song](sprint-song.md) in Schleife. Der Motorstart blendet ihn aus. **Nochmal** setzt nur den Versuch zurück und lässt den Motor laufen.
+
 Über **Fahren → 🏁 Sprint** wechselt die App aus jeder Betriebsart zum Selbstfahren im Simulator. Die Sprintanzeige ersetzt die Betriebsarten und die Auswahl für Fahrt und Schaltung. Im Querformat stehen Uhr und Aktionen in den beiden bisherigen Menüpositionen. Vor dem Start öffnet ein Tipp auf das Zieltempo dieselben Einstellungen wie **Setup → Sprint Challenge**.
 
 Im Sprint erzwingt `EngineControls.driveSettings` die Handschaltung, während `settings.manualShift` die normale Getriebewahl behält. **×** beendet den Sprint und bringt die Simulator-Menüs mit dieser Getriebewahl zurück. Die App speichert das Ziel und die Rekorde. Nach einem Kaltstart öffnet sich der normale Simulator.

@@ -128,7 +128,7 @@
 
     <!-- Bildschirm „Setup“ -->
     <string name="section_engine">Motor</string>
-    <string name="theme_song">Titelsong bei Motor aus</string>
+    <string name="theme_song">Musik bei Motor aus</string>
     <string name="section_units">Einheiten</string>
     <string name="section_gearbox">Getriebe</string>
     <string name="manual_shift">Von Hand schalten</string>
@@ -219,7 +219,7 @@
     <string name="feature_scope_title">Blick unter die Haube</string>
     <string name="feature_scope">Die Diagnose zeichnet Tempo, Beschleunigung, Drehzahl, Last und Gang der letzten 30 Sekunden live auf.</string>
     <string name="feature_free_title">Ohne Konto und Werbung</string>
-    <string name="feature_free">Einfach starten. Und solange der Motor aus ist, läuft der eigene Titelsong.</string>
+    <string name="feature_free">Bei abgestelltem Motor hörst du den Titelsong oder die eigene Sprint-Musik.</string>
     <string name="info_sensors">Echte Sensoren, echte Physik</string>
     <string name="sensor_fusion_title">Drei Sensoren, ein Fahrgefühl</string>
     <string name="sensor_fusion">In „Live“ verschmelzen GPS, Beschleunigungssensor und Gyroskop zu einem Bild deiner Fahrt. GPS allein käme zu selten und zu spät. Die Bewegungssensoren liefern rund 50 Werte pro Sekunde, so folgt der Motor deinem Gasfuß viel schneller.</string>
@@ -259,11 +259,11 @@
     <string name="guide_record">„Weg und Sensoren aufzeichnen“ speichert die echte Fahrt samt gefahrenem Weg auf dem Handy. Ab Werk ist das aus.</string>
     <string name="guide_sound_title">Klang anpassen</string>
     <string name="guide_sound" formatted="false">Unter „Klang“ wirken alle Regler sofort. „Alles auf 100 %“ stellt den Klang des Motors wieder her.</string>
-    <string name="guide_song_title">Titelsong</string>
-    <string name="guide_song">Er läuft, solange der Motor aus und das Handy nicht mit Android Auto verbunden ist. Abschalten lässt er sich unter „Setup“.</string>
+    <string name="guide_song_title">Titel- und Sprint-Musik</string>
+    <string name="guide_song">Beim Wechsel zu „Sprint“ stoppt der Motor. „Ich gegen mich“ läuft in Schleife, bis du den Motor startest. Dann blendet die Musik aus. Außerhalb der Sprintansicht hörst du bei abgestelltem Motor „Null Zylinder, voll Karacho“. Unter „Setup“ schaltet „Musik bei Motor aus“ beide Songs ein oder aus. Bei Android Auto bleibt die Musik aus.</string>
     <string name="info_safety">Vor der Fahrt einstellen, unterwegs nur als Beifahrer bedienen. Warnsignale müssen hörbar bleiben.</string>
     <string name="info_credits">Entwickelt im Vibe-Coding mit Claude Code (Anthropic) und Codex (OpenAI).</string>
-    <string name="info_song_credit">Titelsong erstellt mit Suno.</string>
+    <string name="info_song_credit">„Null Zylinder, voll Karacho“ und „Ich gegen mich“ wurden mit Suno erstellt.</string>
     <string name="info_weather_credit">Wetterdaten von Open-Meteo.com (CC BY 4.0).</string>
     <string name="info_guide">Kurzanleitung</string>
     <string name="info_privacy">Datenschutzerklärung</string>

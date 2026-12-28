@@ -63,6 +63,7 @@ class EngineViewModel(private val application: Application) {
     fun selectSprint(enabled: Boolean) = change {
         it.copy(
             mode = DriveMode.DRIVE, scenario = null, pedal = 0f, brake = 0f,
+            ignitionOn = it.ignitionOn && !enabled,
             settings = it.settings.copy(sprintEnabled = enabled),
             sprintRestart = it.sprintRestart + 1,
         )
@@ -328,8 +329,16 @@ class EngineViewModel(private val application: Application) {
         }
     }
 
+    private var driveVisible = true
+
+    fun showDriveScreen(visible: Boolean) {
+        driveVisible = visible
+        updateSong()
+    }
+
     private fun updateSong() = song.update(
         themeSong && foreground && !carConnected && !controls.ignitionOn && previewUntilNanos == 0L, controls.volume, output,
+        sprint = driveVisible && controls.sprintActive,
     )
 
     /** Jeder Motor behält seine eigenen Klangregler. */
