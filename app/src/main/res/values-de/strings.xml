@@ -280,7 +280,7 @@
     <string name="sprint_hint">Unter „Fahren“ auf „🏁 Sprint“ tippen. Die Uhr startet beim Einlegen des ersten Gangs.</string>
     <string name="sprint_locked">Motor, Leistung und Ziel im Sprint gesperrt</string>
     <string name="sprint_target">Zielgeschwindigkeit</string>
-    <string name="sprint_limit">Für diese Einstellung auf %1$d km/h begrenzt. Gespeichertes Ziel %2$d km/h.</string>
+    <string name="sprint_limit">Für diese Einstellung auf %1$d %3$s begrenzt. Gespeichertes Ziel %2$d %3$s.</string>
     <string name="sprint_stock">SERIE</string>
     <string name="sprint_best">Bestzeit</string>
     <string name="sprint_record">Neuer Rekord!</string>

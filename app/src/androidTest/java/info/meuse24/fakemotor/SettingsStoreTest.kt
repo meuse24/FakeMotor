@@ -24,6 +24,7 @@ class SettingsStoreTest {
 
     /** Jeder Aufruf liest neu, wie nach einem Neustart. */
     private fun store() = SettingsStore(context, PREFIX)
+    private fun sprints() = SprintStore(context, PREFIX)
 
     @Before
     @After
@@ -81,6 +82,26 @@ class SettingsStoreTest {
     }
 
     @Test
+    fun sprintUnitsKeepSeparateTargetsAndRecords() {
+        val metric = EngineControls(settings = DriveSettings(sprintTarget = 100, sprintLights = true))
+        store().save(metric, OutputChoice.SPEAKER)
+        assertEquals(100, store().loadSprintTarget(SpeedUnit.MPH))
+        val imperial = metric.copy(settings = metric.settings.copy(speedUnit = SpeedUnit.MPH, sprintTarget = 65))
+        store().save(imperial, OutputChoice.SPEAKER)
+        assertEquals(65, store().loadControls().settings.sprintTarget)
+        assertEquals(100, store().loadSprintTarget(SpeedUnit.KMH))
+
+        val kmh = metric.configuredSprint()
+        val mph = kmh.copy(unit = SpeedUnit.MPH)
+        sprints().save(kmh, IntArray(101) { it * 5 })
+        assertNull(sprints().best(mph))
+        sprints().save(mph, IntArray(101) { it * 9 })
+        assertEquals(500, sprints().history(kmh).single().ticks)
+        assertEquals(900, sprints().history(mph).single().ticks)
+        assertEquals(mapOf(kmh to 500, mph to 900), sprints().rankings())
+    }
+
+    @Test
     fun sprintRecordsSurvivePowerChanges() {
         val controls = EngineControls(settings = DriveSettings(manualShift = true, sprintEnabled = true, sprintTarget = 100))
         val stock = controls.sprintKey!!
@@ -88,12 +109,12 @@ class SettingsStoreTest {
         store().save(controls, OutputChoice.SPEAKER)
         assertNull(store().loadControls().sprintKey)
         assertEquals(stock, store().loadControls().configuredSprint())
-        store().saveSprint(stock, IntArray(101) { it * 5 })
-        assertNull(store().best(tuned))
-        store().saveSprint(tuned, IntArray(101) { it * 3 })
-        store().saveSprint(stock, IntArray(101) { it * 6 })
-        assertEquals(500, store().best(stock)!!.last())
-        assertEquals(300, store().best(tuned)!!.last())
+        sprints().save(stock, IntArray(101) { it * 5 })
+        assertNull(sprints().best(tuned))
+        sprints().save(tuned, IntArray(101) { it * 3 })
+        sprints().save(stock, IntArray(101) { it * 6 })
+        assertEquals(500, sprints().best(stock)!!.last())
+        assertEquals(300, sprints().best(tuned)!!.last())
     }
 
     @Test
@@ -103,12 +124,12 @@ class SettingsStoreTest {
         val prefs = context.getSharedPreferences(PREFIX + "sprints", Context.MODE_PRIVATE)
         fun times(scale: Int) = IntArray(key.target + 1) { it * scale }
         prefs.edit().putString(key.storageKey, times(5).joinToString(",")).commit()
-        assertEquals(0L, store().history(key).single().date)
-        for (scale in 20 downTo 6) store().saveSprint(key, times(scale))
-        store().saveSprint(lights, times(4), 26)
-        assertEquals((5..14).map { it * key.target }, store().history(key).map { it.ticks })
-        assertEquals(26, store().history(lights).single().reaction)
-        assertEquals(mapOf(key to 750, lights to 600), store().rankings())
+        assertEquals(0L, sprints().history(key).single().date)
+        for (scale in 20 downTo 6) sprints().save(key, times(scale))
+        sprints().save(lights, times(4), 26)
+        assertEquals((5..14).map { it * key.target }, sprints().history(key).map { it.ticks })
+        assertEquals(26, sprints().history(lights).single().reaction)
+        assertEquals(mapOf(key to 750, lights to 600), sprints().rankings())
     }
 
     @Test
@@ -118,6 +139,7 @@ class SettingsStoreTest {
             volume = 0.3f,
             soundDelaySeconds = 0.2f,
             settings = DriveSettings(
+                speedUnit = SpeedUnit.MPH,
                 style = DriveStyle.SPORT, manualShift = true, powerPs = 750f, shiftStrength = 0.9f,
                 shiftSound = 1.4f, response = 0.1f, brakeThreshold = -2.5f,
                 sensorErrors = SensorErrors(1.5f, 1.2f, 0.7f, gpsEnabled = false),
@@ -126,7 +148,6 @@ class SettingsStoreTest {
         store().save(changed, OutputChoice.WIRED)
         store().saveThemeSong(false)
         store().saveRecordDrives(true)
-        store().saveSpeedUnit(SpeedUnit.MPH)
         store().saveTemperatureUnit(TemperatureUnit.FAHRENHEIT)
         store().saveWeather(-3.5f)
         val loaded = store().loadControls()

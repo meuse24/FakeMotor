@@ -1,9 +1,16 @@
 package info.meuse24.fakemotor.core
 
 /** Bei Änderungen der Sprintphysik die Version erhöhen. Alte Zeiten bleiben gespeichert. */
-data class SprintKey(val profile: EngineProfile, val ps: Float, val target: Int, val lights: Boolean = false) {
+data class SprintKey(
+    val profile: EngineProfile,
+    val ps: Float,
+    val target: Int,
+    val lights: Boolean = false,
+    val unit: SpeedUnit = SpeedUnit.KMH,
+) {
     val stock get() = ps == profile.vehicle.powerPs
-    val storageKey get() = "v1-${profile.id}-$ps-$target" + if (lights) "-lights" else ""
+    val storageKey get() = "v1-${profile.id}-$ps-$target" + (if (unit == SpeedUnit.MPH) "-mph" else "") +
+        if (lights) "-lights" else ""
 }
 
 data class SprintShift(val from: Int, val to: Int, val rpm: Int, val limited: Boolean)
@@ -40,17 +47,19 @@ fun ghostSpeed(times: IntArray, ticks: Int): Int {
 private fun outputAt(ratio: Float) = (0.32f + 0.8f * ratio).coerceAtMost(1f)
 
 // Nur Ziele mit Zugkraftreserve anbieten, auch bei stark reduzierter Leistung.
-fun EngineProfile.sprintLimit(ps: Float): Int {
-    for (kmh in vehicle.topSpeedKmh.toInt() - 5 downTo 10 step 5) {
-        val speed = kmh / 3.6f
+fun EngineProfile.sprintLimit(ps: Float, unit: SpeedUnit = SpeedUnit.KMH): Int {
+    val maxKmh = vehicle.topSpeedKmh.toInt() - 5
+    val maximum = if (unit == SpeedUnit.KMH) maxKmh else (maxKmh / 1.609344).toInt()
+    for (target in maximum / 5 * 5 downTo 10 step 5) {
+        val speed = unit.metersPerSecond(target)
         val gear = (1..gearing.ratios.size).firstOrNull { gearing.rpm(speed, it) < redlineRpm * .98f } ?: continue
         val output = outputAt(gearing.rpm(speed, gear) / redlineRpm)
-        if (vehicle.availableAcceleration(speed, ps) * output * vehicle.topSpeedFactor(speed) > VirtualCar.roadLoad(speed) + .05f) return kmh
+        if (vehicle.availableAcceleration(speed, ps) * output * vehicle.topSpeedFactor(speed) > VirtualCar.roadLoad(speed) + .05f) return target
     }
     return 5
 }
 
-/** Ein Versuch. 1 Tick = 1 Simulationsschritt = 10 ms. Zeiten je vollem km/h. */
+/** Ein Versuch. 1 Tick = 1 Simulationsschritt = 10 ms. Zeiten pro ganzem km/h bzw. mph. */
 class SprintChallenge(val key: SprintKey, val restart: Int) {
     private val splits = IntArray(key.target + 1)
     private var ticks = 0
@@ -113,7 +122,7 @@ class SprintChallenge(val key: SprintKey, val restart: Int) {
         if (phase == StartPhase.GO) ticks++
         if (!started || finished) return
         ticks++
-        while (reached < key.target && speed >= (reached + 1) / 3.6f) splits[++reached] = ticks
+        while (reached < key.target && speed >= key.unit.metersPerSecond(reached + 1)) splits[++reached] = ticks
     }
 
     // Erst am Ziel veröffentlichen, danach wird das Array nie mehr verändert.

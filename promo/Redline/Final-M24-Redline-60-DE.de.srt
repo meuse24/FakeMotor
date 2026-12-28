@@ -1,0 +1,90 @@
+1
+00:00:00,000 --> 00:00:01,500
+V8 FÜRS E-AUTO
+Sound vom Handy
+
+2
+00:00:01,500 --> 00:00:03,000
+ECHTE FAHRT
+GPS + Sensoren
+
+3
+00:00:03,000 --> 00:00:04,500
+GANGWECHSEL
+Automatik oder von Hand
+
+4
+00:00:04,500 --> 00:00:09,500
+V8 SPORT
+Gas geben im Stand
+
+5
+00:00:09,500 --> 00:00:13,000
+STROM IM AKKU.
+Acht Zylinder im Ohr.
+
+6
+00:00:13,000 --> 00:00:18,000
+ECHTE FAHRT
+Handy vor der Fahrt fixieren.
+
+7
+00:00:18,000 --> 00:00:21,000
+DU GIBST STROM.
+Der V8 dreht hoch.
+
+8
+00:00:21,000 --> 00:00:25,000
+DU ROLLST AUS.
+Die Drehzahl fällt.
+
+9
+00:00:25,000 --> 00:00:27,000
+DEIN MIX
+Klang in Echtzeit ändern
+
+10
+00:00:27,000 --> 00:00:33,000
+MEHR BLUBBERN.
+Tonlage und Klang anpassen
+
+11
+00:00:33,000 --> 00:00:36,000
+V8 GROLLEN
+Tief und rau
+
+12
+00:00:36,000 --> 00:00:39,000
+DIESEL-PICKUP
+Hörst du das Nageln?
+
+13
+00:00:39,000 --> 00:00:43,000
+RAUMSCHIFF
+Sechs Gänge bis ins All.
+
+14
+00:00:43,000 --> 00:00:45,000
+VOLLGAS
+Zurück zum klassischen V8
+
+15
+00:00:45,000 --> 00:00:52,500
+0 AUF 100
+Sprint auf dem Sofa
+
+16
+00:00:52,500 --> 00:00:55,000
+V8 SPORT
+Noch ein Gasstoß.
+
+17
+00:00:55,000 --> 00:00:57,500
+ELEKTRO FAHREN.
+V8 hören.
+
+18
+00:00:57,500 --> 00:01:00,000
+M24 FakeMotor
+Der V8 für dein E-Auto.
+

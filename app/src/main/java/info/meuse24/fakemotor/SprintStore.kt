@@ -1,0 +1,60 @@
+package info.meuse24.fakemotor
+
+import android.content.Context
+import info.meuse24.fakemotor.core.EngineProfile
+import info.meuse24.fakemotor.core.SprintKey
+
+data class SprintEntry(val ticks: Int, val date: Long, val reaction: Int? = null)
+
+/**
+ * Speichert Bestzeiten und Ranglisten der Sprint Challenge.
+ *
+ * @param filePrefix trennt Tests von den echten Zeiten
+ */
+class SprintStore(context: Context, filePrefix: String = "") {
+    private val sprints = context.getSharedPreferences(filePrefix + "sprints", Context.MODE_PRIVATE)
+
+    fun best(key: SprintKey): IntArray? {
+        val raw = sprints.getString(key.storageKey, null) ?: return null
+        val times = raw.split(',').map { it.toIntOrNull() ?: return null }
+        return times.takeIf { it.size == key.target + 1 && it.first() == 0 && it.last() > 0 }?.toIntArray()
+    }
+
+    fun history(key: SprintKey): List<SprintEntry> {
+        val raw = sprints.getString("top-${key.storageKey}", null)
+        // Vor Einführung der Historie wurde kein Datum gespeichert.
+        if (raw == null) return best(key)?.let { listOf(SprintEntry(it.last(), 0)) }.orEmpty()
+        return raw.lines().mapNotNull { line ->
+            val fields = line.split(',')
+            if (fields.size != 3) return@mapNotNull null
+            SprintEntry(fields[0].toIntOrNull() ?: return@mapNotNull null,
+                fields[1].toLongOrNull() ?: return@mapNotNull null, fields[2].toIntOrNull())
+        }
+    }
+
+    fun save(key: SprintKey, times: IntArray, reaction: Int? = null) {
+        val old = best(key)
+        val top = (history(key) + SprintEntry(times.last(), System.currentTimeMillis(), reaction))
+            .sortedBy { it.ticks }.take(10)
+        val edit = sprints.edit()
+        if (old == null || times.last() < old.last()) {
+            edit.putString(key.storageKey, times.joinToString(","))
+        }
+        edit.putString("top-${key.storageKey}", top.joinToString("\n") {
+            "${it.ticks},${it.date},${it.reaction ?: ""}"
+        }).apply()
+    }
+
+    fun rankings(): Map<SprintKey, Int> = buildMap {
+        for ((id, raw) in sprints.all) {
+            if (raw !is String || !id.startsWith("v1-")) continue
+            val profile = EngineProfile.all.firstOrNull { id.startsWith("v1-${it.id}-") } ?: continue
+            val parts = id.removePrefix("v1-${profile.id}-").split('-')
+            val ps = parts.first().toFloatOrNull() ?: continue
+            val target = parts.getOrNull(1)?.toIntOrNull() ?: continue
+            val unit = if ("mph" in parts) SpeedUnit.MPH else SpeedUnit.KMH
+            val key = SprintKey(profile, ps, target, id.endsWith("-lights"), unit)
+            if (key.storageKey == id) put(key, raw.substringAfterLast(',').toIntOrNull() ?: continue)
+        }
+    }
+}

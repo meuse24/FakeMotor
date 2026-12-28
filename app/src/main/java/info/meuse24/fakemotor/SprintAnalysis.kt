@@ -26,7 +26,7 @@ internal fun SprintAnalysis(race: SprintReading, best: IntArray?, close: () -> U
         race.reaction?.let { FitText(stringResource(R.string.reaction) + "   " + sprintTime(it), 15, color = Gold) }
         Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).padding(12.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                FitText("${key.target} km/h", 12, color = Mist)
+                FitText("${key.target} ${key.unit.symbol}", 12, color = Mist)
                 FitText("━ " + stringResource(R.string.this_run), 12, color = Lime)
                 if (best != null) FitText("━ " + stringResource(R.string.ghost), 12, color = Gold)
             }
@@ -38,8 +38,8 @@ internal fun SprintAnalysis(race: SprintReading, best: IntArray?, close: () -> U
                 fun curve(times: IntArray, color: Color, width: Float) {
                     val path = Path()
                     path.moveTo(0f, size.height)
-                    for (kmh in 1..key.target) {
-                        path.lineTo(size.width * times[kmh] / duration, size.height * (1f - kmh.toFloat() / key.target))
+                    for (speed in 1..key.target) {
+                        path.lineTo(size.width * times[speed] / duration, size.height * (1f - speed.toFloat() / key.target))
                     }
                     drawPath(path, color, style = Stroke(width))
                 }
@@ -52,9 +52,10 @@ internal fun SprintAnalysis(race: SprintReading, best: IntArray?, close: () -> U
             }
         }
         FitText(stringResource(R.string.sprint_splits), 17, color = Gold)
-        for (speed in (50 until key.target step 50).toList() + key.target) {
+        val interval = if (key.unit == SpeedUnit.MPH) 20 else 50
+        for (speed in (interval until key.target step interval).toList() + key.target) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                FitText("0–$speed km/h", 14, Modifier.weight(1.2f))
+                FitText("0–$speed ${key.unit.symbol}", 14, Modifier.weight(1.2f))
                 FitText(sprintTime(result[speed]), 15, Modifier.weight(1f))
                 if (best != null) {
                     val delta = result[speed] - best[speed]

@@ -54,7 +54,7 @@ fun SettingsScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
         SwitchRow(stringResource(R.string.theme_song), model.themeSong, model::changeThemeSong)
 
         Section(stringResource(R.string.section_units))
-        ChoiceRow(SpeedUnit.entries, model.speedUnit, model::changeSpeedUnit) { Text(it.symbol, maxLines = 1) }
+        ChoiceRow(SpeedUnit.entries, model.speedUnit, model::changeSpeedUnit, enabled = !model.sprintLocked) { Text(it.symbol, maxLines = 1) }
         ChoiceRow(TemperatureUnit.entries, model.temperatureUnit, model::changeTemperatureUnit) {
             Text(it.symbol, maxLines = 1)
         }
@@ -134,12 +134,14 @@ fun SettingsScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
 
 @Composable
 internal fun <T> ChoiceRow(
-    options: List<T>, selected: T, onSelect: (T) -> Unit, showCheck: Boolean = true, label: @Composable (T) -> Unit,
+    options: List<T>, selected: T, onSelect: (T) -> Unit, showCheck: Boolean = true, enabled: Boolean = true,
+    label: @Composable (T) -> Unit,
 ) {
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         options.forEachIndexed { index, option ->
             SegmentedButton(
                 selected = selected == option,
+                enabled = enabled,
                 onClick = { onSelect(option) },
                 shape = SegmentedButtonDefaults.itemShape(index, options.size),
                 icon = { if (showCheck) SegmentedButtonDefaults.Icon(selected == option) },
@@ -182,23 +184,23 @@ internal fun SprintSettings(model: EngineViewModel) {
     val settings = controls.settings
     val key = controls.sprintKey ?: controls.configuredSprint()
     val stored = remember(key, controls.sprintActive, model.sprintBest) { model.configuredBest()?.last() }
-    val limit = key.profile.sprintLimit(key.ps)
+    val limit = key.profile.sprintLimit(key.ps, key.unit)
     val best = model.sprintReading?.result?.last()?.let { minOf(it, stored ?: it) } ?: stored
     Text("${sprintClass(key)} · ${ps(key.ps)} · ${stringResource(R.string.sprint_best)} ${best?.let(::sprintTime) ?: "—"}")
     if (model.sprintLocked) {
-        Text("0–${key.target} km/h")
+        Text("0–${key.target} ${key.unit.symbol}")
         return
     }
     StartChoice(settings.sprintLights) { lights -> model.changeSettings { it.copy(sprintLights = lights) } }
     if (settings.sprintLights) Text(stringResource(R.string.lights_help), style = MaterialTheme.typography.bodySmall)
-    fun target(kmh: Int) = model.changeSettings { it.copy(sprintTarget = kmh) }
-    val presets = listOf(80, 100, 150, 200).filter { it <= limit }
+    fun target(speed: Int) = model.changeSettings { it.copy(sprintTarget = speed) }
+    val presets = key.unit.sprintPresets.filter { it <= limit }
     if (presets.isNotEmpty()) ChoiceRow(presets, key.target, ::target, showCheck = false) { Text("$it") }
     LabeledSlider(
-        stringResource(R.string.sprint_target), "0–${key.target} km/h",
+        stringResource(R.string.sprint_target), "0–${key.target} ${key.unit.symbol}",
         key.target.toFloat(), 10f..limit.toFloat(),
     ) { target((it / 5).roundToInt() * 5) }
-    if (settings.sprintTarget > limit) Text(stringResource(R.string.sprint_limit, limit, settings.sprintTarget))
+    if (settings.sprintTarget > limit) Text(stringResource(R.string.sprint_limit, limit, settings.sprintTarget, key.unit.symbol))
 }
 
 private fun millis(seconds: Float) = "${(seconds * 1000).roundToInt()} ms"

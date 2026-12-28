@@ -6,7 +6,14 @@ Android-App, die künstlichen Motorklang in Echtzeit erzeugt: V8 klassisch, V8 S
 
 ## Sprint Challenge im Simulator
 
-Wie schnell schaffst du 0–150 km/h? Tippe unter **Fahren** auf **🏁 Sprint**. Die Stoppuhr ersetzt die beiden Menüzeilen. Tippe vor dem Start auf das Zieltempo oder öffne **Setup → Sprint Challenge**. Wähle 80, 100, 150 oder 200 km/h oder stelle das Ziel in 5-km/h-Schritten ein. Die Auswahl hängt von Motor und Leistung ab.
+Wie schnell schaffst du 0–150 km/h oder 0–100 mph? Tippe unter **Fahren** auf **🏁 Sprint**. Die Stoppuhr ersetzt die beiden Menüzeilen. Tippe vor dem Start auf das Zieltempo oder öffne **Setup → Sprint Challenge**. Die Geschwindigkeitseinheit wählst du unter **Setup → Einheiten**.
+
+| Einheit | Sprintziele | Standard | Eigene Ziele | Zwischenzeiten |
+|---|---|---|---|---|
+| km/h | 80, 100, 150, 200 | 150 km/h | alle 5 km/h | alle 50 km/h |
+| mph | 50, 60, 100, 120 | 100 mph | alle 5 mph | alle 20 mph |
+
+Die Auswahl hängt von Motor und Leistung ab. Beim Wechsel der Einheit lädt die App das zuletzt gewählte Ziel und die passenden Bestzeiten und Ghosts. Bestehende km/h-Rekorde bleiben erhalten.
 
 Beim Wechsel zu Sprint stoppt der Motor. **„Ich gegen mich“** läuft in Schleife, auf Englisch **„Me Versus Me“**. Beim Motorstart blendet der Song aus. Unter **Setup → Musik bei Motor aus** kannst du Sprint-Musik und Titelsong gemeinsam abschalten. [Songtexte und Audioformat](docs/sprint-song.md)
 
@@ -31,6 +38,10 @@ Die Challenge läuft ausschließlich im Simulator. [Details zu Zeitmessung, Fahr
 - Bisher mit einem Auto und zwei Handys (Galaxy A53 und S10e) abgestimmt.
 
 ### Android Auto
+
+Unter Windows bevorzugt `Start-FakeMotor-DHU.cmd` ein per USB angeschlossenes Handy mit aktiviertem und autorisiertem USB-Debugging. Ohne Handy startet der Launcher FakeMotor auf dem Emulator `Pixel_6a`. Wenn dort nur der Android-Auto-Platzhalter installiert ist, läuft FakeMotor ohne DHU. In PowerShell lässt sich das Ziel mit `-Handy` oder `-NurEmulator` vorgeben. Für Änderungen am Code vorher in Android Studio auf dem Zielgerät **Run** ausführen.
+
+Die Desktop Head Unit (DHU) im SDK Manager unter **SDK Tools** installieren. Auf dem Android-Gerät Android Auto im Play Store aktualisieren. In den Android-Auto-Einstellungen zehnmal auf **Version** tippen und den Entwicklermodus bestätigen. Im Dreipunktmenü den **Head-Unit-Server** starten. Das Skript richtet die ADB-Weiterleitung auf Port 5277 ein und öffnet die DHU. Beim ersten Verbinden die Abfragen auf dem Gerät bestätigen. Siehe [Google-Anleitung zur DHU](https://developer.android.com/training/cars/testing/dhu).
 
 <img src="docs/android-auto.png" width="480" alt="Motorliste in Android Auto">
 

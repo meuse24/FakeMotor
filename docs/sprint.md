@@ -11,9 +11,15 @@ Im Sprint erzwingt `EngineControls.driveSettings` die Handschaltung, während `s
 | Zustand | Verhalten |
 |---|---|
 | Bereit | Der Motor läuft im Leerlauf. Gasgeben in N verändert die Startdrehzahl. |
-| Laufend | Beim freien Start beginnt die Messung mit dem Wechsel von N in Gang 1 aus dem Stand. Beim Ampelstart beginnt sie beim Erlöschen der Lampen. Bremsen und erneutes Auskuppeln halten sie nicht an. Motor, Leistung und Ziel bleiben gesperrt. |
-| Ziel | Der erste Simulationsschritt mit mindestens der Zielgeschwindigkeit fixiert das Ergebnis. **Auswertung** zeigt die Zeiten alle 50 km/h und die Zielzeit. **Nochmal** startet einen neuen Versuch. |
-| Neustart | Die Simulation beginnt wieder bei 0 km/h in N. Die Zündung bleibt an. Ein abgebrochener Versuch ergibt keinen Rekord. |
+| Laufend | Beim freien Start beginnt die Messung mit dem Wechsel von N in Gang 1 aus dem Stand. Beim Ampelstart beginnt sie beim Erlöschen der Lampen. Bremsen und erneutes Auskuppeln halten sie nicht an. Motor, Leistung, Geschwindigkeitseinheit und Ziel bleiben gesperrt. |
+| Ziel | Der erste Simulationsschritt mit mindestens der Zielgeschwindigkeit fixiert das Ergebnis. **Auswertung** zeigt die Zeiten alle 50 km/h bzw. 20 mph und die Zielzeit. **Nochmal** startet einen neuen Versuch. |
+| Neustart | Das Auto steht wieder in N. Die Zündung bleibt an. Ein abgebrochener Versuch ergibt keinen Rekord. |
+
+## Zielgeschwindigkeit und Einheiten
+
+Unter **Setup → Einheiten** wählst du km/h oder mph. Tippe vor dem Start auf die Zielgeschwindigkeit. Die Schnellwahl bietet 80, 100, 150 und 200 km/h oder 50, 60, 100 und 120 mph. Mit dem Regler wählst du ein eigenes Ziel in Schritten von 5 km/h oder 5 mph.
+
+Ein Sprint auf 60 mph endet bei 26,8224 m/s, also rund 96,56 km/h. Jeder Lauf erscheint nur in der Rangliste seiner Einheit. Auch der Ghost gehört immer zur gewählten Einheit und Zielgeschwindigkeit.
 
 ## Messung und Fahrphysik
 
@@ -23,19 +29,19 @@ Für den Ampelstart aktiviert **Ampel starten** die erste Lampe. Vier weitere fo
 
 Bei einer neuen Bestzeit erscheinen sechs Feuerwerksfontänen über dem Drehzahlmesser. Funken, Knall und Knistern folgen der gemeinsamen Zeitachse in `RecordFireworks`. Der Effekt dauert 3,6 Sekunden, folgt der Motorlautstärke und wird beim erneuten Öffnen der Ansicht nicht wiederholt. Ein neuer Versuch beendet ihn sofort.
 
-`DriveSimulation` zählt Schritte von 10 ms. `SprintChallenge` vergleicht die Geschwindigkeit von `VirtualCar` in m/s mit den Schwellen in km/h geteilt durch 3,6. Das gerundete Tempo auf dem Display und die Aktualisierungsrate der Oberfläche bestimmen die Zeit nicht.
+`DriveSimulation` zählt Schritte von 10 ms. `SprintChallenge` vergleicht die Geschwindigkeit von `VirtualCar` in m/s mit den umgerechneten Schwellen (km/h geteilt durch 3,6 bzw. mph mal 0,44704). Das gerundete Tempo auf dem Display und die Aktualisierungsrate der Oberfläche bestimmen die Zeit nicht.
 
-Für jeden vollen km/h zählt das erste Erreichen. Die Differenz im Cockpit vergleicht die zuletzt erreichte Schwelle mit demselben Punkt der bisherigen Bestfahrt. Beim Bremsen bleibt die Differenz bis zur nächsten neuen Schwelle stehen. Ohne Bestfahrt fehlt der Vergleich. Die beiden Balken und das Diagramm zeigen das höchste bis dahin erreichte Tempo. Die Referenz bleibt bis zum Neustart dieselbe, auch wenn der aktuelle Lauf einen Rekord erzielt.
+Für jede ganzzahlige Geschwindigkeit in der gewählten Einheit zählt das erste Erreichen. Die Differenz im Cockpit vergleicht die zuletzt erreichte Schwelle mit demselben Punkt der bisherigen Bestfahrt. Beim Bremsen bleibt die Differenz bis zur nächsten neuen Schwelle stehen. Ohne Bestfahrt fehlt der Vergleich. Die beiden Balken und das Diagramm zeigen das höchste bis dahin erreichte Tempo. Die Referenz bleibt bis zum Neustart dieselbe, auch wenn der aktuelle Lauf einen Rekord erzielt.
 
 Die Auswertung erfasst bis zu 100 Gangwechsel zwischen Fahrgängen mit Drehzahl vor dem Wechsel. „Optimal“ ist ein Richtwert für Hochschalten ab 85 % der Höchstdrehzahl. Hat der Begrenzer in diesem Gang eingegriffen, hat diese Meldung Vorrang.
 
 Im Sprint beeinflussen Anfahrdrehzahl und Gang die verfügbare Antriebskraft. Während des Schaltens fällt die Zugkraft aus. Die Schätzung unter dem Leistungsregler berücksichtigt diese Effekte nicht.
 
-Das Ziel wird in km/h gespeichert. `sprintLimit` prüft Übersetzung, Drehzahlgrenze, Leistung, Fahrwiderstand und die Leistungsbegrenzung nahe der Höchstgeschwindigkeit. Bei Bedarf sinkt das wirksame Ziel. Die ursprüngliche Auswahl bleibt für leistungsstärkere Konfigurationen erhalten.
+Die App speichert die Ziele für km/h und mph getrennt. Voreingestellt sind 150 km/h bzw. 100 mph. `sprintLimit` prüft Übersetzung, Drehzahlgrenze, Leistung, Fahrwiderstand und die Leistungsbegrenzung nahe der Höchstgeschwindigkeit. Bei Bedarf sinkt das wirksame Ziel. Die ursprüngliche Auswahl bleibt für leistungsstärkere Konfigurationen erhalten.
 
 ## Lokale Rekorde
 
-`SettingsStore` speichert in den SharedPreferences `sprints` die schnellste vollständige Zeitreihe je `SprintKey`. Der Schlüssel enthält Physikversion, Motor-ID, effektive PS und wirksames Ziel. Eine explizit eingestellte Werksleistung zählt ebenfalls als Serie. Eine langsamere oder gleich schnelle Fahrt überschreibt den Rekord nicht.
+`SprintStore` speichert in den SharedPreferences `sprints` die schnellste vollständige Zeitreihe je `SprintKey`. Der Schlüssel enthält Physikversion, Motor-ID, effektive PS, wirksames Ziel, Einheit und Startart. Der Zusatz `-mph` kennzeichnet mph-Zeiten. Bisherige km/h-Schlüssel bleiben unverändert. Eine explizit eingestellte Werksleistung zählt ebenfalls als Serie. Eine langsamere oder gleich schnelle Fahrt überschreibt den Rekord nicht.
 
 Ampelstarts erhalten den Zusatz `-lights`. Unter `top-` gefolgt vom jeweiligen Schlüssel stehen die zehn schnellsten Ergebnisse mit Zeitstempel und optionaler Reaktionszeit. Für ältere Rekorde fehlt das Datum. Der Pokal öffnet diese lokale Rangliste. Die Schaltanalyse gibt es nur für den aktuellen Lauf.
 
@@ -45,4 +51,6 @@ Bei Änderungen an der Zeitmessung oder Fahrphysik, die Zeiten unvergleichbar ma
 
 - `SprintTest` prüft Start, Ziel, Zwischenzeiten, Neustart und erreichbare Ziele bei minimaler, serienmäßiger und maximaler Leistung für alle sechs Profile.
 - `SettingsStoreTest.sprintRecordsSurvivePowerChanges` prüft die Trennung nach Leistung und den Schutz vor langsameren Ergebnissen.
-- `TwoFingerShiftTest.sprintStartsFinishesAndResets` fährt auf Android bis 20 km/h und prüft Leistungssperre, Zieleinlauf und Neustart.
+- `SprintTest.mphTimingAndStorageAreIndependent` prüft die Messschwelle bei 60 mph und den Ghost unmittelbar vor dem Ziel.
+- `SettingsStoreTest.sprintUnitsKeepSeparateTargetsAndRecords` prüft getrennte Ziele, Bestzeiten und Ranglisten bei gleicher Zielzahl.
+- `TwoFingerShiftTest` fährt auf Android bis 20 km/h und 20 mph. Die Tests prüfen die Sperre während des Laufs, Zieleinlauf, Rangliste, Auswertung, Neustart und das Wiederherstellen des Ziels beim Einheitenwechsel.

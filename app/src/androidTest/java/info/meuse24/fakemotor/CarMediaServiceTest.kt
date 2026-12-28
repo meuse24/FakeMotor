@@ -234,13 +234,14 @@ class CarMediaServiceTest {
     /** Im Hintergrund rechnet bei stehendem Motor niemand mit, die Pause zählt trotzdem zum Auskühlen. */
     @Test
     fun engineCoolsDownWhileOff() {
-        val temperatures = hidden(model, "temperatures").get(model) as EngineTemperatures
+        val controller = hidden(model, "temperatures").get(model)!!
+        val temperatures = hidden(controller, "engines").get(controller) as EngineTemperatures
         val temperature = temperatures[EngineProfile.VTwin]
         val before = EngineProfile.all.associateWith { temperatures[it].celsius to temperatures[it].outside }
         try {
             onMain {
                 temperature.restore(90f, 20f)
-                hidden(model, "temperatureMillis").setLong(model, SystemClock.elapsedRealtime() - 128 * 60_000L)
+                hidden(controller, "advancedMillis").setLong(controller, SystemClock.elapsedRealtime() - 128 * 60_000L)
             }
             start()
             assertEquals(25f, model.engineCelsius, 5f)

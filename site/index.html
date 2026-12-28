@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M24 FakeMotor — Dein Auto. Dein Sound.</title>
+<meta property="og:image" content="https://meuse24.github.io/FakeMotor/media/cover.webp">
+<meta name="theme-color" content="#090b0c">
+<meta name="description" content="Sechs Motoren für dein Android-Handy. Hör die Motoren an, sieh FakeMotor in Aktion und lade die aktuelle APK herunter.">
+<link rel="icon" href="media/icon.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="waves.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4Q6 2 8 3L21 11Q23 12 21 13L8 21Q6 22 6 20Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" stroke-linecap="butt" d="M8 3v18M16 3v18"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6M19 5q6 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+</svg>
+<header><div class="wrap">
+<a class="brand" href="./"><b>M24</b> FakeMotor</a>
+<nav><a href="#sound" data-en="Sound">Sound</a><a href="#app" data-en="The app">Die App</a><a href="#faq">FAQ</a></nav>
+<a id="lang" href="?lang=en">DE <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></a>
+<a class="git" href="https://github.com/meuse24/FakeMotor" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.48.99.1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.94 0-1.31.47-2.39 1.24-3.23-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.11 3.18a4.67 4.67 0 0 1 1.24 3.23c0 4.61-2.81 5.63-5.49 5.93.43.38.82 1.11.82 2.25v3.34c0 .32.22.69.83.57A12 12 0 0 0 12 0"/></svg><span>GitHub</span></a>
+</div></header>
+<main>
+<section class="hero"><div class="wrap">
+<div class="tag" data-en="Real-time engine sound for Android">Echtzeit-Motorsound für Android</div>
+<h1><span data-en="Your car.">Dein Auto.</span><br><em data-en="Your sound.">Dein Sound.</em></h1>
+<p data-en="From a classic V8 to a starship. FakeMotor turns your speed and acceleration into engine sound, live on your phone.">Vom V8 bis zum Raumschiff. FakeMotor reagiert auf dein Tempo und deine Beschleunigung – direkt auf dem Handy.</p>
+<div class="actions">
+<a class="button primary" href="https://github.com/meuse24/FakeMotor/releases/latest"><svg><use href="#down"/></svg><span data-en="Download APK">APK herunterladen</span></a>
+<button class="button trailer"><svg><use href="#play"/></svg><span data-en="Watch trailer">Trailer ansehen</span></button>
+</div>
+<div class="availability">
+<a id="release" href="https://github.com/meuse24/FakeMotor/releases/latest" data-en="Latest release · Android 8.0+">Aktuelle Version · Android 8.0+</a>
+<button class="play-store" disabled><span>Google Play</span> <b>Beta</b> <span data-en="Coming soon">Demnächst verfügbar</span></button>
+</div>
+</div></section>
+<div class="wrap">
+<section id="sound">
+<audio preload="none"></audio>
+<button class="toggle"><svg><use href="#play"/></svg></button>
+<label class="engine"><small data-en="Sound preview">Hörprobe</small><span></span> <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><select></select></label>
+<div class="track"><div class="wave"></div><input type="range" min="0" max="10" step=".01" value="0"></div>
+<time>0:00 / 0:10</time>
+<button class="volume"><svg><use href="#volume"/></svg></button>
+</section>
+<section id="app">
+<div class="tag" data-en="Inside FakeMotor">Die App im Detail</div>
+<div class="row"><h2 data-en="In the cockpit">Im Cockpit</h2><button class="prev"><svg><use href="#arrow"/></svg></button><button class="next"><svg><use href="#arrow"/></svg></button></div>
+<div class="gallery"></div>
+</section>
+<section id="faq">
+<h2 data-en="Common questions">Häufige Fragen</h2>
+<details><summary data-en="Can I switch from GitHub to Google Play?">Kann ich von GitHub zu Google Play wechseln?</summary><p data-en="The GitHub APK and Google Play build of version 0.9 have different signatures. To switch, uninstall the current app first. This removes local settings and recordings. Save any recordings you want to keep before uninstalling.">Die GitHub-APK und die Google-Play-Version von 0.9 haben unterschiedliche Signaturen. Für den Wechsel musst du die installierte App zuerst deinstallieren. Dabei gehen Einstellungen und lokale Fahrtaufzeichnungen verloren. Sichere wichtige Aufzeichnungen vor dem Wechsel.</p></details>
+<details><summary data-en="How do I install the APK?">Wie installiere ich die APK?</summary><p data-en="Download the APK from GitHub and open it on Android 8.0 or later. If prompted, allow your browser to install apps from this source. You can turn this off again after installation.">Lade die APK von GitHub herunter und öffne sie auf deinem Android-Gerät ab Version 8.0. Falls Android nachfragt, erlaube dem Browser die Installation aus dieser Quelle. Danach kannst du die Erlaubnis wieder ausschalten.</p></details>
+<details><summary data-en="How does Live mode work?">Wie funktioniert der Live-Modus?</summary><p data-en="Mount your phone securely and allow precise location. FakeMotor uses GPS and motion sensors to follow your drive. Set it up before driving and keep warning signals audible. The trailer shows a simulated GPS route.">Befestige das Handy im Auto und erlaube den genauen Standort. FakeMotor folgt deiner Fahrt per GPS und Bewegungssensoren. Stelle alles vor Fahrtbeginn ein und halte Warnsignale hörbar. Die GPS-Fahrt im Trailer ist simuliert.</p></details>
+<details><summary data-en="Can I try the engines without driving?">Kann ich die Motoren im Stand testen?</summary><p data-en="Yes. Use the virtual pedals, shift manually or try a simulated drive, from city traffic to a full-throttle sprint.">Ja. Gib mit den virtuellen Pedalen Gas, schalte selbst oder starte eine simulierte Fahrt, vom Stadtverkehr bis zum Vollgas-Sprint.</p></details>
+<details><summary data-en="Does FakeMotor support Android Auto?">Funktioniert FakeMotor mit Android Auto?</summary><p data-en="Yes. Open Live on your phone first and allow precise location. For the GitHub APK, Android Auto also requires setup for unknown sources.">Ja. Öffne zuerst „Live“ auf dem Handy und erlaube den genauen Standort. Für die GitHub-APK musst du in Android Auto zusätzlich unbekannte Quellen zulassen.</p><a href="https://github.com/meuse24/FakeMotor#android-auto" data-en="Setup guide (German) ↗">Zur Anleitung ↗</a></details>
+</section>
+<footer><strong>M24 FakeMotor</strong><a href="https://github.com/meuse24/FakeMotor/releases">Releases</a><a href="https://github.com/meuse24/FakeMotor/blob/master/PRIVACY.md" data-en="Privacy">Datenschutz</a></footer>
+</div></main>
+<dialog><button class="close">×</button><video controls playsinline preload="none" poster="media/cover.webp"></video></dialog>
+</body></html>
+

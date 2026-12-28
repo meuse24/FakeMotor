@@ -13,7 +13,7 @@ class DriveSimulation(
 ) {
     val car = VirtualCar(profile.vehicle)
     val sprint = if (scenario == null && settings.manualShift && settings.sprintEnabled) {
-        SprintChallenge(SprintKey(profile, settings.powerPs ?: profile.vehicle.powerPs, settings.sprintTarget, settings.sprintLights), restart)
+        SprintChallenge(SprintKey(profile, settings.powerPs ?: profile.vehicle.powerPs, settings.sprintTarget, settings.sprintLights, settings.speedUnit), restart)
     } else null
     var pedal = 0f
         private set

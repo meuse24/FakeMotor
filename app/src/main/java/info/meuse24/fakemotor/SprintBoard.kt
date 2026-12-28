@@ -49,29 +49,30 @@ internal fun SprintSheet(title: String, close: () -> Unit, body: @Composable Col
 
 @Composable
 internal fun SprintBoard(model: EngineViewModel, initial: SprintKey, close: () -> Unit) {
-    val records = remember { model.rankings() }
+    val unit = initial.unit
+    val records = remember(unit) { model.rankings().filterKeys { it.unit == unit } }
     var target by remember { mutableIntStateOf(initial.target) }
     var stock by remember { mutableStateOf(initial.stock) }
     var lights by remember { mutableStateOf(initial.lights) }
     var expanded by remember(target, stock, lights) { mutableStateOf<SprintKey?>(null) }
-    val targets = remember { (listOf(100, 150, 200, initial.target) + records.keys.map { it.target }).distinct().sorted() }
+    val targets = remember(unit) { (unit.sprintPresets.drop(1) + initial.target + records.keys.map { it.target }).distinct().sorted() }
     val keys = remember(target, stock, lights) {
-        val options = if (stock) EngineProfile.all.map { SprintKey(it, it.vehicle.powerPs, target, lights) }
+        val options = if (stock) EngineProfile.all.map { SprintKey(it, it.vehicle.powerPs, target, lights, unit) }
         else (records.keys + initial).filter { !it.stock && it.target == target && it.lights == lights }
-        options.filter { it.target <= it.profile.sprintLimit(it.ps) }.sortedBy { records[it] ?: Int.MAX_VALUE }
+        options.filter { it.target <= it.profile.sprintLimit(it.ps, unit) }.sortedBy { records[it] ?: Int.MAX_VALUE }
     }
     SprintSheet("🏆  " + stringResource(R.string.board), close) {
         if (targets.size <= 4) {
             ChoiceRow(targets, target, { target = it }, showCheck = false) {
-                FitText("0–$it km/h", 13, color = LocalContentColor.current)
+                FitText("0–$it ${unit.symbol}", 13, color = LocalContentColor.current)
             }
         } else {
             var menu by remember { mutableStateOf(false) }
             Box {
-                OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) { Text("0–$target km/h  ▾") }
+                OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) { Text("0–$target ${unit.symbol}  ▾") }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     targets.forEach { speed ->
-                        DropdownMenuItem(text = { Text("0–$speed km/h") }, onClick = { target = speed; menu = false })
+                        DropdownMenuItem(text = { Text("0–$speed ${unit.symbol}") }, onClick = { target = speed; menu = false })
                     }
                 }
             }

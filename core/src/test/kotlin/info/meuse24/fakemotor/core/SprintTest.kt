@@ -156,10 +156,10 @@ class SprintTest {
         assertNotEquals(stock.storageKey, stock.copy(profile = EngineProfile.SportV8).storageKey)
         assertFalse(c.copy(mode = DriveMode.REAL).sprintActive)
         assertNull(DriveSimulation(v8, settings = setup.copy(manualShift = false)).sprint)
-        for (profile in EngineProfile.all) for (ps in listOf(50f, profile.vehicle.powerPs, 1000f)) {
-            val limit = profile.sprintLimit(ps)
+        for (unit in SpeedUnit.entries) for (profile in EngineProfile.all) for (ps in listOf(50f, profile.vehicle.powerPs, 1000f)) {
+            val limit = profile.sprintLimit(ps, unit)
             assertTrue(limit in 10 until profile.vehicle.topSpeedKmh.toInt() && limit % 5 == 0)
-            val sim = DriveSimulation(profile, settings = setup.copy(powerPs = ps, sprintTarget = limit))
+            val sim = DriveSimulation(profile, settings = setup.copy(powerPs = ps, speedUnit = unit, sprintTarget = limit))
             sim.requestShift(1)
             for (step in 1..30000) {
                 if (profile.gearing.rpm(sim.car.speed, sim.drivetrain.gear) >= .98f * profile.redlineRpm)
@@ -167,7 +167,7 @@ class SprintTest {
                 sim.step(1f, 0f)
                 if (sim.sprint!!.finished) break
             }
-            assertTrue("${profile.id} $ps PS $limit km/h actual ${sim.car.speed * 3.6f} gear ${sim.drivetrain.gear} shifts ${sim.drivetrain.shiftCount}", sim.sprint!!.finished)
+            assertTrue("${profile.id} $ps PS $limit $unit actual ${sim.car.speed * unit.perMps} gear ${sim.drivetrain.gear} shifts ${sim.drivetrain.shiftCount}", sim.sprint!!.finished)
         }
     }
 
@@ -181,6 +181,24 @@ class SprintTest {
             assertFalse(exit.sprintActive)
             assertEquals(manual, exit.driveSettings.manualShift)
         }
+    }
+
+    @Test fun mphTimingAndStorageAreIndependent() {
+        val metric = EngineControls(settings = setup.copy(sprintTarget = 60)).sprintKey!!
+        val mph = metric.copy(unit = SpeedUnit.MPH)
+        assertEquals("v1-${metric.profile.id}-${metric.ps}-60", metric.storageKey)
+        assertNotEquals(metric.storageKey, mph.storageKey)
+        val race = SprintChallenge(mph, 0)
+        race.start(0f)
+        race.step(13.4112f)
+        assertEquals(30, race.reading().reached)
+        race.step(26.8223f)
+        assertFalse(race.finished)
+        race.step(26.8224f)
+        val result = race.reading().result!!
+        assertEquals(30, ghostSpeed(result, 1))
+        assertEquals(59, ghostSpeed(result, 2))
+        assertEquals(3, result[60])
     }
 
     @Test fun restartRequiresNewShift() {

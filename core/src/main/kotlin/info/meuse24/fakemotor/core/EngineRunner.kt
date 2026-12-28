@@ -44,7 +44,8 @@ data class EngineControls(
 ) {
     fun configuredSprint(): SprintKey {
         val ps = settings.powerPs ?: profile.vehicle.powerPs
-        return SprintKey(profile, ps, settings.sprintTarget.coerceIn(5, profile.sprintLimit(ps)), settings.sprintLights)
+        val target = settings.sprintTarget.coerceIn(5, profile.sprintLimit(ps, settings.speedUnit))
+        return SprintKey(profile, ps, target, settings.sprintLights, settings.speedUnit)
     }
     val sprintActive get() = mode == DriveMode.DRIVE && scenario == null && settings.sprintEnabled
     val sprintKey = if (sprintActive) configuredSprint() else null
@@ -242,9 +243,12 @@ class EngineRunner(
     private fun drive(seconds: Float, c: EngineControls): Drivetrain {
         val current = simulation?.takeIf {
             val race = it.sprint
+            // Nicht zu c.sprintKey vereinfachen: Beim Motorwechsel nennt der schon den neuen Motor, während hier
+            // noch der alte ausblendet. Die Simulation entstünde dann in jedem Block neu.
             simulatedScenario == c.scenario && if (race == null) !c.sprintActive else
                 c.sprintActive && race.restart == c.sprintRestart && race.key.profile === profile &&
                     race.key.ps == (c.settings.powerPs ?: profile.vehicle.powerPs) &&
+                    race.key.unit == c.settings.speedUnit &&
                     race.key.target == c.driveSettings.sprintTarget && race.key.lights == c.settings.sprintLights
         } ?: DriveSimulation(profile, c.scenario, settings = c.driveSettings, restart = c.sprintRestart)
             .also {

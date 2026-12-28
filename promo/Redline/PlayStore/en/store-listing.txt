@@ -1,0 +1,19 @@
+M24 FakeMotor
+
+Six engine sounds that follow your drive via GPS. Works with Android Auto.
+
+What would your EV sound like with a V8? Pick an engine, start Live mode and listen as you accelerate, shift gears and coast. M24 FakeMotor generates the sound in real time on your phone.
+
+From V8 to starship
+Choose from three V8s, a diesel pickup, a V-twin and a starship with a gearbox. Adjust power, pitch, bass and the burble you hear when you lift off the accelerator.
+
+On the road
+FakeMotor uses GPS and motion sensors to adjust engine speed and gear changes. The engine keeps playing with the screen off. It gets quieter for navigation prompts and goes silent during calls.
+
+Android Auto
+First, open Live on your phone and allow precise location access. Then select, start, switch or stop an engine from your car display.
+
+Try it while parked
+Use the virtual pedals and shift manually or let the automatic transmission take over. Try a simulated city drive or a full-throttle sprint. No location permission is needed for simulations.
+
+Set up the app before driving and keep warning signals audible.

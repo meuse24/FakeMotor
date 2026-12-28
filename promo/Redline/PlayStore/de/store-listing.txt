@@ -1,0 +1,19 @@
+M24 FakeMotor
+
+Sechs Motoren für dein Auto. Live-Sound per GPS, auch mit Android Auto.
+
+Wie klingt dein E-Auto mit einem V8? Wähle einen Motor, starte den Live-Modus und hör, wie sich der Klang beim Beschleunigen, Schalten und Ausrollen verändert. M24 FakeMotor berechnet den Sound in Echtzeit auf deinem Smartphone.
+
+Vom V8 bis zum Raumschiff
+Wähle zwischen drei V8-Varianten, einem Diesel-Pickup, einem V-Twin und einem Raumschiff mit Gangschaltung. Stelle Leistung, Tonlage, Bass und das Blubbern beim Gaswegnehmen nach deinem Geschmack ein.
+
+Live unterwegs
+GPS und Bewegungssensoren liefern die Daten für Drehzahl und Gangwechsel. Der Motor läuft auch bei ausgeschaltetem Bildschirm weiter. Bei Navigationsansagen wird er leiser, bei Anrufen verstummt er.
+
+Android Auto
+Öffne zuerst „Live“ auf dem Smartphone und erlaube den genauen Standort. Danach kannst du am Fahrzeugdisplay einen Motor auswählen, starten, wechseln oder stoppen.
+
+Im Stand ausprobieren
+Gib mit dem virtuellen Pedal Gas, schalte selbst oder lass die Automatik übernehmen. Probiere eine simulierte Stadtfahrt oder einen Vollgas-Sprint. Dafür brauchst du keine Standortfreigabe.
+
+Richte die App vor der Fahrt ein und halte Warnsignale hörbar.

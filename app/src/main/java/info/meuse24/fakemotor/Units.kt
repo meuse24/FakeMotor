@@ -2,19 +2,10 @@ package info.meuse24.fakemotor
 
 import kotlin.math.roundToInt
 
-// Gerechnet wird überall in m/s und °C, umgerechnet erst bei der Anzeige.
+typealias SpeedUnit = info.meuse24.fakemotor.core.SpeedUnit
 
-enum class SpeedUnit(val symbol: String, val perMps: Float) {
-    KMH("km/h", 3.6f),
-    MPH("mph", 2.236936f),
-    ;
-
-    fun number(metersPerSecond: Float) = "${(metersPerSecond * perMps).roundToInt()}"
-    fun text(metersPerSecond: Float) = "${number(metersPerSecond)} $symbol"
-
-    /** Mit einer Nachkommastelle. */
-    fun precise(metersPerSecond: Float) = "%.1f %s".format(metersPerSecond * perMps, symbol)
-}
+internal val SpeedUnit.sprintPresets
+    get() = if (this == SpeedUnit.MPH) listOf(50, 60, 100, 120) else listOf(80, 100, 150, 200)
 
 enum class TemperatureUnit(val symbol: String) {
     CELSIUS("°C"),

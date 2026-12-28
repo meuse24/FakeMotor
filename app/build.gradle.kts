@@ -26,6 +26,10 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    buildTypes.getByName("debug") {
+        versionNameSuffix = "-neutral"
+    }
+
     if (!keystore.isEmpty) {
         signingConfigs.create("release") {
             storeFile = rootProject.file(keystore.getProperty("storeFile"))

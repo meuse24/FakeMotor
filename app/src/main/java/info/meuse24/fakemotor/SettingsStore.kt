@@ -1,7 +1,6 @@
 package info.meuse24.fakemotor
 
 import android.content.Context
-import info.meuse24.fakemotor.core.SprintKey
 import android.content.SharedPreferences
 import info.meuse24.fakemotor.core.DriveSettings
 import info.meuse24.fakemotor.core.DriveStyle
@@ -13,65 +12,19 @@ import info.meuse24.fakemotor.core.SensorErrors
 import info.meuse24.fakemotor.core.SoundParameter
 import info.meuse24.fakemotor.core.SoundTuning
 
-data class SprintEntry(val ticks: Int, val date: Long, val reaction: Int? = null)
-
 /**
- * Speichert alle Einstellungen samt Klangreglern.
+ * Speichert alle Einstellungen samt Klangreglern; Sprintzeiten liegen im [SprintStore].
  *
  * @param filePrefix trennt Tests von den echten Einstellungen
  */
 class SettingsStore(private val context: Context, private val filePrefix: String = "") {
     private val prefs = open("settings")
 
-    private val sprints = open("sprints")
-
-    fun best(key: SprintKey): IntArray? {
-        val raw = sprints.getString(key.storageKey, null) ?: return null
-        val times = raw.split(',').map { it.toIntOrNull() ?: return null }
-        return times.takeIf { it.size == key.target + 1 && it.first() == 0 && it.last() > 0 }?.toIntArray()
-    }
-
-    fun history(key: SprintKey): List<SprintEntry> {
-        val raw = sprints.getString("top-${key.storageKey}", null)
-        // Vor Einführung der Historie wurde kein Datum gespeichert.
-        if (raw == null) return best(key)?.let { listOf(SprintEntry(it.last(), 0)) }.orEmpty()
-        return raw.lines().mapNotNull { line ->
-            val fields = line.split(',')
-            if (fields.size != 3) return@mapNotNull null
-            SprintEntry(fields[0].toIntOrNull() ?: return@mapNotNull null,
-                fields[1].toLongOrNull() ?: return@mapNotNull null, fields[2].toIntOrNull())
-        }
-    }
-
-    fun saveSprint(key: SprintKey, times: IntArray, reaction: Int? = null) {
-        val old = best(key)
-        val top = (history(key) + SprintEntry(times.last(), System.currentTimeMillis(), reaction))
-            .sortedBy { it.ticks }.take(10)
-        val edit = sprints.edit()
-        if (old == null || times.last() < old.last()) {
-            edit.putString(key.storageKey, times.joinToString(","))
-        }
-        edit.putString("top-${key.storageKey}", top.joinToString("\n") {
-            "${it.ticks},${it.date},${it.reaction ?: ""}"
-        }).apply()
-    }
-
-    fun rankings(): Map<SprintKey, Int> = buildMap {
-        for ((id, raw) in sprints.all) {
-            if (raw !is String || !id.startsWith("v1-")) continue
-            val profile = EngineProfile.all.firstOrNull { id.startsWith("v1-${it.id}-") } ?: continue
-            val parts = id.removePrefix("v1-${profile.id}-").split('-')
-            val ps = parts.first().toFloatOrNull() ?: continue
-            val target = parts.getOrNull(1)?.toIntOrNull() ?: continue
-            val key = SprintKey(profile, ps, target, id.endsWith("-lights"))
-            if (key.storageKey == id) put(key, raw.substringAfterLast(',').toIntOrNull() ?: continue)
-        }
-    }
-
     fun loadOutput() = prefs.enum("output", OutputChoice.SPEAKER)
 
     fun loadControls(): EngineControls {
         val default = EngineControls()
+        val unit = loadSpeedUnit()
         val drive = default.settings
         val errors = drive.sensorErrors
         val profileId = prefs.getString("profile", null)
@@ -85,7 +38,8 @@ class SettingsStore(private val context: Context, private val filePrefix: String
                 powerPs = loadPower(profile),
                 style = prefs.enum("style", drive.style),
                 sprintLights = prefs.getBoolean("sprintLights", false),
-                sprintTarget = prefs.getInt("sprintTarget", 150).coerceIn(10, 350),
+                speedUnit = unit,
+                sprintTarget = loadSprintTarget(unit),
                 manualShift = prefs.getBoolean("manualShift", drive.manualShift),
                 shiftStrength = prefs.getFloat("shiftStrength", drive.shiftStrength),
                 shiftSound = prefs.getFloat("shiftSound", drive.shiftSound),
@@ -112,7 +66,10 @@ class SettingsStore(private val context: Context, private val filePrefix: String
 
     fun loadSpeedUnit() = prefs.enum("speedUnit", SpeedUnit.KMH)
 
-    fun saveSpeedUnit(unit: SpeedUnit) = prefs.edit().putString("speedUnit", unit.name).apply()
+    private fun targetKey(unit: SpeedUnit) = if (unit == SpeedUnit.MPH) "sprintTargetMph" else "sprintTarget"
+
+    fun loadSprintTarget(unit: SpeedUnit) =
+        prefs.getInt(targetKey(unit), DriveSettings(speedUnit = unit).sprintTarget).coerceIn(10, 350)
 
     fun loadTemperatureUnit() = prefs.enum("temperatureUnit", TemperatureUnit.CELSIUS)
 
@@ -178,7 +135,8 @@ class SettingsStore(private val context: Context, private val filePrefix: String
             .putString("style", drive.style.name)
             .remove("sprintEnabled")
             .putBoolean("sprintLights", drive.sprintLights)
-            .putInt("sprintTarget", drive.sprintTarget)
+            .putString("speedUnit", drive.speedUnit.name)
+            .putInt(targetKey(drive.speedUnit), drive.sprintTarget)
             .putBoolean("manualShift", drive.manualShift)
             .putFloat("shiftStrength", drive.shiftStrength)
             .putFloat("shiftSound", drive.shiftSound)

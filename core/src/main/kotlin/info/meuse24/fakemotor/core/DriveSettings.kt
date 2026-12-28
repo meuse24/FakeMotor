@@ -23,7 +23,8 @@ data class DriveSettings(
     val brakeThreshold: Float = -1.5f,
     val sprintEnabled: Boolean = false,
     val sprintLights: Boolean = false,
-    val sprintTarget: Int = 150,
+    val speedUnit: SpeedUnit = SpeedUnit.KMH,
+    val sprintTarget: Int = if (speedUnit == SpeedUnit.MPH) 100 else 150,
     val sensorErrors: SensorErrors = SensorErrors(),
 ) {
     /** Streckt oder staucht alle Glättungszeiten; 1 beim Standardwert von [response]. */

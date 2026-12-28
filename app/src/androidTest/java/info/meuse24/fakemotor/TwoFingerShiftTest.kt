@@ -149,19 +149,31 @@ class TwoFingerShiftTest {
     }
 
     @Test
-    fun sprintStartsFinishesAndResets() {
+    fun sprintStartsFinishesAndResets() = runSprint(SpeedUnit.KMH)
+
+    @Test
+    fun mphSprintStartsFinishesAndResets() = runSprint(SpeedUnit.MPH)
+
+    private fun runSprint(unit: SpeedUnit) {
         val model = (context.applicationContext as FakeMotorApplication).model
         val before = model.controls.settings
         val records = context.getSharedPreferences("sprints", Context.MODE_PRIVATE)
-        val setup = before.copy(manualShift = false, sprintEnabled = false, sprintTarget = 20, sprintLights = false)
+        val savedTarget = SettingsStore(context).loadSprintTarget(unit)
+        val setup = before.copy(
+            manualShift = false, sprintEnabled = false, speedUnit = unit, sprintTarget = 20, sprintLights = false,
+        )
         val key = model.controls.copy(settings = setup).configuredSprint().storageKey
         val previous = records.getString(key, null)
         val history = records.getString("top-$key", null)
         try {
-            instrumentation.runOnMainSync { model.changeSettings { setup } }
+            instrumentation.runOnMainSync {
+                model.changeSpeedUnit(unit)
+                assertEquals(savedTarget, model.controls.settings.sprintTarget)
+                model.changeSettings { setup }
+            }
             tap(find(text(R.string.sprint_tab))!!)
             SystemClock.sleep(350)
-            tap(find("0–20 km/h", prefix = true)!!)
+            tap(find("0–20 ${unit.symbol}", prefix = true)!!)
             tap(find(text(android.R.string.ok))!!)
             tap(find(text(R.string.engine_start))!!)
             SystemClock.sleep(1600)
@@ -169,6 +181,7 @@ class TwoFingerShiftTest {
             SystemClock.sleep(500)
             instrumentation.runOnMainSync {
                 assertTrue(model.sprintLocked)
+                model.changeSpeedUnit(if (unit == SpeedUnit.MPH) SpeedUnit.KMH else SpeedUnit.MPH)
                 model.changeSettings { it.copy(powerPs = 700f) }
                 assertEquals(setup.copy(sprintEnabled = true), model.controls.settings)
                 assertTrue(model.controls.driveSettings.manualShift)
@@ -180,7 +193,7 @@ class TwoFingerShiftTest {
             send(start, MotionEvent.ACTION_UP, gas)
             instrumentation.runOnMainSync { assertTrue(model.sprintReading?.result != null) }
             tap(find(text(R.string.board))!!)
-            assertTrue(find("0–20 km/h", prefix = true) != null)
+            assertTrue(find("0–20 ${unit.symbol}", prefix = true) != null)
             tap(find(text(android.R.string.cancel))!!)
             tap(find(text(R.string.sprint_analysis))!!)
             tap(find(text(android.R.string.ok))!!)
@@ -193,9 +206,20 @@ class TwoFingerShiftTest {
             }
             tap(find(text(R.string.sprint_exit))!!)
             assertTrue(find(text(R.string.sprint_tab)) != null)
-            instrumentation.runOnMainSync { assertEquals(setup, model.controls.settings) }
+            instrumentation.runOnMainSync {
+                assertEquals(setup, model.controls.settings)
+                if (before.speedUnit != unit) {
+                    model.changeSpeedUnit(before.speedUnit)
+                    assertEquals(before.sprintTarget, model.controls.settings.sprintTarget)
+                    model.changeSpeedUnit(unit)
+                    assertEquals(20, model.controls.settings.sprintTarget)
+                }
+            }
         } finally {
-            instrumentation.runOnMainSync { model.changeSettings { before } }
+            instrumentation.runOnMainSync {
+                model.changeSettings { setup.copy(sprintTarget = savedTarget) }
+                model.changeSettings { before }
+            }
             records.edit().putString(key, previous).putString("top-$key", history).commit()
         }
     }

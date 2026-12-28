@@ -48,7 +48,7 @@ internal fun SprintClock(model: EngineViewModel) {
             Column(Modifier.weight(1f).fillMaxHeight().clickable(enabled = ready,
                 onClickLabel = stringResource(R.string.sprint_target)) { edit = true }.padding(start = 10.dp),
                 verticalArrangement = Arrangement.Center) {
-                FitText("0–${key.target} km/h" + if (ready) " ▾" else "", 15)
+                FitText("0–${key.target} ${key.unit.symbol}" + if (ready) " ▾" else "", 15)
                 FitText(sprintClass(key), 11, color = if (key.stock) Lime else Coral)
             }
             if (counting) {
@@ -147,7 +147,7 @@ internal fun SprintActions(model: EngineViewModel) {
             if (race?.phase != StartPhase.FALSE_START) Column(Modifier.weight(1f)) {
                 FitText(bestText, 14, color = if (best != null) Gold else Mist)
                 if (best != null && race != null && race.ticks > 0) {
-                    FitText("${race.reached} / ${ghostSpeed(model.sprintBest!!, race.ticks)} km/h", 11, color = Mist)
+                    FitText("${race.reached} / ${ghostSpeed(model.sprintBest!!, race.ticks)} ${key.unit.symbol}", 11, color = Mist)
                 }
             }
             if (model.sprintLocked) {

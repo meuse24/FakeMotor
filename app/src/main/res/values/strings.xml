@@ -281,7 +281,7 @@
     <string name="sprint_hint">Tap “🏁 Sprint” on the Drive screen. The timer starts when you engage first gear.</string>
     <string name="sprint_locked">Motor, power and target locked during sprint</string>
     <string name="sprint_target">Target speed</string>
-    <string name="sprint_limit">Limited to %1$d km/h for this setup. Saved target %2$d km/h.</string>
+    <string name="sprint_limit">Limited to %1$d %3$s for this setup. Saved target %2$d %3$s.</string>
     <string name="sprint_stock">STOCK</string>
     <string name="sprint_best">Best</string>
     <string name="sprint_record">New record!</string>

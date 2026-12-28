@@ -153,7 +153,7 @@ Gas/Bremse oder Szenario          GPS, Beschleunigung, Gyroskop des Handys
 ### Module
 
 - **`:core`**: reines Kotlin ohne Android-Abhängigkeit. Enthält Simulation, Lageerkennung, Schätzung, Getriebe, Motor und Synthese. Damit schnell testbar, und Klänge lassen sich als WAV-Datei ausgeben.
-- **`:app`**: Oberfläche (eine Datei je Bildschirm, Gemeinsames in `Pedals.kt` und `Components.kt`), Speicherung aller Einstellungen im `SettingsStore` (SharedPreferences), Audio-Ausgabe (`EngineAudio`, `Interruptions`), Handysensoren (`PhoneSensors`, `DriveRecording`) Hintergrundbetrieb (`DriveService`) und Android Auto (`CarMediaService`). `EngineViewModel` lebt im App-Prozess (`FakeMotorApplication`), damit Oberfläche und Android Auto denselben Motor bedienen.
+- **`:app`**: Oberfläche (eine Datei je Bildschirm, Gemeinsames in `Pedals.kt` und `Components.kt`), Speicherung aller Einstellungen im `SettingsStore` und der Sprintzeiten im `SprintStore` (SharedPreferences), Motortemperaturen und Wetterabruf (`TemperatureController`), Audio-Ausgabe (`EngineAudio`, `Interruptions`), Handysensoren (`PhoneSensors`, `DriveRecording`) Hintergrundbetrieb (`DriveService`) und Android Auto (`CarMediaService`). `EngineViewModel` lebt im App-Prozess (`FakeMotorApplication`), damit Oberfläche und Android Auto denselben Motor bedienen.
 
 Bewusst ohne Use Cases, Repository-Schnittstellen und Dependency Injection: Mit nur einer einzelnen Netzabfrage und ohne Datenbank würden sie nur Aufrufe durchreichen. Die Fachlogik ist durch `:core` bereits von Android getrennt.
 
@@ -264,7 +264,9 @@ Rechenbeispiel: 50 km/h im 5. Gang ergeben rund 1.760 U/min.
 2. **V8 Sport**: hochdrehend bis etwa 8.500 U/min, heller Klang (Richtung italienischer Sportwagen)
 3. **Diesel-Pickup**: Reihensechszylinder, niedrige Drehzahl, Nageln und Turbopfeifen (Richtung schwerer US-Pickup)
 
-### 4.5 Titel- und Sprint-Musik
+### 4.5 Sprint Challenge und Musik
+
+Die [Sprint Challenge](docs/sprint.md) misst je nach Einheit bis zum gewählten Ziel in km/h oder mph. Ziele, Ranglisten und Ghosts bleiben pro Einheit getrennt.
 
 - Die Sprintansicht nutzt `sprint_song.ogg` in Deutsch und Englisch. Beim Wechsel in den Sprint stoppt der Motor. Die Musik endet mit dem Motorstart. Beide Musikstücke behalten ihre eigene Wiedergabeposition. [Vorlagen und Kodierung](docs/sprint-song.md)
 
@@ -398,7 +400,7 @@ Jeder Schritt endet mit einem prüfbaren Ergebnis.
 ## 7. Tests
 
 - **Automatisch (`:core`):** Lageerkennung mit schief eingebautem und verdrehtem Handy, Fahrt nur mit GPS, Drehzahlberechnung, Fahrzustände, Schaltlogik, GPS-Ausfall, Stillstand, Wiederholbarkeit, Synthese ohne Übersteuerung und ohne ungültige Werte, Aufwärmen, Abkühlen und Kaltlauf
-- **Automatisch (`:app`):** Schalten mit zweitem Finger bei gehaltenem Gas (`TwoFingerShiftTest`, läuft auf Gerät oder Emulator). Einstellungen speichern, laden und zurücksetzen (`SettingsStoreTest`, nutzt eigene Dateien). Leiser bei Navigationsansagen (`InterruptionsTest`). Texte und Titelsong je Sprache (`LanguageTest`). Android Auto mit Radio, Musik, Abstecken und automatischem Start (`CarMediaServiceTest`, die Test-App spielt das Auto). Zweites Öffnen und Audiofehler (`MainActivityTest`).
+- **Automatisch (`:app`):** Schalten mit zweitem Finger bei gehaltenem Gas (`TwoFingerShiftTest`, läuft auf Gerät oder Emulator). Einstellungen speichern, laden und zurücksetzen (`SettingsStoreTest`, nutzt eigene Dateien). Motortemperaturen beim Motorwechsel und bei neuem Wetter (`TemperatureControllerTest`). Leiser bei Navigationsansagen (`InterruptionsTest`). Texte und Titelsong je Sprache (`LanguageTest`). Android Auto mit Radio, Musik, Abstecken und automatischem Start (`CarMediaServiceTest`, die Test-App spielt das Auto). Zweites Öffnen und Audiofehler (`MainActivityTest`).
 - **Am Schreibtisch:** Aufgezeichnete Fahrten mit `replayDrive` durch die Kette schicken, Hörproben mit `renderWav` vor und nach einem Umbau vergleichen
 - **Von Hand:** Klang über Handylautsprecher, Kabelkopfhörer und Bluetooth, dazu Probefahrten
 
