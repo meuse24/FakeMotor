@@ -1,0 +1,122 @@
+const $ = selector => document.querySelector(selector);
+const en = new URLSearchParams(location.search).get('lang') === 'en';
+const lang = en ? 'en' : 'de';
+const t = (de, english) => en ? english : de;
+if (en) {
+  document.documentElement.lang = lang;
+  document.title = 'M24 FakeMotor — Your car. Your sound.';
+  document.querySelectorAll('[data-en]').forEach(node => node.textContent = node.dataset.en);
+  $('#lang').firstChild.data = 'EN ';
+  $('#lang').href = '?lang=de';
+}
+$('#lang').ariaLabel = t('Switch to English', 'Auf Deutsch wechseln');
+
+async function loadRelease() {
+  // Keep the permanent release link if GitHub is unavailable or changes the package format.
+  try {
+    const response = await fetch('https://api.github.com/repos/meuse24/FakeMotor/releases/latest');
+    if (!response.ok) return;
+    const {assets, tag_name} = await response.json();
+    const apk = assets.find(file => /^M24-FakeMotor-[\d.]+\.apk$/i.test(file.name));
+    if (!apk) return;
+    $('.primary').href = apk.browser_download_url;
+    const size = (apk.size / 1e6).toLocaleString(lang, {maximumFractionDigits:1});
+    $('#release').textContent = tag_name + '  ·  ' + size + ' MB  ·  Android 8.0+';
+  } catch { /* Offline preview */ }
+}
+loadRelease();
+
+const audio = $('audio');
+const select = $('select');
+const seek = $('input');
+const engines = {
+  'classic-v8': t('V8 klassisch','Classic V8'),
+  'sport-v8': t('V8 Sport','Sport V8'),
+  'diesel-pickup': 'Diesel Pickup',
+  'rumble-v8': t('V8 Grollen','Rumble V8'),
+  'v-twin': 'V-Twin',
+  starship: t('Raumschiff','Starship')
+};
+for (const [file, name] of Object.entries(engines)) select.add(new Option(name,file));
+select.ariaLabel = t('Motor wählen','Select engine');
+seek.ariaLabel = t('Position der Hörprobe','Audio position');
+function updatePlayer() {
+  const playing = !audio.paused;
+  $('.toggle use').setAttribute('href', playing ? '#pause' : '#play');
+  $('.toggle').ariaLabel = playing ? 'Pause' : t('Hörprobe starten','Play sample');
+  $('.volume use').setAttribute('href', audio.muted ? '#mute' : '#volume');
+  $('.volume').ariaLabel = audio.muted ? t('Ton an','Unmute') : t('Stummschalten','Mute');
+}
+function progress() {
+  seek.value = audio.currentTime;
+  $('time').textContent = '0:' + String(Math.floor(audio.currentTime)).padStart(2,'0') + ' / 0:10';
+  const bars = $('.wave').children;
+  for (let i=0; i<bars.length; i++) bars[i].classList.toggle('past', i < bars.length * seek.value / 10);
+}
+async function playMedia(media) {
+  try {
+    await media.play();
+  } catch (error) {
+    // Switching engines or closing the trailer can cancel a pending play request.
+    if (error.name !== 'AbortError') throw error;
+  }
+}
+function changeEngine() {
+  const resume = !audio.paused;
+  audio.src = 'media/' + select.value + '.mp3';
+  $('.engine span').textContent = engines[select.value];
+  $('.wave').replaceChildren(...waves[select.value].map(level => {
+    const bar = document.createElement('i');
+    bar.style.height = Math.max(6,level) + '%';
+    return bar;
+  }));
+  progress();
+  if (resume) playMedia(audio);
+}
+select.onchange = changeEngine;
+$('.toggle').onclick = () => audio.paused ? playMedia(audio) : audio.pause();
+$('.volume').onclick = () => audio.muted = !audio.muted;
+audio.onvolumechange = audio.onplay = audio.onpause = updatePlayer;
+audio.ontimeupdate = progress;
+seek.oninput = () => audio.currentTime = Number(seek.value);
+changeEngine();
+updatePlayer();
+
+const modal = $('dialog');
+const video = $('video');
+video.src = 'media/' + lang + '.mp4';
+$('.trailer').onclick = () => {
+  audio.pause();
+  modal.showModal();
+  playMedia(video);
+};
+$('.close').ariaLabel = t('Schließen','Close');
+modal.onclick = event => {
+  if (event.target !== video) modal.close();
+};
+modal.onclose = () => video.pause();
+
+const gallery = $('.gallery');
+const captions = t(
+  ['Live-Fahrt per GPS','Motorwahl','Klangregler','Simulierter Sprint','Diagnosekurven','Einstellungen'],
+  ['Live GPS drive','Engine selection','Sound controls','Simulated sprint','Diagnostic graphs','Settings']
+);
+captions.forEach((caption,i) => {
+  const img = new Image();
+  img.alt = caption;
+  img.src = 'media/' + lang + '-' + (i+1) + '.webp';
+  gallery.append(img);
+});
+function slide(direction) {
+  const end = gallery.scrollWidth - gallery.clientWidth;
+  const step = gallery.children[1].offsetLeft - gallery.children[0].offsetLeft;
+  let left = gallery.scrollLeft + step * direction;
+  if (direction > 0 && gallery.scrollLeft >= end - 1) left = 0;
+  if (direction < 0 && gallery.scrollLeft <= 1) left = end;
+  gallery.scrollTo({left, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+}
+$('.prev').ariaLabel = t('Vorheriges Bild','Previous image');
+$('.next').ariaLabel = t('Nächstes Bild','Next image');
+$('.prev').onclick = () => slide(-1);
+$('.next').onclick = () => slide(1);
+
