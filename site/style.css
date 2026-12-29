@@ -54,7 +54,9 @@ select,input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0
 .wave .past{background:#747970}
 time{font-size:13px;font-variant-numeric:tabular-nums;color:#ddd}
 .volume{padding:9px 0 9px 20px;border-left:1px solid var(--line)}
-#app,#faq{padding:90px 0 0}
+.modes,#app,#faq{padding:90px 0 0}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6%}
+.modes h2{font-size:clamp(34px,3.8vw,56px);margin:15px 0}
 .row{margin:15px 0 30px;gap:12px}
 h2{font-size:clamp(44px,5vw,76px);margin-right:auto}
 .row button{width:45px;height:45px;padding:0}
@@ -101,7 +103,8 @@ h1{font-size:clamp(60px,16.3vw,96px);margin:16px 0}
 .volume{grid-row:1;grid-column:3;justify-self:end;padding:12px;border:0}
 time{font-size:12px}
 .gallery img{width:70%}
-#app,#faq{padding-top:62px}
+.modes,#app,#faq{padding-top:62px}
+.modes{grid-template-columns:1fr;gap:36px}
 .row button{width:36px;height:36px}
 footer{font-size:12px;gap:12px}
 }
