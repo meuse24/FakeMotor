@@ -439,6 +439,7 @@ Die simulierten Fahrten bleiben erhalten; „Live“ ist eine weitere Betriebsar
 
 ### M9: Messfahrt und Abspielen
 - [x] Messfahrt aufgezeichnet (34 Minuten, Stadt bis Schnellstraße, Bergstraße, rund ein Dutzend Stopps)
+- [x] Fahrtenverwaltung unter Diagnose mit Mehrfachauswahl, Löschbestätigung und gefiltertem ZIP-Export. `RecordingFiles` schützt aktive Dateien, `DriveExport` verarbeitet CSV zeilenweise. `DriveExportTest` und `RecordingFilesTest` prüfen Feldfilter, ZIP-Inhalt, aktive Fahrten und Freigabe.
 - [x] Aufzeichnung durch Lageerkennung und Fahrkette abspielen: `.\gradlew :core:replayDrive -Pfahrt=ablage/fahrten/….csv`, mit `-PnurGps` ohne Beschleunigung
 - [x] Fahreindruck (Škoda Elroq 85, elektrisch): Verzögerung ziemlich in Ordnung, Schalten nicht störend, Lautstärke in Ordnung, eventuell etwas lauter
 
@@ -527,6 +528,6 @@ Derzeit keine.
 
 Entschieden:
 - Die App heißt „M24 FakeMotor“.
-- Texte stehen in `values/strings.xml` (Englisch, Standard) und `values-de/strings.xml` (Deutsch). `:core` kennt keine Texte für die Oberfläche, die Zuordnung steht in `Labels.kt`. Tempo steht ab Werk in beiden Sprachen in km/h, im Setup lässt sich mph wählen; PS heißen auf Englisch „hp“ ohne Umrechnung (1,4 % Unterschied). Aufzeichnungsdateien bleiben deutsch beschriftet.
+- Texte stehen in `values/strings.xml` (Englisch, Standard) und `values-de/strings.xml` (Deutsch). `:core` kennt keine Texte für die Oberfläche, die Zuordnung steht in `Labels.kt`. Tempo steht ab Werk in beiden Sprachen in km/h, im Setup lässt sich mph wählen; PS heißen auf Englisch „hp“ ohne Umrechnung (1,4 % Unterschied). CSV-Spalten sind auf Deutsch durch Semikolon und sonst durch Komma getrennt. Sensorbezeichner und Dezimalpunkt bleiben gleich.
 - Phase 2 beginnt, ohne auf den Hörtest mit Bekannten zu warten (26.12.2026).
 - Echte Fahrten dürfen samt Position aufgezeichnet werden.

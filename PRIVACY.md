@@ -1,6 +1,6 @@
 # Datenschutzerklärung · Privacy Policy
 
-**M24 FakeMotor** (`info.meuse24.fakemotor`) · Stand / last updated: 27.12.2026
+**M24 FakeMotor** (`info.meuse24.fakemotor`) · Stand / last updated: 29.12.2026
 
 [Deutsch](#deutsch) · [English](#english)
 
@@ -8,7 +8,7 @@
 
 ### Kurz gesagt
 
-M24 FakeMotor hat kein Konto, keine Werbung und keine Nutzungsanalyse. Der Entwickler erhält keine Daten von dir. Nur für die Außentemperatur sendet die App deinen gerundeten Standort an einen Wetterdienst, und nur, wenn du den Standort freigibst.
+M24 FakeMotor hat kein Konto, keine Werbung und keine Nutzungsanalyse. Die App sendet dem Entwickler keine Daten automatisch. Aufzeichnungen kannst du selbst teilen. Nur für die Außentemperatur sendet die App deinen gerundeten Standort an einen Wetterdienst, und nur, wenn du den Standort freigibst.
 
 ### Verantwortlich
 
@@ -17,7 +17,7 @@ Günther Meusburger (MEUSE24). Fragen zum Datenschutz: über die Kontaktangabe d
 ### Standort
 
 - **Ungefährer Standort für die Außentemperatur:** Ist er freigegeben, ruft die App bei jedem Motorstart, und wenn du die fehlende Temperaturanzeige antippst, die aktuelle Temperatur bei [Open-Meteo](https://open-meteo.com) ab. Übertragen werden der auf etwa 1 km gerundete Ort und, falls bekannt, die auf 50 m gerundete Höhe, verschlüsselt über HTTPS. Klappt der Abruf nicht, versucht die App es einige Male erneut. In „Live“ stammt der Ort vom GPS und wird vor dem Senden genauso gerundet.
-- **Genauer Standort für „Live“:** Tempo und Ort aus dem GPS steuern den Motorklang. Sie werden auf dem Handy verarbeitet und, außer gerundet für die Temperatur, nicht übertragen.
+- **Genauer Standort für „Live“:** Tempo und Ort aus dem GPS steuern den Motorklang. Sie werden auf dem Handy verarbeitet und, außer gerundet für die Temperatur, nicht automatisch übertragen.
 - **Im Hintergrund:** Eine echte Fahrt läuft nach dem Motorstart weiter, auch bei ausgeschaltetem Bildschirm oder geöffneter Navigation. Das gilt auch, wenn du sie über Android Auto startest. Solange zeigt Android eine Benachrichtigung mit „Motor stoppen“. Außerhalb einer solchen Fahrt liest die App im Hintergrund keinen Standort.
 
 Rechtsgrundlage ist deine Einwilligung durch die Standortfreigabe. Du kannst sie jederzeit in den Android-Einstellungen entziehen. Ohne Freigabe funktionieren alle simulierten Fahrten weiter, nur ohne neue Außentemperatur.
@@ -32,7 +32,11 @@ In „Live“ wertet die App Beschleunigungssensor und Gyroskop aus, um Beschleu
 
 ### Aufgezeichnete Fahrten
 
-„Weg und Sensoren aufzeichnen“ ist ab Werk aus. Schaltest du es ein, speichert die App deine echten Fahrten auf dem Handy: gefahrener Weg, Tempo, Uhrzeit, Werte der Bewegungssensoren, Magnetfeld und Luftdruck sowie Handymodell und Android-Version. Die App überträgt diese Dateien nicht.
+„Weg und Sensoren aufzeichnen“ ist ab Werk aus. Schaltest du es ein, speichert die App deine echten Fahrten auf dem Handy: gefahrener Weg, Tempo, Uhrzeit, Werte der Bewegungssensoren, Magnetfeld und Luftdruck sowie Handymodell und Android-Version. Die App lädt diese Dateien nicht automatisch hoch.
+
+Unter **Diagnose → Aufgezeichnete Fahrten** kannst du abgeschlossene Fahrten als ZIP an eine selbst gewählte App weitergeben. „Diagnose“ enthält GPS-Tempo mit Genauigkeit, Beschleunigung, Gyroskop und relative Zeiten. „Komplett“ enthält alle Originaldaten einschließlich der genauen Route, Uhrzeit und Gerätedaten. Du kannst die Felder einzeln ändern. Auch ohne Koordinaten können Messwerte Rückschlüsse auf eine Fahrt erlauben.
+
+Die App erstellt das ZIP im lokalen Cache und gewährt der gewählten App vorübergehend Lesezugriff auf das ZIP. Beim App-Start und vor einem neuen Export entfernt sie ZIP-Dateien, die älter als 24 Stunden sind. Bereits weitergegebene Kopien bleiben beim Löschen des Originals erhalten. Für deren weitere Verarbeitung gelten die Bedingungen der gewählten App und des Empfängers.
 
 ### Einstellungen
 
@@ -49,7 +53,7 @@ Ist das Handy mit Android Auto verbunden, bekommt es von der App die Namen und B
 ### Löschen
 
 - Alles auf einmal: App deinstallieren oder in den Android-Einstellungen „Daten löschen“.
-- Nur Aufzeichnungen: Dateien im Ordner `Android/data/info.meuse24.fakemotor/files/fahrten` löschen, zum Beispiel am PC per USB.
+- Aufzeichnungen kannst du unter **Diagnose → Aufgezeichnete Fahrten** auswählen und löschen. Alternativ kannst du die Dateien im Ordner `Android/data/info.meuse24.fakemotor/files/fahrten` zum Beispiel am PC per USB löschen.
 
 Beim Entwickler gibt es nichts zu löschen, weil dort keine Daten ankommen.
 
@@ -69,7 +73,7 @@ Lädst du die App bei Google Play oder GitHub herunter, gelten zusätzlich die D
 
 ### In short
 
-M24 FakeMotor has no account, no ads and no analytics. The developer receives no data from you. The app only sends your rounded location to a weather service to get the outside temperature, and only if you allow location access.
+M24 FakeMotor has no account, no ads and no analytics. The app sends no data to the developer automatically. You can choose to share recordings. The app sends your rounded location to a weather service to get the outside temperature, and only if you allow location access.
 
 ### Who is responsible
 
@@ -78,7 +82,7 @@ Günther Meusburger (MEUSE24). For privacy questions, use the developer contact 
 ### Location
 
 - **Approximate location for the outside temperature:** If allowed, the app requests the current temperature from [Open-Meteo](https://open-meteo.com) at every engine start and when you tap the missing temperature display. It sends the location rounded to about 1 km and, if known, the altitude rounded to 50 m, encrypted via HTTPS. If a request fails, the app retries a few times. In “Live” the location comes from GPS and is rounded in the same way before sending.
-- **Precise location for “Live”:** Speed and position from GPS control the engine sound. They are processed on the phone and, apart from the rounded location for the temperature, are not transmitted.
+- **Precise location for “Live”:** Speed and position from GPS control the engine sound. They are processed on the phone and, apart from the rounded location for the temperature, are not transmitted automatically.
 - **In the background:** Once the engine is started, a real drive continues with the screen off or while a navigation app is open. This also applies if you start it from Android Auto. During that time Android shows a notification with “Stop engine”. Outside such a drive, the app does not read your location in the background.
 
 The legal basis is your consent, given by allowing location access. You can withdraw it at any time in the Android settings. Without it, all simulated drives keep working, just without a new outside temperature.
@@ -93,7 +97,11 @@ In “Live” the app uses the accelerometer and gyroscope to detect acceleratio
 
 ### Recorded drives
 
-“Record route and sensors” is off by default. If you turn it on, the app saves your real drives on the phone: route, speed, time, motion sensor readings, magnetic field and air pressure, plus phone model and Android version. The app does not transmit these files.
+“Record route and sensors” is off by default. If you turn it on, the app saves your real drives on the phone: route, speed, time, motion sensor readings, magnetic field and air pressure, plus phone model and Android version. The app does not upload these files automatically.
+
+Under **Diagnostics → Recorded drives**, you can share completed drives as a ZIP with an app you choose. Diagnostics includes GPS speed and accuracy, acceleration, gyroscope readings and relative times. Full includes all original data, including the exact route, time and device details. You can change individual fields. Even without coordinates, measurements may reveal details of a drive.
+
+The app creates the ZIP in its local cache and grants the selected app temporary read access to that ZIP. On startup and before each export, it removes ZIP files older than 24 hours. Deleting the original does not remove copies already shared. Further use is subject to the policies of the selected app and recipient.
 
 ### Settings
 
@@ -110,7 +118,7 @@ When the phone is connected to Android Auto, the app gives it the names and pict
 ### Deleting data
 
 - Everything at once: uninstall the app or use “Clear data” in the Android settings.
-- Recordings only: delete the files in `Android/data/info.meuse24.fakemotor/files/fahrten`, for example from a PC via USB.
+- Select and delete recordings under **Diagnostics → Recorded drives**. You can also delete the files in `Android/data/info.meuse24.fakemotor/files/fahrten`, for example from a PC via USB.
 
 There is nothing to delete on the developer’s side, because no data arrives there.
 

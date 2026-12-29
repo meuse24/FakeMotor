@@ -8,10 +8,16 @@ import kotlin.math.roundToInt
 
 @Composable
 fun DiagnosticsScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
-    val status = model.calmStatus
     KeepScreenOn(model.controls.ignitionOn)
+    Recordings(model, modifier) { link -> DiagnosticsContent(model, modifier, link) }
+}
+
+@Composable
+private fun DiagnosticsContent(model: EngineViewModel, modifier: Modifier, recordings: @Composable () -> Unit) {
+    val status = model.calmStatus
     ScreenColumn(modifier) {
         Title(stringResource(R.string.screen_diagnostics))
+        recordings()
         DriveCharts(model.history, model.controls.profile.redlineRpm, model.speedUnit)
         if (model.controls.mode == DriveMode.REAL) {
             val phone = model.phoneStatus

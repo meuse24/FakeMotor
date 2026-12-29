@@ -100,7 +100,25 @@ adb shell am instrument -w info.meuse24.fakemotor.test/androidx.test.runner.Andr
 - Das Handy währenddessen nicht benutzen, ein App-Wechsel lässt `TwoFingerShiftTest` scheitern.
 - Gegen einen Release-Build muss die Test-APK mit `apksigner` und demselben Schlüssel neu signiert werden.
 
+## Aufgezeichnete Fahrten verwalten
+
+Aktiviere unter **Fahren → Live** die Option **Weg und Sensoren aufzeichnen** und starte den Motor. Unter **Diagnose → Aufgezeichnete Fahrten** siehst du die neuesten Fahrten zuerst, mit Startzeit, Dauer und Dateigröße. Oben steht der gesamte Speicherbedarf. Eine laufende Aufzeichnung ist gesperrt. Beende sie vor dem Teilen oder Löschen.
+
+Tippe auf einzelne Fahrten oder auf **Alle auswählen**. **Löschen** entfernt nach Bestätigung die ausgewählten Originale dauerhaft. **Teilen** erstellt eine ZIP-Datei mit einer CSV pro Fahrt. Wähle den Datenumfang und dann **ZIP teilen**, um die Ziel-App festzulegen.
+
+| Auswahl | Inhalt |
+|---|---|
+| Diagnose (Standard) | GPS-Tempo mit Genauigkeit, Beschleunigung, Gyroskop und relative Zeiten. Für die Motorberechnung am PC geeignet. |
+| Komplett | Alle aufgezeichneten Daten einschließlich GPS-Route, Zeitstempeln und Gerätedaten. |
+| Individuell | Passe die Häkchen an. Du kannst z. B. das Tempo ohne GPS-Koordinaten teilen. |
+
+Die App verwendet für CSV-Spalten auf Deutsch das Semikolon (`;`) und in allen anderen Sprachen das Komma (`,`). Der Dezimalpunkt bleibt gleich. Beim Export gilt die aktuelle App-Sprache für alle Dateien im ZIP, auch für ältere Aufnahmen. Der Fahrtenmanager und das PC-Replay lesen beide Formate.
+
+Die Originale bleiben beim Teilen unverändert. Ohne Datum und Uhrzeit beginnen die Zeitangaben relativ zum Fahrtstart. Auch Bewegungsdaten können Rückschlüsse auf die Fahrt erlauben. [Datenschutz](PRIVACY.md)
+
 ## Echte Fahrten auslesen und abspielen
+
+Entpacke eine geteilte Diagnose- oder Komplett-ZIP nach `ablage/fahrten` oder kopiere die Originale mit dem ersten Befehl direkt vom Handy.
 
 Aufzeichnungen liegen auf dem Handy und verschwinden beim Deinstallieren. Sie enthalten den gefahrenen Weg und gehören nicht ins Git; der Ordner `ablage` wird dort nicht erfasst.
 

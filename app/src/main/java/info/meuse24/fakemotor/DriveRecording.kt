@@ -18,10 +18,7 @@ import java.util.Locale
  * sind die des Handys, nicht die des Autos. Alle Zeitstempel sind Nanosekunden seit dem
  * Einschalten des Handys. Nicht threadsicher.
  */
-class DriveRecording(context: Context) : Closeable {
-    private val file = File(
-        folder(context), SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.ROOT).format(Date()) + ".csv",
-    )
+class DriveRecording private constructor(private val file: File, private val separator: Char) : Closeable {
     private val out = file.bufferedWriter()
     private val line = StringBuilder()
     private var written = 0L
@@ -62,7 +59,13 @@ class DriveRecording(context: Context) : Closeable {
         writeLine()
     }
 
-    override fun close() = out.close()
+    override fun close() {
+        try {
+            out.close()
+        } finally {
+            synchronized(Companion) { active.remove(file) }
+        }
+    }
 
     private fun value(present: Boolean, value: Float) {
         line.append(',')
@@ -70,6 +73,9 @@ class DriveRecording(context: Context) : Closeable {
     }
 
     private fun writeLine() {
+        if (separator != ',') {
+            for (i in line.indices) if (line[i] == ',') line[i] = separator
+        }
         out.append(line)
         written += line.length
         line.setLength(0)
@@ -84,7 +90,23 @@ class DriveRecording(context: Context) : Closeable {
             Sensor.TYPE_PRESSURE to "luftdruck",
         )
 
-        private fun folder(context: Context): File =
+        private val active = mutableSetOf<File>()
+
+        @Synchronized
+        internal fun isActive(file: File) = file in active
+
+        // Ein schneller Neustart darf die letzte Fahrt nicht überschreiben.
+        @Synchronized
+        fun start(context: Context): DriveRecording {
+            val dir = folder(context)
+            val stamp = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.ROOT).format(Date())
+            var file = File(dir, "$stamp.csv")
+            var n = 1
+            while (!file.createNewFile()) file = File(dir, "$stamp-${n++}.csv")
+            return DriveRecording(file, context.csvSeparator()).also { active.add(file) }
+        }
+
+        internal fun folder(context: Context): File =
             context.getExternalFilesDir("fahrten") ?: throw IOException("Speicher nicht verfügbar")
     }
 }

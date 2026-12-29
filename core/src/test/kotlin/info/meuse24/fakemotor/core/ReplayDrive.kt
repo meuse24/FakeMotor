@@ -8,7 +8,9 @@ import java.io.File
  * Beschleunigung, Gang, Drehzahl, Last, Fahrzustand, Zahl der Gangwechsel, Fahrtrichtung bekannt,
  * Hangabtrieb, Querbeschleunigung.
  */
-fun main(args: Array<String>) {
+fun main(args: Array<String>) = replayDrive(args)
+
+internal fun replayDrive(args: Array<String>) {
     val gpsOnly = args.getOrNull(2) == "true"
     val profile = EngineProfile.all.first { it.id == args.getOrElse(3) { EngineProfile.ClassicV8.id } }
     val inbox = SensorInbox()
@@ -33,7 +35,7 @@ fun main(args: Array<String>) {
             }
         }
         File(args[0]).forEachLine { line ->
-            val cells = line.split(',')
+            val cells = line.split(',', ';')
             when (cells[0]) {
                 "start" -> {
                     start = cells[1].toLong()

@@ -110,7 +110,7 @@ class PhoneSensors(private val context: Context) {
 
     private fun startRecording() {
         val started = try {
-            DriveRecording(context)
+            DriveRecording.start(context)
         } catch (e: IOException) {
             fail(e)
             return
@@ -128,9 +128,9 @@ class PhoneSensors(private val context: Context) {
         sensors.unregisterListener(recordListener)
         val finished = recording ?: return
         recording = null
-        status = status.copy(recording = null)
         try {
             finished.close()
+            status = status.copy(recording = null)
         } catch (e: IOException) {
             fail(e)
         }
