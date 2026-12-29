@@ -98,13 +98,13 @@ modal.onclose = () => video.pause();
 
 const gallery = $('.gallery');
 const captions = t(
-  ['Live-Fahrt per GPS','Motorwahl','Klangregler','Simulierter Sprint','Diagnosekurven','Einstellungen'],
-  ['Live GPS drive','Engine selection','Sound controls','Simulated sprint','Diagnostic graphs','Settings']
+  ['Simulator mit Handschaltung','Hauptmenü','Live vor der Standortfreigabe','Prüfstand beim Hochlauf','Setup mit Motorauswahl','Klangregler'],
+  ['Simulator with manual shifting','Main menu','Live before location access','Dyno during an RPM sweep','Setup and engine selection','Sound controls']
 );
 captions.forEach((caption,i) => {
   const img = new Image();
   img.alt = caption;
-  img.src = 'media/' + lang + '-' + (i+1) + '.webp';
+  img.src = 'media/' + lang + '-' + (i+1) + '.webp?v=093';
   gallery.append(img);
 });
 function slide(direction) {
