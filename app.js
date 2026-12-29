@@ -6,10 +6,15 @@ if (en) {
   document.documentElement.lang = lang;
   document.title = 'M24 FakeMotor — Your car. Your sound.';
   document.querySelectorAll('[data-en]').forEach(node => node.textContent = node.dataset.en);
+  document.querySelectorAll('[data-src-en]').forEach(img => {
+    img.src = img.dataset.srcEn;
+    img.alt = img.dataset.altEn;
+  });
   $('#lang').firstChild.data = 'EN ';
   $('#lang').href = '?lang=de';
 }
 $('#lang').ariaLabel = t('Switch to English', 'Auf Deutsch wechseln');
+$('#android-auto a').onclick = () => { $('#auto-setup').open = true; };
 
 async function loadRelease() {
   // Keep the permanent release link if GitHub is unavailable or changes the package format.
