@@ -9,6 +9,10 @@ svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .git svg{fill:currentColor;stroke:none}
 .wrap{width:min(86%,1200px);margin:auto}
 header{border-bottom:1px solid #ffffff18;background:#090a0b}
+#music{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:2;display:flex;gap:8px;align-items:center;padding:0 16px;height:44px;background:#101214;border:1px solid #ffffff40;border-radius:24px;box-shadow:0 3px 14px #0008;font-weight:600;font-size:14px}
+#music[aria-pressed=true]{background:var(--lime);color:var(--bg)}
+#music:hover{border-color:var(--lime)}
+
 header .wrap,nav,.git,#lang,.actions,.button,.row,footer,#sound{display:flex;align-items:center}
 header .wrap{height:80px;gap:30px}
 .brand,h1,h2{font:italic 800 30px/.94 Barlow,sans-serif;text-transform:uppercase;margin:0}
@@ -79,7 +83,7 @@ summary:after{content:"+";color:var(--lime)}
 details[open] summary:after{content:"−"}
 details p{margin:16px 0 6px}
 details a{color:var(--lime)}
-footer{margin-top:76px;border-top:1px solid var(--line);gap:20px;padding:34px 0;color:#a7a9ac;font-size:14px}
+footer{margin-top:76px;border-top:1px solid var(--line);gap:20px;padding:34px 0 calc(80px + env(safe-area-inset-bottom));color:#a7a9ac;font-size:14px}
 footer strong{margin-right:auto}
 dialog{background:black;border:none;border-radius:14px;padding:0;width:min(94%,1080px)}
 dialog::backdrop{background:#000d}
