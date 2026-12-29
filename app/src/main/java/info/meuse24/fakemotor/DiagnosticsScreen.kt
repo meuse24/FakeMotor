@@ -7,16 +7,17 @@ import info.meuse24.fakemotor.core.DriveMode
 import kotlin.math.roundToInt
 
 @Composable
-fun DiagnosticsScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
+fun DiagnosticsScreen(model: EngineViewModel, modifier: Modifier, back: () -> Unit) {
     KeepScreenOn(model.controls.ignitionOn)
-    Recordings(model, modifier) { link -> DiagnosticsContent(model, modifier, link) }
+    Recordings(model, modifier) { link ->
+        SubPage(Screen.DIAGNOSTICS, modifier, back) { DiagnosticsContent(model, link) }
+    }
 }
 
 @Composable
-private fun DiagnosticsContent(model: EngineViewModel, modifier: Modifier, recordings: @Composable () -> Unit) {
+private fun DiagnosticsContent(model: EngineViewModel, recordings: @Composable () -> Unit) {
     val status = model.calmStatus
-    ScreenColumn(modifier) {
-        Title(stringResource(R.string.screen_diagnostics))
+    ScreenColumn(Modifier) {
         recordings()
         DriveCharts(model.history, model.controls.profile.redlineRpm, model.speedUnit)
         if (model.controls.mode == DriveMode.REAL) {

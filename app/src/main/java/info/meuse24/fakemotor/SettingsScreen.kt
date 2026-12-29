@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Icon
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -35,19 +38,23 @@ import kotlin.math.roundToInt
 import info.meuse24.fakemotor.core.sprintLimit
 
 @Composable
-fun SettingsScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
+fun SettingsScreen(model: EngineViewModel, openSound: () -> Unit) {
     val settings = model.controls.settings
     val errors = settings.sensorErrors
     fun changeErrors(transform: (SensorErrors) -> SensorErrors) =
         model.changeSettings { it.copy(sensorErrors = transform(it.sensorErrors)) }
-    ScreenColumn(modifier) {
-        Title(stringResource(R.string.screen_settings))
+    ScreenColumn(Modifier) {
         Section(stringResource(R.string.section_engine))
         // In einer Zeile wären die Namen auf schmalen Handys kaum lesbar.
         if (!model.sprintLocked) EngineProfile.all.chunked(3).forEach { row ->
             ChoiceRow(row, model.controls.profile, model::selectProfile, showCheck = false) {
                 FitText(stringResource(it.label), 14, color = LocalContentColor.current)
             }
+        }
+        OutlinedButton(onClick = openSound, modifier = Modifier.fillMaxWidth()) {
+            ScreenIcon(Screen.SOUND)
+            Text(stringResource(R.string.screen_sound), Modifier.weight(1f).padding(horizontal = 12.dp))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
         }
         PowerSlider(model, Modifier.fillMaxWidth())
         VolumeSlider(model)

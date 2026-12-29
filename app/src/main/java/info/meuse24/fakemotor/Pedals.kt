@@ -95,6 +95,17 @@ private fun ShiftPaddle(symbol: String, description: String, modifier: Modifier,
     ) { Text(symbol, color = if (pressed) Ink else Color.White, style = MaterialTheme.typography.headlineSmall) }
 }
 
+private val pedalLabelHeight = 30.dp
+
+/** Zeichnung und Eingabe verwenden dieselben Kanten unterhalb der Beschriftung. */
+private class PlateRange(areaHeight: Float, gas: Boolean) {
+    val bottom = areaHeight * .92f
+    val height = areaHeight * if (gas) .84f else .62f
+    val top = bottom - height
+
+    fun pressure(y: Float) = if (height > 0f) ((bottom - y) / height).coerceIn(0f, 1f) else 0f
+}
+
 /** Je weiter oben der Finger liegt, desto stärker. Beim Loslassen geht das Pedal auf null. */
 @Composable
 private fun Pedal(
@@ -131,30 +142,31 @@ private fun Pedal(
                     onClick(tapLabel) { pulse++; true }
                 } else disabled()
             }
-            .pointerInput(enabled) {
+            .pointerInput(enabled, gas) {
                 if (!enabled) return@pointerInput
-                fun position(y: Float) = (1f - y / size.height).coerceIn(0f, 1f)
+                val labelPx = pedalLabelHeight.roundToPx()
                 awaitEachGesture {
                     try {
                         val down = awaitFirstDown()
+                        val range = PlateRange((size.height - labelPx).toFloat(), gas)
                         down.consume()
-                        current(position(down.position.y))
+                        current(range.pressure(down.position.y - labelPx))
                         while (true) {
                             val change = awaitPointerEvent().changes
                                 .firstOrNull { it.id == down.id } ?: break
                             if (!change.pressed) break
                             change.consume()
-                            current(position(change.position.y))
+                            current(range.pressure(change.position.y - labelPx))
                         }
                     } finally {
                         current(0f)
                     }
                 }
             },
-        contentAlignment = Alignment.BottomCenter,
+        contentAlignment = Alignment.TopCenter,
     ) {
         MetalPlate(gas, pedal, accent)
-        Row(Modifier.fillMaxWidth().height(30.dp).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.Center,
+        Row(Modifier.fillMaxWidth().height(pedalLabelHeight).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically) {
             FitText(label, 14, Modifier.weight(1.6f, false).clearAndSetSemantics {
                 contentDescription = if (pedal > 0f || !enabled) "$label\n${percent(pedal)}" else "$label\n▲"
@@ -168,12 +180,12 @@ private fun Pedal(
 @Composable
 private fun MetalPlate(gas: Boolean, pedal: Float, accent: Color) {
     val pressure by rememberUpdatedState(pedal)
-    Spacer(Modifier.fillMaxSize().padding(bottom = 30.dp).drawWithCache {
-        val h = size.height
+    Spacer(Modifier.fillMaxSize().padding(top = pedalLabelHeight).drawWithCache {
+        val range = PlateRange(size.height, gas)
         val w = size.width
-        val height = h * if (gas) .84f else .62f
+        val height = range.height
         val width = minOf(w * .65f, height * if (gas) .42f else 1.12f)
-        val top = h * .92f - height
+        val top = range.top
         val left = (w - width) / 2
         val origin = Offset(left, top)
         val plate = Size(width, height)
@@ -185,17 +197,21 @@ private fun MetalPlate(gas: Boolean, pedal: Float, accent: Color) {
         val rows = if (gas) 6 else 4
         val slot = Size(width * .68f, height * .48f / rows)
         val round = CornerRadius(slot.height / 2)
-        val bar = Size(minOf(5.dp.toPx(), w * .045f), h * .034f)
+        val step = height / 15
+        val bar = Size(minOf(5.dp.toPx(), w * .045f), step * .62f)
+        val barX = if (gas) w * .11f - bar.width else w * .89f
         val edge = 1.dp.toPx()
         onDrawBehind {
             val value = pressure
             for (i in 0 until 15) {
-                val x = if (gas) w * .89f else w * .11f - bar.width
-                drawRect(if (i < value * 15) accent else Steel, Offset(x, h * (.88f - i * .055f)), bar)
+                val y = range.bottom - (i + .5f) * step - bar.height / 2
+                drawRect(if (i < value * 15) accent else Steel, Offset(barX, y), bar)
             }
-            scale(1f - .09f * value, 1f - .16f * value, Offset(center.x, h * .92f)) {
-                drawRoundRect(Ink, origin + Offset(0f, edge * 5), plate, radius)
-                drawRoundRect(Steel, origin + Offset(0f, edge * 3), plate, radius)
+            // Beim Drücken bleiben die beiden Endpunkte des Regelwegs sichtbar.
+            scale(1f - .09f * value, 1f) {
+                val depth = edge * (1f - value)
+                drawRoundRect(Ink, origin + Offset(0f, depth * 5), plate, radius)
+                drawRoundRect(Steel, origin + Offset(0f, depth * 3), plate, radius)
                 drawRoundRect(metal, origin, plate, radius)
                 drawRoundRect(Color.White.copy(.55f), origin, plate, radius, style = Stroke(edge))
                 for (i in 0 until rows) {

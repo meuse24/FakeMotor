@@ -26,8 +26,9 @@
     <string name="trip_country">Landstraße mit Überholen</string>
     <string name="trip_highway">Autobahn</string>
     <string name="trip_tunnel">Tunnel ohne GPS</string>
-    <string name="badge_simulation">SIMULATION</string>
-    <string name="badge_gps">GPS-FAHRT</string>
+    <string name="main_menu">Hauptmenü</string>
+    <string name="back">Zurück</string>
+    <string name="shift_auto_short">Auto</string>
 
     <!-- Fahrzustände -->
     <string name="state_idle">Leerlauf</string>
@@ -123,7 +124,7 @@
     <string name="sound_air_noise_hint">Sauber – fauchend, beim Diesel auch Turbopfeifen</string>
     <string name="sound_no_effect">Bei diesem Motor ohne Wirkung</string>
     <string name="sound_reset" formatted="false">Alles auf 100 %</string>
-    <string name="sound_manual">Drehzahl und Last sind von Hand eingestellt (Fahren).</string>
+    <string name="sound_manual">Drehzahl und Last sind von Hand im Prüfstand eingestellt.</string>
     <string name="sound_real">Drehzahl und Last folgen der echten Fahrt. Zum Ausprobieren im Simulator „Selbst fahren“ und „Hand“ wählen.</string>
 
     <!-- Bildschirm „Setup“ -->
@@ -171,7 +172,7 @@
     <string name="mount_known">erkannt</string>
     <string name="mount_learning">wird gelernt, nur GPS</string>
     <string name="recording_value">läuft, %1$s kB</string>
-    <string name="chart_empty">Noch keine Fahrt aufgezeichnet. Starte auf „Fahren“ den Motor und fahre los.</string>
+    <string name="chart_empty">Noch keine Fahrt aufgezeichnet. Starte im Simulator den Motor und fahre los.</string>
     <string name="chart_window">Letzte 30 Sekunden</string>
     <string name="chart_ago">Vor %1$.1f s</string>
     <string name="chart_hold">Anhalten</string>
@@ -236,16 +237,16 @@
     <string name="sensor_recorder_title">Fahrtenschreiber</string>
     <string name="sensor_recorder">Wenn du es einschaltest, zeichnet die App alle Messwerte auf, dazu Magnetfeld, Luftdruck und Schwerkraft, soweit dein Handy sie misst. Nur wenn du sie teilst, erhält die ausgewählte App eine Kopie der gewählten Daten.</string>
     <string name="guide_start_title">Losfahren</string>
-    <string name="guide_start">Unter „Fahren“ den Motor starten und das Gaspedal berühren. Je weiter oben der Finger liegt, desto mehr Gas. Beim Loslassen geht das Pedal auf null.</string>
+    <string name="guide_start">Im Simulator den Motor starten und das Gaspedal berühren. Je weiter oben der Finger liegt, desto mehr Gas. Beim Loslassen geht das Pedal auf null.</string>
     <string name="guide_engine_title">Motor und Leistung</string>
     <string name="guide_engine">Oben links auf den Motornamen tippen: V8 klassisch, V8 Sport, Diesel-Pickup, V8 Grollen, V-Twin oder Raumschiff, dazu die PS.</string>
     <string name="guide_trip_title">Zurücklehnen</string>
     <string name="guide_trip">Bei „Fahrt“ statt „Selbst fahren“ eine fertige Fahrt wählen, zum Beispiel Stadtverkehr oder Autobahn.</string>
     <string name="guide_shift_title">Selbst schalten</string>
-    <string name="guide_shift">Neben „Selbst fahren“ von „Automatik“ auf „Hand“ stellen. Du startest im Leerlauf (N). Mit + legst du den ersten Gang ein, mit − kommst du zurück in den Leerlauf. Fertige und echte Fahrten schalten immer automatisch.</string>
+    <string name="guide_shift">Neben „Selbst fahren“ von „Auto“ auf „Hand“ stellen. Du startest im Leerlauf (N). Mit + legst du den ersten Gang ein, mit − kommst du zurück in den Leerlauf. Fertige und echte Fahrten schalten immer automatisch.</string>
     <string name="guide_neutral_title">Leerlauf und Prüfstand</string>
     <string name="guide_neutral">Im Leerlauf (N) kannst du Gas geben, ohne loszufahren. „Prüfstand“ stellt Drehzahl und Last fest ein.</string>
-    <string name="guide_sprint">Tippe unter „Fahren“ auf „🏁 Sprint“. Vor dem Start kannst du auf das Zieltempo tippen oder es unter Setup → Sprint Challenge einstellen. Starte den Motor und gib in N Gas. Beim freien Start legst du mit + den ersten Gang ein und startest die Uhr. Schalte vor dem Drehzahlbegrenzer hoch. Am Ziel kannst du die Zwischenzeiten ansehen oder mit „Nochmal“ neu starten. Mit × kehrst du zur vorherigen Getriebewahl im Simulator zurück.</string>
+    <string name="guide_sprint">Öffne das Menü oben rechts und wähle „🏁 Sprint“. Vor dem Start kannst du auf das Zieltempo tippen oder es unter Setup → Sprint Challenge einstellen. Starte den Motor und gib in N Gas. Beim freien Start legst du mit + den ersten Gang ein und startest die Uhr. Schalte vor dem Drehzahlbegrenzer hoch. Am Ziel kannst du die Zwischenzeiten ansehen oder mit „Nochmal“ neu starten. Mit × kehrst du zur vorherigen Getriebewahl im Simulator zurück.</string>
     <string name="guide_records_title">Gegen die eigene Bestzeit</string>
     <string name="guide_records">Ein Minus bedeutet, dass du dieselbe Geschwindigkeit früher erreicht hast. Ein Plus zeigt deinen Rückstand. Die App speichert Bestzeiten getrennt nach Motor, Leistung und Ziel. Werksleistung zählt als Serie, jede andere Leistung als Tuning. Während des Sprints sind diese Einstellungen gesperrt. Wechselst du später zurück, siehst du wieder deine frühere Bestzeit.</string>
     <string name="guide_real_title">Live im eigenen Auto</string>
@@ -258,7 +259,7 @@
     <string name="guide_record_title">Fahrt aufzeichnen</string>
     <string name="guide_record">„Weg und Sensoren aufzeichnen“ speichert die echte Fahrt samt gefahrenem Weg auf dem Handy. Ab Werk ist das aus.</string>
     <string name="guide_sound_title">Klang anpassen</string>
-    <string name="guide_sound" formatted="false">Unter „Klang“ wirken alle Regler sofort. „Alles auf 100 %“ stellt den Klang des Motors wieder her.</string>
+    <string name="guide_sound" formatted="false">Unter „Setup → Klang“ wirken alle Regler sofort. „Alles auf 100 %“ stellt den Klang des Motors wieder her.</string>
     <string name="guide_song_title">Titel- und Sprint-Musik</string>
     <string name="guide_song">Beim Wechsel zu „Sprint“ stoppt der Motor. „Ich gegen mich“ läuft in Schleife, bis du den Motor startest. Dann blendet die Musik aus. Außerhalb der Sprintansicht hörst du bei abgestelltem Motor „Null Zylinder, voll Karacho“. Unter „Setup“ schaltet „Musik bei Motor aus“ beide Songs ein oder aus. Bei Android Auto bleibt die Musik aus.</string>
     <string name="info_safety">Vor der Fahrt einstellen, unterwegs nur als Beifahrer bedienen. Warnsignale müssen hörbar bleiben.</string>
@@ -277,7 +278,7 @@
     <string name="sprint_on">Sprint Challenge</string>
     <string name="sprint_tab">🏁 Sprint</string>
     <string name="sprint_splits">Zwischenzeiten</string>
-    <string name="sprint_hint">Unter „Fahren“ auf „🏁 Sprint“ tippen. Die Uhr startet beim Einlegen des ersten Gangs.</string>
+    <string name="sprint_hint">Im Hauptmenü oben rechts „🏁 Sprint“ wählen. Die Uhr startet beim Einlegen des ersten Gangs.</string>
     <string name="sprint_locked">Motor, Leistung und Ziel im Sprint gesperrt</string>
     <string name="sprint_target">Zielgeschwindigkeit</string>
     <string name="sprint_limit">Für diese Einstellung auf %1$d %3$s begrenzt. Gespeichertes Ziel %2$d %3$s.</string>
@@ -331,7 +332,7 @@
     <string name="drives_retry">Erneut versuchen</string>
     <string name="drives_loading">Fahrten werden geladen …</string>
     <string name="drives_summary">Fahrten: %1$d · %2$s</string>
-    <string name="drives_empty">Noch keine Aufzeichnungen. Aktiviere unter „Fahren → Live“ die Option „Weg und Sensoren aufzeichnen“ und starte den Motor.</string>
+    <string name="drives_empty">Noch keine Aufzeichnungen. Aktiviere unter „Live“ im Hauptmenü die Option „Weg und Sensoren aufzeichnen“ und starte den Motor.</string>
     <string name="drives_all">Alle auswählen</string>
     <string name="drives_clear">Auswahl aufheben</string>
     <string name="drives_selected">Ausgewählt: %1$d</string>
@@ -350,6 +351,12 @@
     <string name="drives_with_gps">GPS-Koordinaten enthalten. Der Fahrtweg ist sichtbar.</string>
     <string name="drives_no_gps">Ohne GPS-Koordinaten. Messwerte können Rückschlüsse auf die Fahrt erlauben.</string>
     <string name="field_speed">Tempo und Genauigkeit</string>
+    <string name="acceleration_scale">±%1$.1f m/s²  ·  15 s</string>
+    <string name="signed_acceleration">%1$+.1f m/s²</string>
+    <string name="dyno_half">50 %</string>
+    <string name="dyno_full">Vollgas</string>
+    <string name="dyno_run">Hochlauf</string>
+    <string name="dyno_stop">Stopp</string>
     <string name="field_acceleration">Beschleunigung</string>
     <string name="field_gyroscope">Gyroskop</string>
     <string name="field_gravity">Schwerkraft</string>

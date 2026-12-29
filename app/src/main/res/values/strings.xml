@@ -27,8 +27,9 @@
     <string name="trip_country">Country road, overtaking</string>
     <string name="trip_highway">Highway</string>
     <string name="trip_tunnel">Tunnel without GPS</string>
-    <string name="badge_simulation">SIMULATION</string>
-    <string name="badge_gps">GPS DRIVE</string>
+    <string name="main_menu">Main menu</string>
+    <string name="back">Back</string>
+    <string name="shift_auto_short">Auto</string>
 
     <!-- Fahrzustände -->
     <string name="state_idle">Idle</string>
@@ -124,7 +125,7 @@
     <string name="sound_air_noise_hint">Clean – hissing, diesel also turbo whistle</string>
     <string name="sound_no_effect">No effect on this engine</string>
     <string name="sound_reset" formatted="false">All to 100 %</string>
-    <string name="sound_manual">Engine speed and load are set manually (Drive).</string>
+    <string name="sound_manual">Engine speed and load are set manually in Dyno mode.</string>
     <string name="sound_real">Engine speed and load follow the real drive. To experiment, choose “Drive yourself” and “Manual” in the simulator.</string>
 
     <!-- Bildschirm „Setup“ -->
@@ -172,7 +173,7 @@
     <string name="mount_known">detected</string>
     <string name="mount_learning">learning, GPS only</string>
     <string name="recording_value">running, %1$s kB</string>
-    <string name="chart_empty">No drive yet. Start the engine under “Drive” and set off.</string>
+    <string name="chart_empty">No drive yet. Start the engine in the simulator and set off.</string>
     <string name="chart_window">Last 30 seconds</string>
     <string name="chart_ago">%1$.1f s ago</string>
     <string name="chart_hold">Pause</string>
@@ -237,16 +238,16 @@
     <string name="sensor_recorder_title">Trip recorder</string>
     <string name="sensor_recorder">If you switch it on, the app records all readings, plus magnetic field, air pressure and gravity where your phone measures them. Only when you share it does the selected app receive a copy of the data you choose.</string>
     <string name="guide_start_title">Setting off</string>
-    <string name="guide_start">Start the engine under “Drive” and touch the gas pedal. The higher your finger, the more gas. Letting go returns the pedal to zero.</string>
+    <string name="guide_start">Start the engine in the simulator and touch the gas pedal. The higher your finger, the more gas. Letting go returns the pedal to zero.</string>
     <string name="guide_engine_title">Engine and power</string>
     <string name="guide_engine">Tap the engine name at the top left: Classic V8, Sport V8, Diesel pickup, Rumble V8, V-twin or Starship, plus horsepower.</string>
     <string name="guide_trip_title">Sit back</string>
     <string name="guide_trip">Under “Trip”, pick a ready-made drive instead of “Drive yourself”, for example city traffic or highway.</string>
     <string name="guide_shift_title">Shift yourself</string>
-    <string name="guide_shift">Next to “Drive yourself”, switch from “Automatic” to “Manual”. You start in neutral (N). Press + for first gear and − to return to neutral. Ready-made and real drives always shift automatically.</string>
+    <string name="guide_shift">Next to “Drive yourself”, switch from “Auto” to “Manual”. You start in neutral (N). Press + for first gear and − to return to neutral. Ready-made and real drives always shift automatically.</string>
     <string name="guide_neutral_title">Neutral and dyno</string>
     <string name="guide_neutral">In neutral (N), you can rev the engine without moving. “Dyno” sets engine speed and load to fixed values.</string>
-    <string name="guide_sprint">Tap “🏁 Sprint” on the Drive screen. Before starting, tap the target speed to change it or use Setup → Sprint Challenge. Start the engine and rev in N. In Free start, press + to engage first gear and start the timer. Shift up before the rev limiter kicks in. At the finish, check your splits or tap “Again”. Tap × to return to the simulator with your previous gearbox setting.</string>
+    <string name="guide_sprint">Choose “🏁 Sprint” from the top-right menu. Before starting, tap the target speed to change it or use Setup → Sprint Challenge. Start the engine and rev in N. In Free start, press + to engage first gear and start the timer. Shift up before the rev limiter kicks in. At the finish, check your splits or tap “Again”. Tap × to return to the simulator with your previous gearbox setting.</string>
     <string name="guide_records_title">Beat your best time</string>
     <string name="guide_records">A minus sign means you reached the same speed sooner. A plus sign shows how far behind you are. The app saves separate records for each engine, power setting and target. Factory power counts as Stock. Any other setting counts as Tuning. These settings are locked during a run. Switch back later to see your previous best.</string>
     <string name="guide_real_title">Live in your own car</string>
@@ -259,7 +260,7 @@
     <string name="guide_record_title">Record a drive</string>
     <string name="guide_record">“Record route and sensors” saves the real drive, including the route driven, on the phone. It is off by default.</string>
     <string name="guide_sound_title">Adjust the sound</string>
-    <string name="guide_sound" formatted="false">All sliders under “Sound” take effect immediately. “All to 100 %” restores the engine’s own sound.</string>
+    <string name="guide_sound" formatted="false">All sliders under “Setup → Sound” take effect immediately. “All to 100 %” restores the engine’s own sound.</string>
     <string name="guide_song_title">Theme and Sprint music</string>
     <string name="guide_song">Selecting Sprint stops the engine. “Me Versus Me” loops until you start the engine, then fades out. Elsewhere, “Zero Cylinders, Full Throttle” plays while the engine is off. Use “Music when engine is off” in Setup to control both songs. Music stays off while connected to Android Auto.</string>
     <string name="info_safety">Set everything up before driving; on the road only a passenger should operate the app. Warning signals must remain audible.</string>
@@ -278,7 +279,7 @@
     <string name="sprint_on">Sprint Challenge</string>
     <string name="sprint_tab">🏁 Sprint</string>
     <string name="sprint_splits">Splits</string>
-    <string name="sprint_hint">Tap “🏁 Sprint” on the Drive screen. The timer starts when you engage first gear.</string>
+    <string name="sprint_hint">Choose “🏁 Sprint” from the top-right menu. The timer starts when you engage first gear.</string>
     <string name="sprint_locked">Motor, power and target locked during sprint</string>
     <string name="sprint_target">Target speed</string>
     <string name="sprint_limit">Limited to %1$d %3$s for this setup. Saved target %2$d %3$s.</string>
@@ -332,7 +333,7 @@
     <string name="drives_retry">Try again</string>
     <string name="drives_loading">Loading drives…</string>
     <string name="drives_summary">Drives: %1$d · %2$s</string>
-    <string name="drives_empty">No recordings yet. Under Drive → Live, enable “Record route and sensors” and start the engine.</string>
+    <string name="drives_empty">No recordings yet. In Live mode, enable “Record route and sensors” and start the engine.</string>
     <string name="drives_all">Select all</string>
     <string name="drives_clear">Clear selection</string>
     <string name="drives_selected">Selected: %1$d</string>
@@ -351,6 +352,12 @@
     <string name="drives_with_gps">Includes GPS coordinates that reveal your route.</string>
     <string name="drives_no_gps">No GPS coordinates. Sensor readings may still reveal details of your drive.</string>
     <string name="field_speed">Speed and accuracy</string>
+    <string name="acceleration_scale">±%1$.1f m/s²  ·  15 s</string>
+    <string name="signed_acceleration">%1$+.1f m/s²</string>
+    <string name="dyno_half">50 %</string>
+    <string name="dyno_full">Full</string>
+    <string name="dyno_run">Sweep</string>
+    <string name="dyno_stop">Stop</string>
     <string name="field_acceleration">Acceleration</string>
     <string name="field_gyroscope">Gyroscope</string>
     <string name="field_gravity">Gravity</string>

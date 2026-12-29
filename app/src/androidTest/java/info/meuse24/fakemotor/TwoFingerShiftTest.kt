@@ -91,6 +91,7 @@ class TwoFingerShiftTest {
             onMain { model.changeThemeSong(true) }
             tap(find(text(R.string.engine_start))!!)
             await("Motor läuft") { model.status.rpm > 300f }
+            tap(find(text(R.string.main_menu))!!)
             tap(find(text(R.string.sprint_tab))!!)
             await("Sprint stoppt den Motor") { model.controls.sprintActive && !model.controls.ignitionOn && !model.status.playing }
             await("Menümusik") { musicMatches(true) }
@@ -171,6 +172,7 @@ class TwoFingerShiftTest {
                 assertEquals(savedTarget, model.controls.settings.sprintTarget)
                 model.changeSettings { setup }
             }
+            tap(find(text(R.string.main_menu))!!)
             tap(find(text(R.string.sprint_tab))!!)
             SystemClock.sleep(350)
             tap(find("0–20 ${unit.symbol}", prefix = true)!!)
@@ -205,7 +207,7 @@ class TwoFingerShiftTest {
                 assertTrue(model.sprintBest != null)
             }
             tap(find(text(R.string.sprint_exit))!!)
-            assertTrue(find(text(R.string.sprint_tab)) != null)
+            assertTrue(find(text(R.string.main_menu)) != null)
             instrumentation.runOnMainSync {
                 assertEquals(setup, model.controls.settings)
                 if (before.speedUnit != unit) {
@@ -221,6 +223,33 @@ class TwoFingerShiftTest {
                 model.changeSettings { before }
             }
             records.edit().putString(key, previous).putString("top-$key", history).commit()
+        }
+    }
+
+    @Test
+    fun pressureFollowsEachMetalPlate() {
+        tap(find(text(R.string.engine_start))!!)
+        val model = (context.applicationContext as FakeMotorApplication).model
+        val header = (30 * context.resources.displayMetrics.density + .5f).toInt()
+        for (gas in listOf(false, true)) {
+            val bounds = find(text(if (gas) R.string.pedal_gas else R.string.pedal_brake))!!
+            val area = bounds.height() - header
+            val bottom = bounds.bottom - area * .08f
+            val height = area * if (gas) .84f else .62f
+            val point = PointF(bounds.exactCenterX(), bottom)
+            val start = SystemClock.uptimeMillis()
+            send(start, MotionEvent.ACTION_DOWN, point)
+            try {
+                for (value in listOf(0f, .5f, 1f, .25f)) {
+                    point.y = bottom - height * value
+                    send(start, MotionEvent.ACTION_MOVE, point)
+                    instrumentation.waitForIdleSync()
+                    val actual = if (gas) model.controls.pedal else model.controls.brake
+                    assertEquals("Pedal bei $value", value, actual, .01f)
+                }
+            } finally {
+                send(start, MotionEvent.ACTION_UP, point)
+            }
         }
     }
 
@@ -244,7 +273,7 @@ class TwoFingerShiftTest {
             SystemClock.sleep(500)
         }
         // Bei losgelassenem Pedal zeigt es keine Prozentzahl.
-        val gasHeld = find("$pedal\n", 1000, prefix = true) != null && find("$pedal\n9", 1000, prefix = true) != null
+        val gasHeld = find("$pedal\n100 %", 1000, prefix = true) != null
         val gear = find(context.getString(R.string.value_gear, 3), 1000)
         send(start, MotionEvent.ACTION_UP, gas)
 

@@ -1,12 +1,20 @@
 # M24 FakeMotor
 
+[APK herunterladen](https://github.com/meuse24/FakeMotor/releases/download/v0.9.3/M24-FakeMotor-0.9.3.apk) · [Release 0.9.3](https://github.com/meuse24/FakeMotor/releases/tag/v0.9.3) · [Website](https://meuse24.github.io/FakeMotor/)
+
 Android-App, die künstlichen Motorklang in Echtzeit erzeugt: V8 klassisch, V8 Sport, Diesel-Pickup, V8 Grollen, V-Twin und ein Raumschiff mit Gangschaltung, mit Schaltgeräuschen, einstellbarer Leistung und fertigen Fahrten. In „Live“ folgt der Motor dem eigenen Auto. Die App spricht Deutsch, wenn das Handy auf Deutsch eingestellt ist, sonst Englisch. Ein Wochenendprojekt im Vibe-Coding.
 
 <img src="docs/fahren.png" width="240" alt="Bildschirm Fahren"> <img src="docs/echte-fahrt.png" width="240" alt="Bildschirm Live"> <img src="docs/setup.png" width="240" alt="Bildschirm Setup"> <img src="docs/info.png" width="240" alt="Bildschirm Info">
 
+## Cockpit
+
+Oben rechts wechselst du zwischen Simulator, Sprint, Live und Prüfstand. Dort findest du auch Setup, Diagnose und Info. Die Klangregler öffnest du unter **Setup → Klang**.
+
+Bei Gas und Bremse reicht der Regelweg von der Unterkante der Metallplatte (0 %) bis zur Oberkante (100 %). Der Simulator zeigt die Motorlast an. Live zeigt zusätzlich die Beschleunigung der letzten 15 Sekunden. Im Prüfstand kannst du bei laufendem Motor mit **Hochlauf** einen achtsekündigen Drehzahltest starten.
+
 ## Sprint Challenge im Simulator
 
-Wie schnell schaffst du 0–150 km/h oder 0–100 mph? Tippe unter **Fahren** auf **🏁 Sprint**. Die Stoppuhr ersetzt die beiden Menüzeilen. Tippe vor dem Start auf das Zieltempo oder öffne **Setup → Sprint Challenge**. Die Geschwindigkeitseinheit wählst du unter **Setup → Einheiten**.
+Wie schnell schaffst du 0–150 km/h oder 0–100 mph? Öffne oben rechts das Menü und wähle **🏁 Sprint**. Die Stoppuhr erscheint unter dem Tacho. Tippe vor dem Start auf das Zieltempo oder öffne **Setup → Sprint Challenge**. Die Geschwindigkeitseinheit wählst du unter **Setup → Einheiten**.
 
 | Einheit | Sprintziele | Standard | Eigene Ziele | Zwischenzeiten |
 |---|---|---|---|---|
@@ -102,7 +110,7 @@ adb shell am instrument -w info.meuse24.fakemotor.test/androidx.test.runner.Andr
 
 ## Aufgezeichnete Fahrten verwalten
 
-Aktiviere unter **Fahren → Live** die Option **Weg und Sensoren aufzeichnen** und starte den Motor. Unter **Diagnose → Aufgezeichnete Fahrten** siehst du die neuesten Fahrten zuerst, mit Startzeit, Dauer und Dateigröße. Oben steht der gesamte Speicherbedarf. Eine laufende Aufzeichnung ist gesperrt. Beende sie vor dem Teilen oder Löschen.
+Aktiviere im Modus **Live** die Option **Weg und Sensoren aufzeichnen** und starte den Motor. Unter **Diagnose → Aufgezeichnete Fahrten** siehst du die neuesten Fahrten zuerst, mit Startzeit, Dauer und Dateigröße. Oben steht der gesamte Speicherbedarf. Eine laufende Aufzeichnung ist gesperrt. Beende sie vor dem Teilen oder Löschen.
 
 Tippe auf einzelne Fahrten oder auf **Alle auswählen**. **Löschen** entfernt nach Bestätigung die ausgewählten Originale dauerhaft. **Teilen** erstellt eine ZIP-Datei mit einer CSV pro Fahrt. Wähle den Datenumfang und dann **ZIP teilen**, um die Ziel-App festzulegen.
 

@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,28 +36,40 @@ import androidx.compose.ui.unit.dp
 internal fun RealDrivePanel(model: EngineViewModel, modifier: Modifier) {
     val phone = model.phoneStatus
     if (phone.permitted) AskForNotifications()
-    Column(modifier, verticalArrangement = Arrangement.SpaceEvenly) {
-        if (phone.permitted) {
-            Row(
-                Modifier.fillMaxWidth().height(48.dp).background(Panel, RoundedCornerShape(9.dp)).padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                FitText("GPS", 12, Modifier.weight(1f), Mist)
-                FitText(if (phone.aligned) stringResource(R.string.sensors_active, phone.label()) else phone.label(), 15)
+    BoxWithConstraints(modifier) {
+        val height = maxHeight
+        Column(Modifier.fillMaxWidth().height(height), verticalArrangement = Arrangement.SpaceEvenly) {
+            if (height >= 174.dp && phone.permitted) {
+                AccelerationPlot(model, Modifier.fillMaxWidth().height(minOf(112.dp, height - 120.dp)))
             }
-        } else PermissionButton(model)
+            LiveControls(model)
+        }
+    }
+}
+
+@Composable
+private fun LiveControls(model: EngineViewModel) {
+    val phone = model.phoneStatus
+    if (phone.permitted) {
         Row(
-            Modifier.fillMaxWidth().height(48.dp).border(1.dp, Steel, RoundedCornerShape(9.dp))
-                .toggleable(model.recordDrives, role = Role.Switch, onValueChange = model::changeRecordDrives)
-                .padding(horizontal = 14.dp),
+            Modifier.fillMaxWidth().height(48.dp).background(Panel, RoundedCornerShape(9.dp)).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val text = phone.recordingError
-                ?: phone.recording?.let { stringResource(R.string.recording_running, phone.recordedKilobytes) }
-                ?: stringResource(R.string.record_drives)
-            FitText(text, 14, Modifier.weight(1f), if (phone.recordingError != null) Coral else Mist)
-            Switch(model.recordDrives, onCheckedChange = null, Modifier.padding(start = 8.dp))
+            FitText("GPS", 12, Modifier.weight(1f), Mist)
+            FitText(if (phone.aligned) stringResource(R.string.sensors_active, phone.label()) else phone.label(), 15)
         }
+    } else PermissionButton(model)
+    Row(
+        Modifier.fillMaxWidth().height(48.dp).border(1.dp, Steel, RoundedCornerShape(9.dp))
+            .toggleable(model.recordDrives, role = Role.Switch, onValueChange = model::changeRecordDrives)
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val text = phone.recordingError
+            ?: phone.recording?.let { stringResource(R.string.recording_running, phone.recordedKilobytes) }
+            ?: stringResource(R.string.record_drives)
+        FitText(text, 14, Modifier.weight(1f), if (phone.recordingError != null) Coral else Mist)
+        Switch(model.recordDrives, onCheckedChange = null, Modifier.padding(start = 8.dp))
     }
 }
 

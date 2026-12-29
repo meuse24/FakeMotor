@@ -11,8 +11,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.activity.compose.BackHandler
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Alignment
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
@@ -27,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -62,7 +66,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Screen(@param:StringRes val label: Int) {
+internal enum class Screen(@param:StringRes val label: Int) {
     DRIVE(R.string.screen_drive),
     SOUND(R.string.screen_sound),
     SETTINGS(R.string.screen_settings),
@@ -89,37 +93,39 @@ private fun FakeMotorApp(model: EngineViewModel) {
             SplashScreen { splash = false }
             return@MaterialTheme
         }
-        Scaffold(
-            bottomBar = {
-                NavigationBar {
-                    Screen.entries.forEach { entry ->
-                        NavigationBarItem(
-                            selected = screen == entry,
-                            onClick = { screen = entry },
-                            icon = { TabIcon(entry, screen == entry) },
-                            label = {
-                                FitText(stringResource(entry.label), 12, Modifier.padding(horizontal = 2.dp).heightIn(max = 18.dp), color = if (screen == entry) Lime else Mist)
-                            },
-                        )
-                    }
-                }
-            },
-        ) { padding ->
+        val back = { screen = if (screen == Screen.SOUND) Screen.SETTINGS else Screen.DRIVE }
+        BackHandler(enabled = screen != Screen.DRIVE, onBack = back)
+        Scaffold { padding ->
             val modifier = Modifier.padding(padding)
             when (screen) {
-                Screen.DRIVE -> DriveScreen(model, modifier)
-                Screen.SOUND -> SoundScreen(model, modifier)
-                Screen.SETTINGS -> SettingsScreen(model, modifier)
-                Screen.DIAGNOSTICS -> DiagnosticsScreen(model, modifier)
-                Screen.INFO -> InfoScreen(modifier)
+                Screen.DRIVE -> DriveScreen(model, modifier) { screen = it }
+                Screen.SETTINGS -> SubPage(screen, modifier, back) {
+                    SettingsScreen(model) { screen = Screen.SOUND }
+                }
+                Screen.SOUND -> SubPage(screen, modifier, back) { SoundScreen(model) }
+                Screen.DIAGNOSTICS -> DiagnosticsScreen(model, modifier, back)
+                Screen.INFO -> SubPage(screen, modifier, back) { InfoScreen() }
             }
         }
     }
 }
 
 @Composable
-private fun TabIcon(screen: Screen, selected: Boolean) {
-    val tint = if (selected) Lime else Mist
+internal fun SubPage(screen: Screen, modifier: Modifier, back: () -> Unit, content: @Composable () -> Unit) {
+    Column(modifier.fillMaxSize()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = back) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Lime)
+            }
+            Text(stringResource(screen.label), style = MaterialTheme.typography.titleLarge)
+        }
+        content()
+    }
+}
+
+@Composable
+internal fun ScreenIcon(screen: Screen) {
+    val tint = Lime
     if (screen == Screen.SETTINGS) {
         Icon(Icons.Default.Settings, null, tint = tint)
         return
@@ -129,12 +135,6 @@ private fun TabIcon(screen: Screen, selected: Boolean) {
         fun line(x: Int, y: Int, endX: Int, endY: Int) =
             drawLine(tint, Offset(x * unit, y * unit), Offset(endX * unit, endY * unit), unit * 2, StrokeCap.Round)
         when (screen) {
-            Screen.DRIVE -> {
-                drawCircle(tint, unit * 10, style = Stroke(unit * 2))
-                drawCircle(tint, unit * 3)
-                line(3, 10, 21, 10)
-                line(12, 12, 12, 21)
-            }
             Screen.SOUND -> {
                 line(2, 10, 2, 14)
                 line(7, 5, 7, 19)
@@ -154,7 +154,7 @@ private fun TabIcon(screen: Screen, selected: Boolean) {
                 line(12, 7, 12, 7)
                 line(12, 11, 12, 17)
             }
-            Screen.SETTINGS -> Unit
+            Screen.DRIVE, Screen.SETTINGS -> Unit
         }
     }
 }

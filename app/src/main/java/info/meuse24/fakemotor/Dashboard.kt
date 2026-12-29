@@ -42,6 +42,12 @@ fun Dashboard(model: EngineViewModel, modifier: Modifier) {
                     FitText(if (driving) model.speedUnit.symbol.uppercase() else stringResource(R.string.unit_rpm), 12, Modifier.heightIn(max = radius * .16f), Mist)
                 }
             }
+            val dialHeight = radius * 1.34f
+            val free = maxHeight - dialHeight - 30.dp
+            if (!controls.sprintActive && free >= 30.dp) {
+                CockpitMeters(model, Modifier.align(Alignment.TopCenter).padding(top = dialHeight)
+                    .fillMaxWidth().height(free))
+            }
         }
         // Die Ecken neben dem runden Instrument sind frei, außer bei wenig Platz.
         if (radius >= 85.dp && cornerIsFree(maxWidth / 2, radius)) {

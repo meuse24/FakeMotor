@@ -19,12 +19,15 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.animation.core.animateFloatAsState
 import info.meuse24.fakemotor.core.DriveMode
 import info.meuse24.fakemotor.core.EngineProfile
 import info.meuse24.fakemotor.core.Scenario
 
 @Composable
-fun DriveScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
+internal fun DriveScreen(model: EngineViewModel, modifier: Modifier, navigate: (Screen) -> Unit) {
     val controls = model.controls
     KeepScreenOn(controls.ignitionOn)
     BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -39,26 +42,16 @@ fun DriveScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
         val real = controls.mode == DriveMode.REAL
         val pedals = @Composable { area: Modifier ->
             if (controls.mode == DriveMode.MANUAL) {
-                Column(area, verticalArrangement = Arrangement.Center) {
-                    LabeledSlider(
-                        stringResource(R.string.rpm), rpmText(controls.manualRpm), controls.manualRpm,
-                        controls.profile.idleRpm..controls.profile.redlineRpm,
-                    ) { v -> model.change { it.copy(manualRpm = v) } }
-                    LabeledSlider(stringResource(R.string.load), percent(controls.manualLoad), controls.manualLoad) { v ->
-                        model.change { it.copy(manualLoad = v) }
-                    }
-                }
+                DynoControls(model, area)
             } else if (real) RealDrivePanel(model, area)
             else Pedals(model, area, showShift = true)
         }
         if (wide) {
             Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Header(model)
+                    Header(model, navigate)
                     Dashboard(model, Modifier.weight(1f))
-                    Crossfade(controls.sprintActive, animationSpec = tween(200)) { sprint ->
-                        if (sprint) SprintClock(model) else Modes(model)
-                    }
+                    if (controls.sprintActive) SprintClock(model)
                 }
                 Column(Modifier.weight(1f).padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(gap)) {
                     if (driving) Crossfade(controls.sprintActive, animationSpec = tween(200)) { sprint ->
@@ -73,7 +66,7 @@ fun DriveScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
                 Modifier.widthIn(max = 510.dp).fillMaxSize().padding(horizontal = 16.dp, vertical = gap),
                 verticalArrangement = Arrangement.spacedBy(gap),
             ) {
-                Header(model)
+                Header(model, navigate)
                 Dashboard(model, Modifier.weight(1.35f))
                 if (driving) {
                     Crossfade(controls.sprintActive, animationSpec = tween(200)) { sprint ->
@@ -84,14 +77,12 @@ fun DriveScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
                                 SprintActions(model)
                             }
                         } else {
-                            Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-                                Modes(model)
-                                TripRow(model)
-                            }
+                            TripRow(model)
                         }
                     }
-                } else Modes(model)
-                val available = this@BoxWithConstraints.maxHeight - 48.dp * (if (driving) 4 else 3) - gap * 7
+                }
+                val rows = if (controls.sprintActive) 4 else if (driving) 3 else 2
+                val available = this@BoxWithConstraints.maxHeight - 48.dp * rows - gap * (rows + 3)
                 val minArea = if (controls.mode == DriveMode.MANUAL || real) 160.dp else 128.dp
                 val area = if (available < minArea * 2.35f) {
                     Modifier.height(minOf(minArea, (available - 30.dp).coerceAtLeast(96.dp)))
@@ -111,11 +102,12 @@ fun DriveScreen(model: EngineViewModel, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Header(model: EngineViewModel) {
+private fun Header(model: EngineViewModel, navigate: (Screen) -> Unit) {
     var open by remember { mutableStateOf(false) }
     BoxWithConstraints {
         // Wenig Platz oder große Schrift: Der Motorname geht vor.
-        val roomy = maxWidth / LocalDensity.current.fontScale >= 330.dp
+        val textWidth = maxWidth / LocalDensity.current.fontScale
+        val roomy = textWidth >= 330.dp
         Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
             M24Logo(Modifier.height(if (roomy) 28.dp else 18.dp))
             Box(Modifier.weight(1f).padding(start = 10.dp)) {
@@ -140,39 +132,69 @@ private fun Header(model: EngineViewModel) {
                     PowerSlider(model, Modifier.width(280.dp).padding(horizontal = 16.dp, vertical = 8.dp))
                 }
             }
-            FitText(stringResource(if (model.controls.mode == DriveMode.REAL) R.string.badge_gps else R.string.badge_simulation), 11, Modifier.widthIn(max = 91.dp).border(1.dp, Steel, RoundedCornerShape(5.dp)).padding(6.dp, 4.dp), Mist)
+            MainMenu(model, navigate, compact = textWidth < 280.dp)
         }
     }
 }
 
 @Composable
-private fun Modes(model: EngineViewModel) {
-    Row(Modifier.fillMaxWidth().height(48.dp).background(Panel, RoundedCornerShape(10.dp))) {
-        DriveMode.entries.forEach { mode ->
-            ChoiceTab(stringResource(mode.label), 14, model.controls.mode == mode, Role.Tab) {
-                model.change { it.copy(mode = mode, pedal = 0f, brake = 0f) }
-            }
-            if (mode == DriveMode.DRIVE) {
-                ChoiceTab(stringResource(R.string.sprint_tab), 14, false, Role.Tab) { model.selectSprint(true) }
+private fun MainMenu(model: EngineViewModel, navigate: (Screen) -> Unit, compact: Boolean) {
+    var open by remember { mutableStateOf(false) }
+    val controls = model.controls
+    val current = if (controls.sprintActive) R.string.sprint_tab else controls.mode.label
+    val label = stringResource(current)
+    val title = stringResource(R.string.main_menu)
+    Box {
+        Row(
+            Modifier.height(48.dp).widthIn(min = 48.dp, max = 112.dp)
+                .clip(RoundedCornerShape(9.dp))
+                .clickable(role = Role.Button) { open = true }
+                .semantics { contentDescription = title; stateDescription = label }
+                .padding(vertical = 6.dp)
+                .border(1.dp, Steel, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+        ) {
+            if (compact) {
+                Icon(Icons.Default.Menu, null, tint = Lime)
+            } else {
+                FitText(label, 13, Modifier.weight(1f, false))
+                Icon(Icons.Default.Menu, null, Modifier.padding(start = 4.dp).size(18.dp), tint = Lime)
             }
         }
-    }
-}
-
-/** Eine von mehreren Tasten nebeneinander; die gewählte ist hinterlegt und unterstrichen. */
-@Composable
-private fun RowScope.ChoiceTab(
-    text: String, fontSize: Int, active: Boolean, role: Role, inset: Dp = 0.dp, onClick: () -> Unit,
-) {
-    Box(
-        Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(9.dp))
-            .selectable(active, role = role, onClick = onClick)
-            .padding(3.dp).background(if (active) Steel else Color.Transparent, RoundedCornerShape(7.dp))
-            .padding(horizontal = inset),
-        contentAlignment = Alignment.Center,
-    ) {
-        FitText(text, fontSize, color = if (active) Lime else Mist)
-        if (active) Box(Modifier.align(Alignment.BottomCenter).size(28.dp, 2.dp).background(Lime))
+        DropdownMenu(open, onDismissRequest = { open = false }) {
+            // Sprint ist eine Sonderform des Simulators.
+            for (mode in listOf(DriveMode.DRIVE, null, DriveMode.REAL, DriveMode.MANUAL)) {
+                val id = mode?.label ?: R.string.sprint_tab
+                val selected = id == current
+                DropdownMenuItem(
+                    enabled = !model.sprintLocked,
+                    text = { Text(stringResource(id), color = if (selected) Lime else LocalContentColor.current) },
+                    modifier = Modifier.semantics { this.selected = selected },
+                    trailingIcon = { if (selected) Icon(Icons.Default.Check, null, tint = Lime) },
+                    onClick = {
+                        open = false
+                        if (!selected) {
+                            if (mode == null) model.selectSprint(true)
+                            else model.change {
+                                it.copy(mode = mode, pedal = 0f, brake = 0f,
+                                    settings = it.settings.copy(sprintEnabled = false))
+                            }
+                        }
+                    },
+                )
+            }
+            HorizontalDivider()
+            for (page in listOf(Screen.SETTINGS, Screen.DIAGNOSTICS, Screen.INFO)) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(page.label)) },
+                    leadingIcon = { ScreenIcon(page) },
+                    onClick = {
+                        open = false
+                        navigate(page)
+                    },
+                )
+            }
+        }
     }
 }
 
@@ -188,12 +210,27 @@ private fun TripRow(model: EngineViewModel) {
 
 @Composable
 private fun ShiftMode(model: EngineViewModel, modifier: Modifier) {
-    Row(modifier.height(48.dp).background(Panel, RoundedCornerShape(9.dp)).selectableGroup()) {
-        for (manual in listOf(false, true)) {
-            ChoiceTab(
-                stringResource(if (manual) R.string.shift_manual else R.string.shift_automatic), 13,
-                model.controls.settings.manualShift == manual, Role.RadioButton, inset = 4.dp,
-            ) { model.changeSettings { it.copy(manualShift = manual) } }
+    val manual = model.controls.settings.manualShift
+    val position by animateFloatAsState(if (manual) 1f else 0f, tween(160), label = "ShiftMode")
+    BoxWithConstraints(modifier.height(48.dp).clip(RoundedCornerShape(10.dp)).background(Panel)) {
+        val half = maxWidth / 2
+        Box(Modifier.offset { IntOffset((half.toPx() * position).toInt(), 0) }
+            .width(half).fillMaxHeight().padding(3.dp).background(Lime, RoundedCornerShape(8.dp)))
+        Row(Modifier.fillMaxSize().selectableGroup()) {
+            for (hand in listOf(false, true)) {
+                val description = stringResource(if (hand) R.string.shift_manual else R.string.shift_automatic)
+                Box(
+                    Modifier.weight(1f).fillMaxHeight()
+                        .selectable(manual == hand, role = Role.RadioButton) {
+                            model.changeSettings { it.copy(manualShift = hand) }
+                        }.padding(horizontal = 5.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    FitText(if (hand) description else stringResource(R.string.shift_auto_short), 14,
+                        Modifier.clearAndSetSemantics { contentDescription = description },
+                        if (manual == hand) Ink else Mist)
+                }
+            }
         }
     }
 }
