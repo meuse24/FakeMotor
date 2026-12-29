@@ -37,26 +37,47 @@ const music = $('#music');
 const modal = $('dialog');
 const video = $('video');
 theme.src = 'media/theme-' + lang + '.ogg';
-theme.volume = 0.25;
+theme.volume = 0.45;
 music.title = t('Null Zylinder, voll Karacho', 'Zero Cylinders, Full Throttle');
+const musicLabel = $('#music span');
+let musicEnabled = true;
+let waitingForClick = false;
+function showMusic(active, label) {
+  music.setAttribute('aria-pressed', active);
+  musicLabel.textContent = label;
+}
 async function syncMusic() {
-  if (music.getAttribute('aria-pressed') !== 'true' || !audio.paused || modal.open) {
+  if (!musicEnabled || !audio.paused || modal.open) {
     theme.pause();
+    showMusic(musicEnabled, musicEnabled ? t('Musik pausiert','Music paused') : t('Musik starten','Play music'));
     return;
   }
+  waitingForClick = false;
+  showMusic(true, t('Musik lädt …','Loading music…'));
   try {
-    await playMedia(theme);
-  } catch {
-    music.setAttribute('aria-pressed', 'false');
-    music.title = t('Musik konnte nicht geladen werden', 'Music could not be loaded');
+    await theme.play();
+    if (!theme.paused) showMusic(true, t('Musik stoppen','Stop music'));
+  } catch (error) {
+    if (error.name === 'AbortError' || !musicEnabled) return;
+    waitingForClick = error.name === 'NotAllowedError';
+    musicEnabled = false;
+    showMusic(false, waitingForClick ? t('Musik starten','Play music') : t('Ladefehler · erneut versuchen','Load failed · Retry'));
   }
 }
 music.onclick = () => {
-  music.setAttribute('aria-pressed', music.getAttribute('aria-pressed') !== 'true');
+  musicEnabled = !musicEnabled;
+  if (theme.error) theme.load();
   syncMusic();
 };
+document.addEventListener('click', event => {
+  if (!waitingForClick || music.contains(event.target)) return;
+  waitingForClick = false;
+  musicEnabled = true;
+  syncMusic();
+});
 audio.addEventListener('play', syncMusic);
 audio.addEventListener('pause', syncMusic);
+syncMusic();
 const select = $('select');
 const seek = $('input');
 const engines = {
