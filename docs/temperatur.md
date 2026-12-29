@@ -1,6 +1,6 @@
 # Motortemperaturen
 
-Tippe unter **Fahren** auf den Motornamen. In der Liste steht neben jedem Profil die aktuelle simulierte Temperatur. Wechselst du vom warmen V8 zu einem kalten Diesel, hörst du den höheren, unruhigen Leerlauf des Diesels. Beim Zurückwechseln hat der V8 noch seine Restwärme. Beim Raumschiff heißt der Wert **Reaktortemperatur**.
+Tippe oben im Cockpit auf den Motornamen. In der Liste steht neben jedem Profil die aktuelle simulierte Temperatur. Wechselst du vom warmen V8 zu einem kalten Diesel, hörst du den höheren, unruhigen Leerlauf des Diesels. Beim Zurückwechseln hat der V8 noch seine Restwärme. Beim Raumschiff heißt der Wert **Reaktortemperatur**.
 
 ## Profile
 

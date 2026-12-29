@@ -4,13 +4,19 @@
 
 Android-App, die künstlichen Motorklang in Echtzeit erzeugt: V8 klassisch, V8 Sport, Diesel-Pickup, V8 Grollen, V-Twin und ein Raumschiff mit Gangschaltung, mit Schaltgeräuschen, einstellbarer Leistung und fertigen Fahrten. In „Live“ folgt der Motor dem eigenen Auto. Die App spricht Deutsch, wenn das Handy auf Deutsch eingestellt ist, sonst Englisch. Ein Wochenendprojekt im Vibe-Coding.
 
-<img src="docs/fahren.png" width="240" alt="Bildschirm Fahren"> <img src="docs/echte-fahrt.png" width="240" alt="Bildschirm Live"> <img src="docs/setup.png" width="240" alt="Bildschirm Setup"> <img src="docs/info.png" width="240" alt="Bildschirm Info">
+<img src="docs/fahren.png" width="210" alt="Simulator mit Handschaltung"> <img src="docs/hauptmenue.png" width="210" alt="Hauptmenü im Cockpit"> <img src="docs/echte-fahrt.png" width="210" alt="Live vor der Standortfreigabe"> <img src="docs/pruefstand.png" width="210" alt="Drehzahl und Last während des Hochlaufs">
 
 ## Cockpit
 
 Oben rechts wechselst du zwischen Simulator, Sprint, Live und Prüfstand. Dort findest du auch Setup, Diagnose und Info. Die Klangregler öffnest du unter **Setup → Klang**.
 
-Bei Gas und Bremse reicht der Regelweg von der Unterkante der Metallplatte (0 %) bis zur Oberkante (100 %). Der Simulator zeigt die Motorlast an. Live zeigt zusätzlich die Beschleunigung der letzten 15 Sekunden. Im Prüfstand kannst du bei laufendem Motor mit **Hochlauf** einen achtsekündigen Drehzahltest starten.
+- **Simulator** – Wähle **Selbst fahren** und **Auto** oder **Hand**. Bei Gas und Bremse entspricht die Unterkante der Metallplatte 0 %, die Mitte 50 % und die Oberkante 100 %. Beim Loslassen federt das Pedal zurück. Die Motorlast unter dem Tacho kann vom Pedaldruck abweichen.
+- **Live** – Der Beschleunigungsbalken zeigt Bremsen links und Beschleunigen rechts. Nach der Standortfreigabe siehst du bei ausreichendem Platz den Verlauf der letzten 15 Sekunden.
+- **Prüfstand** – Die grüne Kurve zeigt die Drehzahl im Verhältnis zur Drehzahlgrenze, die blaue die Last. **Leerlauf**, **50 %** und **Vollgas** stellen beide Regler ein. **Hochlauf** fährt bei laufendem Motor in rund acht Sekunden vom Leerlauf bis zur Drehzahlgrenze und kehrt zum vorherigen Drehzahlwert zurück. Die Last bleibt dabei gleich. **Stopp** setzt die Drehzahl auf Leerlauf. Auch das Bewegen eines Reglers bricht den Test ab.
+
+Auf kleinen Displays entfallen einzelne Zusatzanzeigen und Schnellwahltasten. Über **☰** erreichst du das Menü auch dann, wenn der Modusname keinen Platz hat. Mit dem Zurück-Pfeil oder der Android-Zurück-Geste kommst du von Klang ins Setup und von dort ins Cockpit.
+
+<img src="docs/setup.png" width="210" alt="Setup mit Klang unter der Motorauswahl"> <img src="docs/klang.png" width="210" alt="Klangregler und Pedale"> <img src="docs/info.png" width="210" alt="Info zu Version 0.9.3">
 
 ## Sprint Challenge im Simulator
 
