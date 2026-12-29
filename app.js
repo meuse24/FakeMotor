@@ -31,7 +31,32 @@ async function loadRelease() {
 }
 loadRelease();
 
-const audio = $('audio');
+const audio = $('#sound audio');
+const theme = $('#theme');
+const music = $('#music');
+const modal = $('dialog');
+const video = $('video');
+theme.src = 'media/theme-' + lang + '.ogg';
+theme.volume = 0.25;
+music.title = t('Null Zylinder, voll Karacho', 'Zero Cylinders, Full Throttle');
+async function syncMusic() {
+  if (music.getAttribute('aria-pressed') !== 'true' || !audio.paused || modal.open) {
+    theme.pause();
+    return;
+  }
+  try {
+    await playMedia(theme);
+  } catch {
+    music.setAttribute('aria-pressed', 'false');
+    music.title = t('Musik konnte nicht geladen werden', 'Music could not be loaded');
+  }
+}
+music.onclick = () => {
+  music.setAttribute('aria-pressed', music.getAttribute('aria-pressed') !== 'true');
+  syncMusic();
+};
+audio.addEventListener('play', syncMusic);
+audio.addEventListener('pause', syncMusic);
 const select = $('select');
 const seek = $('input');
 const engines = {
@@ -87,19 +112,21 @@ seek.oninput = () => audio.currentTime = Number(seek.value);
 changeEngine();
 updatePlayer();
 
-const modal = $('dialog');
-const video = $('video');
 video.src = 'media/' + lang + '.mp4';
 $('.trailer').onclick = () => {
-  audio.pause();
   modal.showModal();
+  theme.pause();
+  audio.pause();
   playMedia(video);
 };
 $('.close').ariaLabel = t('Schließen','Close');
 modal.onclick = event => {
   if (event.target !== video) modal.close();
 };
-modal.onclose = () => video.pause();
+modal.onclose = () => {
+  video.pause();
+  syncMusic();
+};
 
 const gallery = $('.gallery');
 const captions = t(
