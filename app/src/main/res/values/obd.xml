@@ -1,0 +1,27 @@
+<resources>
+    <string name="obd_section">OBD2 live data (beta)</string>
+    <string name="obd_switch">Use Bluetooth adapter</string>
+    <string name="obd_permission">OBD2 needs Bluetooth access. Allow nearby devices in app settings.</string>
+    <string name="obd_adapter">Change adapter · %1$s</string>
+    <string name="obd_choose">Select OBD2 adapter</string>
+    <string name="obd_refresh">Refresh</string>
+    <string name="obd_pair">Enable Bluetooth and pair in Android first. Only select your OBD2 adapter, e.g. Android-Vlink (Bluetooth Classic).</string>
+    <string name="obd_hint">Live needs location permission for GPS fallback. The sensor test also works with the engine off.</string>
+    <string name="obd_elroq">Experimental UDS queries for speed, accelerator and torque. Untested on the 2027 Elroq 85.</string>
+    <string name="obd_standard">Automatically detects speed, accelerator and torque. Electric motor speed is measured only during the test.</string>
+    <string name="obd_idle">OBD2 ready for Live</string>
+    <string name="obd_connecting">Connecting OBD2 … · Phone sensors</string>
+    <string name="obd_failed">OBD2 disconnected · Phone sensors</string>
+    <string name="obd_active">OBD2 active</string>
+    <string name="obd_no_data">No OBD2 data · Phone sensors</string>
+    <string name="obd_speed">Vehicle speed</string>
+    <string name="obd_estimate">Estimated load</string>
+    <string name="obd_pedal">Pedal %1$d %%</string>
+    <string name="obd_test">Test all sensors</string>
+    <string name="obd_stop_live">Stop the virtual engine in Live to test sensors.</string>
+    <string name="obd_test_failed">Test failed. Check Bluetooth, permissions and adapter.</string>
+    <string name="obd_accelerator">Accelerator</string>
+    <string name="obd_torque">Motor A torque</string>
+    <string name="obd_rpm">Motor A speed</string>
+    <string name="obd_missing">No valid response</string>
+</resources>

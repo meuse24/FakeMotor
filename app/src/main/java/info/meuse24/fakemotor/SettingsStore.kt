@@ -66,6 +66,16 @@ class SettingsStore(private val context: Context, private val filePrefix: String
     fun saveThemeSong(on: Boolean) = prefs.edit().putBoolean("themeSong", on).apply()
 
     /** Ab Werk aus, weil die Aufzeichnung den gefahrenen Weg enthält. */
+    fun loadObd() = ObdConfig(
+        prefs.getString("obdAddress", null).orEmpty(), prefs.getBoolean("obdElroq", false),
+        prefs.getBoolean("obdEnabled", false),
+    )
+
+    fun saveObd(config: ObdConfig) = prefs.edit()
+        .putString("obdAddress", config.address)
+        .putBoolean("obdElroq", config.elroq)
+        .putBoolean("obdEnabled", config.enabled).apply()
+
     fun loadRecordDrives() = prefs.getBoolean("recordDrives", false)
 
     fun saveRecordDrives(on: Boolean) = prefs.edit().putBoolean("recordDrives", on).apply()

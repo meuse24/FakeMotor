@@ -10,6 +10,8 @@ fun interface SensorClock {
  * Genau ein Thread schreibt als [SensorListener], genau einer liest mit [poll].
  */
 class SensorInbox : SensorSource, SensorListener {
+    @Volatile var obd = ObdReading()
+    private var lastSpeedTime = -1L
     private val times = LongArray(SIZE)
     private val speeds = FloatArray(SIZE)
     @Volatile private var written = 0
@@ -43,12 +45,22 @@ class SensorInbox : SensorSource, SensorListener {
     }
 
     override fun poll(nowNanos: Long, listener: SensorListener) {
+        val vehicle = obd
+        val useSpeed = vehicle.hasSpeed(nowNanos)
+        if (useSpeed && vehicle.speedTime > lastSpeedTime) {
+            lastSpeedTime = vehicle.speedTime
+            listener.onGps(lastSpeedTime, vehicle.speed!!)
+        }
+        listener.onVehicleLoad(if (vehicle.hasLoad(nowNanos)) vehicle else null, nowNanos)
         val end = written
         // Bei stehendem Motor liest niemand; dann zählen nur die neuesten Werte.
         read = maxOf(read, end - SIZE / 2)
         while (read < end) {
             val slot = read++ % SIZE
-            if (nowNanos - times[slot] < MAX_AGE_NANOS) listener.onGps(times[slot], speeds[slot])
+            if (!useSpeed && times[slot] > lastSpeedTime && nowNanos - times[slot] < MAX_AGE_NANOS) {
+                lastSpeedTime = times[slot]
+                listener.onGps(lastSpeedTime, speeds[slot])
+            }
         }
         val motionEnd = motionsWritten
         motionsRead = maxOf(motionsRead, motionEnd - MOTIONS / 2)

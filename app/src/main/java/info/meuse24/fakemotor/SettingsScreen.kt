@@ -59,6 +59,8 @@ fun SettingsScreen(model: EngineViewModel, openSound: () -> Unit) {
         VolumeSlider(model)
         SwitchRow(stringResource(R.string.theme_song), model.themeSong, model::changeThemeSong)
 
+        ObdSettings(model)
+
         Section(stringResource(R.string.section_units))
         ChoiceRow(SpeedUnit.entries, model.speedUnit, model::changeSpeedUnit, enabled = !model.sprintLocked) { Text(it.symbol, maxLines = 1) }
         ChoiceRow(TemperatureUnit.entries, model.temperatureUnit, model::changeTemperatureUnit) {
@@ -173,7 +175,7 @@ private fun ResetButton(model: EngineViewModel) {
 }
 
 @Composable
-private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange),
         horizontalArrangement = Arrangement.SpaceBetween,

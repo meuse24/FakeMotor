@@ -1,0 +1,27 @@
+<resources>
+    <string name="obd_section">OBD2-Livedaten (Beta)</string>
+    <string name="obd_switch">Bluetooth-Adapter verwenden</string>
+    <string name="obd_permission">OBD2 braucht die Bluetooth-Freigabe für Geräte in der Nähe. Bitte in den App-Einstellungen erlauben.</string>
+    <string name="obd_adapter">Adapter wechseln · %1$s</string>
+    <string name="obd_choose">OBD2-Adapter auswählen</string>
+    <string name="obd_refresh">Aktualisieren</string>
+    <string name="obd_pair">Bluetooth einschalten und den Adapter zuerst in Android koppeln. Nur den OBD2-Adapter auswählen, z. B. Android-Vlink (Bluetooth Classic).</string>
+    <string name="obd_hint">Live benötigt Standortzugriff für den Rückfall auf GPS. Der Sensortest funktioniert auch ohne Motorstart.</string>
+    <string name="obd_elroq">Experimentelle UDS-Abfragen für Tempo, Fahrpedal und Drehmoment. Am Elroq 85 Modelljahr 2027 noch ungeprüft.</string>
+    <string name="obd_standard">Automatische Erkennung von Tempo, Fahrpedal und Drehmoment. Die E-Motordrehzahl wird nur getestet.</string>
+    <string name="obd_idle">OBD2 bereit für Live</string>
+    <string name="obd_connecting">OBD2 verbindet … · Handysensoren</string>
+    <string name="obd_failed">OBD2 getrennt · Handysensoren</string>
+    <string name="obd_active">OBD2 aktiv</string>
+    <string name="obd_no_data">Keine OBD2-Daten · Handysensoren</string>
+    <string name="obd_speed">Fahrzeugtempo</string>
+    <string name="obd_estimate">Last geschätzt</string>
+    <string name="obd_pedal">Pedal %1$d %%</string>
+    <string name="obd_test">Alle Sensoren testen</string>
+    <string name="obd_stop_live">Für den Sensortest den virtuellen Motor in Live ausschalten.</string>
+    <string name="obd_test_failed">Test fehlgeschlagen. Bluetooth, Freigabe und Adapter prüfen.</string>
+    <string name="obd_accelerator">Fahrpedal</string>
+    <string name="obd_torque">Drehmoment A</string>
+    <string name="obd_rpm">Drehzahl A</string>
+    <string name="obd_missing">Keine gültige Antwort</string>
+</resources>

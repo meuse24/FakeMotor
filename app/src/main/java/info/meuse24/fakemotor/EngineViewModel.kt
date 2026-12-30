@@ -28,6 +28,18 @@ class EngineViewModel(private val application: Application) {
     private val phone = PhoneSensors(application)
     private val audio = EngineAudio(application, phone.inbox)
     private val store = SettingsStore(application)
+    val obd = ObdConnection(application, phone.inbox, scope)
+    var obdConfig by mutableStateOf(store.loadObd())
+        private set
+    var obdReading by mutableStateOf(info.meuse24.fakemotor.core.ObdReading())
+        private set
+
+    fun changeObd(config: ObdConfig) {
+        obdConfig = config
+        store.saveObd(config)
+        updatePhone()
+    }
+
     private val sprints = SprintStore(application)
     private val song = ThemeSong(application, scope)
 
@@ -241,7 +253,11 @@ class EngineViewModel(private val application: Application) {
     fun updatePhone() {
         val real = controls.mode == DriveMode.REAL
         val driving = real && controls.ignitionOn && phone.isPermitted()
-        if (driving != serviceWanted) {
+        val useObd = driving && obdConfig.enabled && obdConfig.address.isNotEmpty()
+        obd.update(if (useObd) obdConfig else null)
+        if (!useObd) obdReading = phone.inbox.obd
+        if (driving != serviceWanted || useObd != DriveService.obdWanted) {
+            DriveService.obdWanted = useObd
             serviceWanted = driving
             if (driving) DriveService.start(application) else DriveService.stop(application)
         }
@@ -344,6 +360,7 @@ class EngineViewModel(private val application: Application) {
         selectProfile(default.profile)
         saveOutput(OutputChoice.SPEAKER)
         changeThemeSong(true)
+        changeObd(ObdConfig())
         changeRecordDrives(false)
         changeSpeedUnit(SpeedUnit.KMH)
         changeTemperatureUnit(TemperatureUnit.CELSIUS)
@@ -385,6 +402,7 @@ class EngineViewModel(private val application: Application) {
             calmNanos = now
             calmStatus = status
             phoneStatus = phone.status
+            obdReading = phone.inbox.obd
             temperatures.update()
             onChanged?.invoke()
         }

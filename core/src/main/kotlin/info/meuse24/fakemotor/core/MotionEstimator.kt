@@ -11,6 +11,19 @@ import kotlin.math.exp
  * Kommen keine Beschleunigungswerte, schreibt [advance] das Tempo allein aus dem GPS fort.
  */
 class MotionEstimator : SensorListener {
+    var loadHint = Float.NaN
+        private set
+
+    override fun onVehicleLoad(reading: ObdReading?, now: Long) {
+        // 400 Nm als vorläufige Referenz für Volllast. Negatives Moment ist kein Gaswunsch.
+        loadHint = when {
+            reading == null -> Float.NaN
+            reading.hasTorque(now) -> (reading.torqueNm!! / 400f).coerceIn(0f, 1f)
+            reading.hasPedal(now) -> reading.pedal!!
+            else -> Float.NaN
+        }
+    }
+
     var speed = 0f // m/s
         private set
     var acceleration = 0f // m/s², geglättet

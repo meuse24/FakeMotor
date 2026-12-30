@@ -54,6 +54,7 @@ class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
     private fun coupledSpeedRpm(speed: Float, gear: Int) = gearing.rpm(speed, gear) * workshop.finalDriveFactor
     private var shiftRemaining = 0f
     private var secondsInGear = 0f
+    private var loadAdjustment = 0f
     private var demand = IDLE_LOAD // geglättete Last für die Schaltentscheidung
 
     private var limiterSeconds = 0f
@@ -116,7 +117,13 @@ class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
         }
         updateEngineBraking(seconds, motion)
         val roadLoad = roadLoad(speed, motion.acceleration + motion.slope, state, settings.power(profile))
-        val wantedLoad = if (engineBraking && roadLoad < 0.2f) 0f else roadLoad
+        val estimated = if (engineBraking && roadLoad < 0.2f) 0f else roadLoad
+        // Bei aktivem Tempomat kann das Pedal ruhen, deshalb bleibt die Schätzung beteiligt.
+        val hint = motion.loadHint
+        val adjustment = if (hint.isNaN() || speed < 0.5f) 0f else (hint - estimated) * 0.65f
+        val blend = if (hint.isNaN()) 0.3f else 0.08f
+        loadAdjustment += (adjustment - loadAdjustment) * (1f - exp(-seconds / blend))
+        val wantedLoad = (estimated + loadAdjustment).coerceIn(0f, 1f)
         // Mehr Gas wirkt schnell, weniger Gas erst nach und nach. Das verhindert Pendelschalten.
         val time = if (wantedLoad > demand) 0.25f else 0.9f
         demand += (wantedLoad - demand) * (1f - exp(-seconds / time))

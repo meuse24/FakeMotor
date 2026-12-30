@@ -1,6 +1,6 @@
 # Datenschutzerklärung · Privacy Policy
 
-**M24 FakeMotor** (`info.meuse24.fakemotor`) · Stand / last updated: 29.12.2026
+**M24 FakeMotor** (`info.meuse24.fakemotor`) · Stand / last updated: 30.12.2026
 
 [Deutsch](#deutsch) · [English](#english)
 
@@ -25,6 +25,10 @@ Rechtsgrundlage ist deine Einwilligung durch die Standortfreigabe. Du kannst sie
 ### Wetterdienst Open-Meteo
 
 Wie bei jedem Internetabruf sieht der Dienst auch deine IP-Adresse. Nach eigenen Angaben kann Open-Meteo Protokolle mit IP-Adressen und Koordinaten führen, gibt sie nicht an Dritte weiter und löscht sie nach 90 Tagen. Näheres in den [Bedingungen von Open-Meteo](https://open-meteo.com/en/terms).
+
+### Optionaler Bluetooth-Adapter (OBD2)
+
+Nur auf Wunsch zeigt die App gekoppelte Geräte zur Auswahl an. Sie speichert die Bluetooth-Adresse des gewählten Adapters, das Profil und den Schalter lokal. Bei laufendem Motor in „Live“ liest sie nach Verfügbarkeit Tempo, relative Fahrpedalstellung und Drehmoment. Der manuelle Sensortest fragt auch die Drehzahl ab und zeigt die Antworten des Adapters an. Diese Messwerte werden nur im Arbeitsspeicher verarbeitet und nicht in die Fahrtdatei geschrieben. „Setup“ → „Auf Standard zurücksetzen“ löscht die Auswahl zusammen mit den übrigen Einstellungen.
 
 ### Bewegungssensoren
 
@@ -90,6 +94,10 @@ The legal basis is your consent, given by allowing location access. You can with
 ### Weather service Open-Meteo
 
 As with any internet request, the service also sees your IP address. According to its own statement, Open-Meteo may keep logs containing IP addresses and coordinates, does not share them with third parties and deletes them after 90 days. See the [Open-Meteo terms](https://open-meteo.com/en/terms).
+
+### Optional Bluetooth adapter (OBD2)
+
+On request the app lists paired devices and stores the selected Bluetooth address, profile and switch setting locally. While the engine runs in Live, it reads speed, relative accelerator position and torque where available. The manual sensor test also reads motor speed and displays adapter responses. These measurements stay in memory and are excluded from drive recordings. Resetting settings clears the selection along with other preferences.
 
 ### Motion sensors
 

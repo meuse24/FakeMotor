@@ -85,6 +85,24 @@ FakeMotor erscheint bei den Medien-Apps: Ein Tippen auf einen Motor startet „L
 
 Für die APK von GitHub muss Android Auto unbekannte Quellen erlauben: in den Einstellungen von Android Auto unten zehnmal auf „Version“ tippen, dann oben rechts Menü → Entwicklereinstellungen → „Unbekannte Quellen“.
 
+### OBD2-Livedaten (Beta)
+
+1. OBD2-Adapter in Android über Bluetooth Classic koppeln (Vgate iCar Pro 2S „Android-Vlink“). Reine BLE-Adapter werden nicht unterstützt.
+2. Unter **Setup → OBD2-Livedaten** einschalten, bei Bedarf „Geräte in der Nähe“ erlauben und den Adapter auswählen. Das Profil **Škoda Elroq** ist experimentell und für das Modelljahr 2027 noch ungeprüft.
+3. Im Stand bei ausgeschaltetem virtuellem Motor **Alle Sensoren testen**. Der Test zeigt pro Abfrage Messwert, Antwortzeit und Rohantwort. Eine fehlende Antwort kann auch am Fahrzeugzustand liegen.
+4. In **Live** den virtuellen Motor starten. Beim Verbinden prüft die App anhand der Antworten, welche der drei Fahrwerte sie weiter abfragen kann. Bei fehlenden Werten übernimmt pro Signal die Handyberechnung. Nach Verbindungsabbruch versucht die App es erneut. Die Standortfreigabe bleibt für Live erforderlich.
+
+| Messwert | OBD2 | Elroq (UDS, experimentell) |
+|---|---|---|
+| Tempo | 010D | 22F40D |
+| Relative Fahrpedalstellung | 015A | 22F45A |
+| Drehmoment E-Motor A | 01CD | 22F4CD |
+| Drehzahl E-Motor A (nur Test) | 01CC | 22F4CC |
+
+Die App nutzt das Drehmoment als zusätzlichen Hinweis auf die Last. 400 Nm entsprechen vorläufig Volllast, negative Werte gelten als Gaswegnahme. Fehlt das Drehmoment, verwendet die App die Pedalstellung, andernfalls die Bewegungsschätzung allein. Werte älter als 0,9 Sekunden verfallen. Die virtuelle Drehzahl folgt dem simulierten Getriebe. Die App codiert keine Steuergeräte. Aufzeichnung und Replay enthalten nur die bisherigen Handydaten.
+
+Quellen für die Abfragen sind die [SAE-J1979-Parameterübersicht](https://pelican.clutch.engineering/cars/saej1979/parameters), [WiCAN, Elroq](https://github.com/meatpiHQ/wican-fw/blob/main/vehicle_profiles.json) und [OBDb, Enyaq](https://github.com/OBDb/Skoda-Enyaq/blob/main/signalsets/v3/default.json). Die zusätzlichen UDS-Kennungen sind Testkandidaten.
+
 **Datenschutz:** Nur in dieser Betriebsart liest die App den genauen Standort und die Sensoren. „Weg und Sensoren aufzeichnen“ ist ab Werk aus. Für die Außentemperatur genügt der ungefähre Standort. Ist er freigegeben, schickt die App in jeder Betriebsart bei jedem Motorstart den auf etwa 1 km gerundeten Ort samt grober Höhe an [Open-Meteo](https://open-meteo.com). Alles andere bleibt auf dem Handy. Ausführlich in der [Datenschutzerklärung](PRIVACY.md).
 
 ## Fahrphysik und Temperatur

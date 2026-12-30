@@ -89,8 +89,9 @@ class DriveService : Service() {
         }
         if (Build.VERSION.SDK_INT >= 29) {
             val media = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+            val bluetooth = if (obdWanted && canConnectObd()) ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE else 0
             try {
-                startForeground(NOTIFICATION, notification.build(), media or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+                startForeground(NOTIFICATION, notification.build(), media or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION or bluetooth)
             } catch (e: SecurityException) {
                 // Aus dem Auto gestartet, ohne dass die App offen ist: Der Ton läuft, GPS erst nach dem Öffnen.
                 Log.w("DriveService", "Kein Standort im Hintergrund", e)
@@ -102,6 +103,8 @@ class DriveService : Service() {
     }
 
     companion object {
+        var obdWanted = false
+
         /** Wahr, sobald die Fahrt auch ohne sichtbare App weiterlaufen darf. */
         @Volatile var isRunning = false
             private set

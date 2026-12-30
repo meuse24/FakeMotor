@@ -55,8 +55,12 @@ private fun LiveControls(model: EngineViewModel) {
             Modifier.fillMaxWidth().height(48.dp).background(Panel, RoundedCornerShape(9.dp)).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FitText("GPS", 12, Modifier.weight(1f), Mist)
-            FitText(if (phone.aligned) stringResource(R.string.sensors_active, phone.label()) else phone.label(), 15)
+            if (model.obdConfig.enabled && model.controls.ignitionOn) {
+                FitText(obdLabel(model), 14, Modifier.weight(1f), Mist)
+            } else {
+                FitText("GPS", 12, Modifier.weight(1f), Mist)
+                FitText(if (phone.aligned) stringResource(R.string.sensors_active, phone.label()) else phone.label(), 15)
+            }
         }
     } else PermissionButton(model)
     Row(

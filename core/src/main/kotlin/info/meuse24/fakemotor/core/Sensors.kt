@@ -8,6 +8,8 @@ import kotlin.math.abs
  * angefordert wird. Zeitstempel geben den Zeitpunkt der Messung an, nicht den des Empfangs.
  */
 interface SensorListener {
+    fun onVehicleLoad(reading: ObdReading?, now: Long) = Unit
+
     fun onGps(timestampNanos: Long, speedMps: Float)
 
     /** Beschleunigung ohne Erdanziehung in m/s²; Fahrzeugachsen: x rechts, y vorn, z oben. */
