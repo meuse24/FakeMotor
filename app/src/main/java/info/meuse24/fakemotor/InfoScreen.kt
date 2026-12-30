@@ -64,6 +64,7 @@ fun InfoScreen(modifier: Modifier = Modifier) {
         Step(stringResource(R.string.board), stringResource(R.string.sprint_record_help))
         Step(stringResource(R.string.lights), stringResource(R.string.lights_help))
         Step(stringResource(R.string.guide_real_title), stringResource(R.string.guide_real))
+        Step(stringResource(R.string.obd_section), stringResource(R.string.guide_obd))
         Step(stringResource(R.string.guide_temperature_title), stringResource(R.string.guide_temperature))
         Step(stringResource(R.string.guide_road_title), stringResource(R.string.guide_road))
         Step("Android Auto", stringResource(R.string.guide_car))

@@ -19,18 +19,73 @@ class ObdTest {
         assertNull(Obd.speed("7F2231", true))
     }
 
-    @Test fun elroqProbesAndKeepsOnlyWorkingSensors() {
-        val commands = mutableListOf<String>()
-        val session = ObdSession(true)
-        repeat(2) {
-            val reading = session.poll({ 100L }) { command ->
-                commands.add(command)
-                if (command == "22F40D") "62F40D48" else "NO DATA"
+    @Test fun retriesMissingSpeedThenRecoversWhilePedalWorks() {
+        val session = ObdSession(false)
+        var calls = 0
+        fun poll(t: Long) = session.poll({ t }) {
+            when (it.sensor) {
+                ObdSensor.SPEED -> if (++calls <= 3) "NO DATA" else "410D48"
+                ObdSensor.PEDAL -> "415A80"
+                else -> "NO DATA"
             }
-            assertEquals(20f, reading.speed!!, 0.001f)
-            assertFalse(reading.hasLoad(100L))
         }
-        assertEquals(listOf("22F40D", "22F45A", "22F4CD", "22F40D"), commands)
+        repeat(3) { poll(it.toLong()) }
+        assertTrue(poll(29_000_000_000L).hasPedal(29_000_000_000L))
+        assertEquals(3, calls)
+        assertEquals(20f, poll(30_000_000_002L).speed!!, 0.001f)
+        assertEquals(4, calls)
+    }
+
+    @Test fun elroqReadsDifferentAddressesAndSignedHalfRpm() {
+        val sent = mutableListOf<String>()
+        val adapter = ObdAdapter { sent.add(it); "OK" }
+        adapter.initialize()
+        val requests = Obd.candidates(true)
+        assertEquals(15, requests.size)
+        fun checkQuery(code: String, raw: String, expected: Float, filter: String) {
+            val request = requests.first { it.command == code }
+            adapter.read(request)
+            assertEquals(filter, sent.last { it.startsWith("ATCRA") })
+            assertEquals(code, sent.last())
+            assertEquals(expected, request.decode(raw)!!, 0.001f)
+        }
+        checkQuery("22F40D", "62F40D48", 72f, "ATCRA17FE007B")
+        checkQuery("22033B", "62033BFF9C", -100f, "ATCRA17FE0076")
+        checkQuery("223DF8", "623DF8FFFF", -0.5f, "ATCRA17FE0076")
+        checkQuery("22F449", "62F44933", 51f, "ATCRA7B0")
+        adapter.read(requests.first { it.bus == ObdBus.FUNCTIONAL })
+        assertEquals(listOf("ATSP7", "ATCP18", "ATSHDB33F1", "ATCRA18DAF105", "22F40D"), sent.takeLast(5))
+        adapter.read(requests.first { it.bus == ObdBus.CAN })
+        assertEquals(listOf("ATSP6", "ATSH7DF", "ATCRA", "010D"), sent.takeLast(4))
+    }
+
+    @Test fun approvedRoutesExcludeUnselectedSensorsAndNormalizePedal() {
+        val selected = Obd.select(true, Obd.candidates(true).filter {
+            it.sensor == ObdSensor.TORQUE || it.bus == ObdBus.ABSOLUTE
+        })
+        assertEquals(2, selected.size)
+        val session = ObdSession(true, selected, 51f)
+        val result = session.poll({ 100L }) {
+            when (it.command) {
+                "22033B" -> "62033B0190"
+                "22F449" -> "62F44999"
+                else -> error(it.command)
+            }
+        }
+        assertEquals(400, result.torqueNm)
+        assertEquals(0.5f, result.pedal!!, 0f)
+    }
+
+    @Test fun launchRequiresPedalAndIgnoresHillHold() {
+        fun rpm(pedal: Float?): Float {
+            val inbox = SensorInbox()
+            val chain = DriveChain(EngineProfile.all.first(), inbox)
+            inbox.obd = ObdReading(pedal = pedal, torqueNm = 200)
+            repeat(50) { chain.step(0.01f, it * 10_000_000L, DriveSettings()) }
+            return chain.drivetrain.rpm
+        }
+        assertEquals(rpm(null), rpm(0f), 0.001f)
+        assertTrue(rpm(0.8f) > rpm(0f))
     }
 
     @Test fun motorAUsesSupportFlagAndSignedValues() {
@@ -45,7 +100,7 @@ class ObdTest {
     @Test fun standardSessionRecoversAfterTemporaryMiss() {
         val session = ObdSession(false)
         val replies = mutableMapOf("010D" to "410D48", "015A" to "415AFF", "01CD" to "41CD0100C8")
-        fun poll(t: Long) = session.poll({ t }) { replies.getValue(it) }
+        fun poll(t: Long) = session.poll({ t }) { replies.getValue(it.command) }
         assertEquals(200, poll(0).torqueNm)
         replies["01CD"] = "NO DATA"
         val stale = poll(1_000_000_000L)

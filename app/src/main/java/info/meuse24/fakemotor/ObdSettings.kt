@@ -16,13 +16,29 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import kotlin.math.roundToInt
 import info.meuse24.fakemotor.core.ObdSensor
+import info.meuse24.fakemotor.core.Obd
+import info.meuse24.fakemotor.core.ObdBus
+import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 internal fun obdLabel(model: EngineViewModel): String {
     val reading = model.obdReading
-    val now = SystemClock.elapsedRealtimeNanos()
     if (model.obd.status != R.string.obd_active) return stringResource(model.obd.status)
+    // Ohne neue Bluetooth-Antwort muss auch die Anzeige von allein ablaufen.
+    val now by produceState(SystemClock.elapsedRealtimeNanos(), reading) {
+        do {
+            value = SystemClock.elapsedRealtimeNanos()
+            val next = listOf(reading.speedTime, reading.loadTime, reading.torqueTime)
+                .map { it + 900_000_001L }.filter { it > value }.minOrNull() ?: break
+            delay((next - value) / 1_000_000L + 1)
+        } while (true)
+    }
+    if (!reading.hasSpeed(now) && !reading.hasLoad(now)) return stringResource(R.string.obd_no_data)
     val speed = if (reading.hasSpeed(now)) stringResource(R.string.obd_speed) else "GPS"
     val pedal = reading.pedal
     val load = when {
@@ -68,7 +84,7 @@ internal fun ObdSettings(model: EngineViewModel) {
             style = MaterialTheme.typography.bodySmall)
         Text(obdLabel(model))
         if (model.obd.status == R.string.obd_idle) {
-            key(config) { ObdTestPanel(model.obd, config) }
+            key(config.address, config.elroq) { ObdTestPanel(model, config) }
         } else Text(stringResource(R.string.obd_stop_live), style = MaterialTheme.typography.bodySmall)
     }
     devices?.let { paired ->
@@ -95,13 +111,31 @@ internal fun ObdSettings(model: EngineViewModel) {
 }
 
 @Composable
-private fun ObdTestPanel(connection: ObdConnection, config: ObdConfig) {
+private fun ObdTestPanel(model: EngineViewModel, config: ObdConfig) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var report by rememberSaveable { mutableStateOf("") }
+    var exportStatus by remember { mutableIntStateOf(0) }
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        if (uri != null) scope.launch {
+            exportStatus = try {
+                withContext(Dispatchers.IO) {
+                    checkNotNull(context.contentResolver.openOutputStream(uri)).bufferedWriter().use { it.write(report) }
+                }
+                R.string.obd_saved
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                R.string.obd_export_failed
+            }
+        }
+    }
     var running by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     val results = remember { mutableStateListOf<ObdConnection.Result>() }
     if (running) LaunchedEffect(Unit) {
         try {
-            connection.test(config) { results.add(it) }
+            model.obd.test(config) { results.add(it) }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -110,8 +144,16 @@ private fun ObdTestPanel(connection: ObdConnection, config: ObdConfig) {
             running = false
         }
     }
+    Text(stringResource(R.string.obd_park), style = MaterialTheme.typography.bodySmall)
+    if (config.selected.isNotEmpty()) {
+        Text(stringResource(R.string.obd_using, config.selected.joinToString { it.command }))
+        TextButton(onClick = { model.changeObd(config.copy(selected = emptyList(), pedalZero = 0f)) }) {
+            Text(stringResource(R.string.obd_default))
+        }
+    }
     OutlinedButton(onClick = {
         if (!running) {
+            exportStatus = 0
             results.clear()
             failed = false
         }
@@ -120,23 +162,44 @@ private fun ObdTestPanel(connection: ObdConnection, config: ObdConfig) {
         Text(stringResource(if (running) android.R.string.cancel else R.string.obd_test))
     }
     if (failed) Text(stringResource(R.string.obd_test_failed))
+    val selected = Obd.select(config.elroq, results.filter { it.value != null }.map { it.request })
+    if (!running && results.isNotEmpty()) {
+        if (!failed && results.size == Obd.candidates(config.elroq).size && selected.any { it.sensor != ObdSensor.RPM }) {
+            val zero = results.firstOrNull { it.request.bus == ObdBus.ABSOLUTE }?.value ?: 0f
+            Button(onClick = { model.changeObd(config.copy(selected = selected, pedalZero = zero)) },
+                modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.obd_apply)) }
+        }
+        OutlinedButton(onClick = {
+            report = buildString {
+                appendLine("FakeMotor OBD2 · " + if (config.elroq) "Elroq" else "Standard")
+                for (r in results) {
+                    val q = r.request
+                    appendLine("${q.sensor} ${q.bus.header} / ${q.bus.response} ${q.command} · ${r.millis} ms")
+                    appendLine(r.raw)
+                }
+            }
+            export.launch("FakeMotor-OBD2.txt")
+        }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.obd_export)) }
+        if (exportStatus != 0) Text(stringResource(exportStatus))
+    }
     for (result in results) {
-        val label = stringResource(when (result.sensor) {
+        val request = result.request
+        val label = stringResource(when (request.sensor) {
             ObdSensor.SPEED -> R.string.obd_speed
             ObdSensor.PEDAL -> R.string.obd_accelerator
             ObdSensor.TORQUE -> R.string.obd_torque
             ObdSensor.RPM -> R.string.obd_rpm
         })
         val value = result.value?.let {
-            when (result.sensor) {
+            when (request.sensor) {
                 ObdSensor.SPEED -> "$it km/h"
                 ObdSensor.PEDAL -> "${(it * 100f / 255).roundToInt()} %"
                 ObdSensor.TORQUE -> "$it Nm"
                 ObdSensor.RPM -> "$it rpm"
             }
         } ?: stringResource(R.string.obd_missing)
-        Text("$label · $value")
-        Text("${result.sensor.command(config.elroq)} · ${result.millis} ms · ${result.raw}",
+        Text((if (request in selected) "✓ " else "") + "$label · $value")
+        Text("${request.bus.header} · ${request.command} · ${result.millis} ms · ${result.raw}",
             style = MaterialTheme.typography.bodySmall)
     }
 }

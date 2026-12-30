@@ -24,4 +24,12 @@
     <string name="obd_torque">Drehmoment A</string>
     <string name="obd_rpm">Drehzahl A</string>
     <string name="obd_missing">Keine gültige Antwort</string>
+    <string name="obd_park">Zum Test das Fahrzeug sicher abstellen und das Fahrpedal loslassen. Ein Häkchen markiert die bevorzugte gültige Antwort je Sensor.</string>
+    <string name="obd_apply">Funktionierende Abfragen übernehmen</string>
+    <string name="obd_using">Gespeicherte Abfragen · %1$s</string>
+    <string name="obd_default">Profilauswahl zurücksetzen</string>
+    <string name="obd_export">Diagnose exportieren</string>
+    <string name="obd_saved">Diagnose gespeichert</string>
+    <string name="obd_export_failed">Diagnose konnte nicht gespeichert werden</string>
+    <string name="guide_obd">Ohne Adapter bleibt OBD2 ausgeschaltet. Live nutzt GPS und Handysensoren. Für Fahrzeugdaten den Adapter in Android per Bluetooth Classic koppeln und unter „Setup → OBD2-Livedaten“ auswählen. Bei Bedarf „Geräte in der Nähe“ erlauben. Für den Elroq das experimentelle Škoda-Profil wählen.\n\nIm Stand bei losgelassenem Fahrpedal und ausgeschaltetem virtuellem Motor „Alle Sensoren testen“. Prüfe die Messwerte und tippe auf „Funktionierende Abfragen übernehmen“. „Diagnose exportieren“ speichert die Testantworten als Text.\n\nStarte den Motor in Live. Tempo, Drehmoment und Pedalstellung ergänzen die Handysensoren. Fehlende Werte schätzt die App wieder selbst. Die echte Drehzahl dient nur dem Test.</string>
 </resources>

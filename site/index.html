@@ -38,11 +38,11 @@
 <h1><span data-en="Your car.">Dein Auto.</span><br><em data-en="Your sound.">Dein Sound.</em></h1>
 <p data-en="Give your car a V8 soundtrack in Live mode, with optional Android Auto support. Or race your best time in Sprint mode on your phone.">Hol dir im Live-Modus den V8-Sound ins Auto – auch mit Android Auto. Oder knacke im Sprint-Modus auf dem Handy deine Bestzeit.</p>
 <div class="actions">
-<a class="button primary" href="https://github.com/meuse24/FakeMotor/releases/download/v0.9.3/M24-FakeMotor-0.9.3.apk"><svg><use href="#down"/></svg><span data-en="Download APK">APK herunterladen</span></a>
+<a class="button primary" href="https://github.com/meuse24/FakeMotor/releases/download/v0.9.4/M24-FakeMotor-0.9.4.apk"><svg><use href="#down"/></svg><span data-en="Download APK">APK herunterladen</span></a>
 <button class="button trailer"><svg><use href="#play"/></svg><span data-en="Watch trailer">Trailer ansehen</span></button>
 </div>
 <div class="availability">
-<a id="release" href="https://github.com/meuse24/FakeMotor/releases/latest" data-en="v0.9.3 · Android 8.0+">v0.9.3 · Android 8.0+</a>
+<a id="release" href="https://github.com/meuse24/FakeMotor/releases/latest" data-en="v0.9.4 · Android 8.0+">v0.9.4 · Android 8.0+</a>
 <button class="play-store" disabled><span>Google Play</span> <b>Beta</b> <span data-en="Coming soon">Demnächst verfügbar</span></button>
 </div>
 </div></section>
@@ -59,7 +59,7 @@
 <section>
 <div class="tag" data-en="Live · In your car">Live · Im Auto</div>
 <h2 data-en="Hear every rev">Gib Gas. Hör den V8.</h2>
-<p data-en="Pick one of six engines, from a V8 to a starship. GPS and motion sensors let the sound follow your speed and acceleration. With Android Auto, you can choose your engine on the car’s display.">Wähle einen von sechs Motoren, vom V8 bis zum Raumschiff. Dank GPS und Bewegungssensoren reagiert der Klang auf dein Tempo und deine Beschleunigung. Mit Android Auto wählst du den Motor direkt am Autodisplay.</p>
+<p data-en="Pick one of seven engines, from a V8 to a starship. GPS and motion sensors track your drive. A compatible Bluetooth adapter can also provide OBD2 live data (beta). With Android Auto, you can choose your engine on the car’s display.">Wähle einen von sieben Motoren, vom V8 bis zum Raumschiff. GPS und Bewegungssensoren folgen deiner Fahrt. Ein kompatibler Bluetooth-Adapter liefert auf Wunsch OBD2-Livedaten (Beta). Mit Android Auto wählst du den Motor direkt am Autodisplay.</p>
 </section>
 <section>
 <div class="tag" data-en="Sprint · On your phone">Sprint · Auf dem Handy</div>
@@ -74,7 +74,7 @@
 <div class="displays">
 <figure>
 <img loading="lazy" src="media/android-auto-engines.png" data-src-en="media/android-auto-engines-en.png" alt="Motorauswahl in Android Auto mit V8, Diesel-Pickup und weiteren Profilen" data-alt-en="Android Auto engine selection with V8, diesel pickup and other profiles">
-<figcaption data-en="Tap one of six engines to start it in Live mode.">Tippe einen der sechs Motoren an, um ihn im Live-Modus zu starten.</figcaption>
+<figcaption data-en="Tap one of seven engines to start it in Live mode.">Tippe einen der sieben Motoren an, um ihn im Live-Modus zu starten.</figcaption>
 </figure>
 <figure>
 <img loading="lazy" src="media/android-auto-player.png" data-src-en="media/android-auto-player-en.png" alt="Android-Auto-Player mit dem Profil Raumschiff und den Wiedergabetasten" data-alt-en="Android Auto player showing the Starship profile and playback controls">
@@ -95,6 +95,7 @@
 <details><summary data-en="How do I install the APK?">Wie installiere ich die APK?</summary><p data-en="Download the APK from GitHub and open it on Android 8.0 or later. If prompted, allow your browser to install apps from this source. You can turn this off again after installation.">Lade die APK von GitHub herunter und öffne sie auf deinem Android-Gerät ab Version 8.0. Falls Android nachfragt, erlaube dem Browser die Installation aus dieser Quelle. Danach kannst du die Erlaubnis wieder ausschalten.</p></details>
 <details><summary data-en="How does Live mode work?">Wie funktioniert der Live-Modus?</summary><p data-en="Mount your phone securely and allow precise location. FakeMotor uses GPS and motion sensors to follow your drive. Set it up before driving and keep warning signals audible. The trailer shows a simulated GPS route.">Befestige das Handy im Auto und erlaube den genauen Standort. FakeMotor folgt deiner Fahrt per GPS und Bewegungssensoren. Stelle alles vor Fahrtbeginn ein und halte Warnsignale hörbar. Die GPS-Fahrt im Trailer ist simuliert.</p></details>
 <details><summary data-en="Can I try the engines without driving?">Kann ich die Motoren im Stand testen?</summary><p data-en="Yes. Use the virtual pedals, shift manually or try a simulated drive, from city traffic to a full-throttle sprint.">Ja. Gib mit den virtuellen Pedalen Gas, schalte selbst oder starte eine simulierte Fahrt, vom Stadtverkehr bis zum Vollgas-Sprint.</p></details>
+<details id="obd2"><summary data-en="Do I need an OBD2 adapter?">Brauche ich einen OBD2-Adapter?</summary><p data-en="No. Live works with your phone alone. With a Bluetooth Classic adapter, FakeMotor can also read speed, pedal position and torque if your car supports them. Park safely and use Setup → OBD2 live data → Test all sensors. The Škoda Elroq profile is experimental.">Nein, für Live reicht dein Handy. Über einen Bluetooth-Classic-Adapter kann FakeMotor zusätzlich Tempo, Pedalstellung und Drehmoment auslesen, soweit dein Auto sie liefert. Teste im Stand unter Setup → OBD2-Livedaten → Alle Sensoren testen. Das Profil für den Škoda Elroq ist experimentell.</p><a href="https://github.com/meuse24/FakeMotor#obd2-livedaten-beta" data-en="Setup guide (German) ↗">Zum ersten Test am Fahrzeug ↗</a></details>
 <details id="auto-setup"><summary data-en="Does FakeMotor support Android Auto?">Funktioniert FakeMotor mit Android Auto?</summary><p data-en="Yes. Open Live on your phone first and allow precise location. For the GitHub APK, Android Auto also requires setup for unknown sources.">Ja. Öffne zuerst „Live“ auf dem Handy und erlaube den genauen Standort. Für die GitHub-APK musst du in Android Auto zusätzlich unbekannte Quellen zulassen.</p><a href="https://github.com/meuse24/FakeMotor#android-auto" data-en="Setup guide (German) ↗">Zur Anleitung ↗</a></details>
 </section>
 <footer><strong>M24 FakeMotor</strong><a href="https://github.com/meuse24/FakeMotor/releases">Releases</a><a href="https://github.com/meuse24/FakeMotor/blob/master/PRIVACY.md" data-en="Privacy">Datenschutz</a></footer>

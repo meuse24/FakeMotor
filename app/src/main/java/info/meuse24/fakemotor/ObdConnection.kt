@@ -10,7 +10,8 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import info.meuse24.fakemotor.core.ObdSensor
+import info.meuse24.fakemotor.core.ObdAdapter
+import info.meuse24.fakemotor.core.ObdRequest
 import info.meuse24.fakemotor.core.ObdSession
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -23,7 +24,13 @@ import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.*
 
-data class ObdConfig(val address: String = "", val elroq: Boolean = false, val enabled: Boolean = false)
+data class ObdConfig(
+    val address: String = "",
+    val elroq: Boolean = false,
+    val enabled: Boolean = false,
+    val selected: List<ObdRequest> = emptyList(),
+    val pedalZero: Float = 0f,
+)
 
 fun Context.canConnectObd() = Build.VERSION.SDK_INT < 31 ||
     checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
@@ -56,8 +63,7 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
                 status = R.string.obd_connecting
                 try {
                     withAdapter(next) { query ->
-                        val session = ObdSession(next.elroq)
-                        var misses = 0
+                        val session = ObdSession(next.elroq, next.selected, next.pedalZero)
                         while (isActive) {
                             val reading = session.poll(SystemClock::elapsedRealtimeNanos, query)
                             val now = SystemClock.elapsedRealtimeNanos()
@@ -66,7 +72,6 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
                                 inbox.obd = reading
                                 status = if (valid) R.string.obd_active else R.string.obd_no_data
                             }
-                            if (valid) misses = 0 else if (++misses >= 4) break
                             delay(75)
                         }
                     }
@@ -82,28 +87,39 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
         }
     }
 
-    data class Result(val sensor: ObdSensor, val value: Int?, val millis: Long, val raw: String)
+    data class Result(val request: ObdRequest, val value: Float?, val millis: Long, val raw: String)
 
     suspend fun test(config: ObdConfig, report: (Result) -> Unit) {
         withAdapter(config) { query ->
-            for (sensor in ObdSensor.entries) {
+            for (request in Obd.candidates(config.elroq)) {
                 val start = SystemClock.elapsedRealtime()
-                val raw = query(sensor.command(config.elroq))
-                val elapsed = SystemClock.elapsedRealtime() - start
-                val result = Result(sensor, sensor.decode(raw, config.elroq), elapsed, raw.trim().take(128))
+                var raw = ""
+                var value: Float? = null
+                for (attempt in 1..3) {
+                    raw = try {
+                        query(request)
+                    } catch (e: IllegalStateException) {
+                        if (e is CancellationException) throw e
+                        "ELM: ${e.message}"
+                    }
+                    value = request.decode(raw)
+                    if (value != null) break
+                    delay(100)
+                }
+                val result = Result(request, value, SystemClock.elapsedRealtime() - start, raw.trim().take(128))
                 withContext(Dispatchers.Main) { report(result) }
             }
         }
     }
 
-    private suspend fun withAdapter(config: ObdConfig, run: suspend ((String) -> String) -> Unit) {
+    private suspend fun withAdapter(config: ObdConfig, run: suspend ((ObdRequest) -> String) -> Unit) {
         socketLock.withLock {
             withContext(Dispatchers.IO) { connect(config, run) }
         }
     }
 
     @SuppressLint("MissingPermission")
-    private suspend fun connect(config: ObdConfig, run: suspend ((String) -> String) -> Unit) = coroutineScope {
+    private suspend fun connect(config: ObdConfig, run: suspend ((ObdRequest) -> String) -> Unit) = coroutineScope {
         check(context.canConnectObd())
         val adapter = checkNotNull(context.getSystemService(BluetoothManager::class.java)?.adapter)
         check(adapter.isEnabled)
@@ -121,13 +137,16 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
         }
         try {
             socket.connect()
-            fun query(command: String): String {
+            var searching = !config.elroq
+            val adapterCommands = ObdAdapter { command ->
                 ensureActive()
-                deadline.set(SystemClock.elapsedRealtime() + 10000)
-                return socket.command(command)
+                val search = searching && command.startsWith("01")
+                if (search) searching = false
+                deadline.set(SystemClock.elapsedRealtime() + if (search) 30000 else 10000)
+                socket.command(command).also { deadline.set(Long.MAX_VALUE) }
             }
-            Obd.initialize(config.elroq, ::query)
-            run(::query)
+            adapterCommands.initialize()
+            run(adapterCommands::read)
         } finally {
             guard.cancel()
         }

@@ -2,6 +2,7 @@ package info.meuse24.fakemotor
 
 import android.content.Context
 import android.content.SharedPreferences
+import info.meuse24.fakemotor.core.Obd
 import info.meuse24.fakemotor.core.DriveSettings
 import info.meuse24.fakemotor.core.DriveStyle
 import info.meuse24.fakemotor.core.EngineControls
@@ -65,17 +66,24 @@ class SettingsStore(private val context: Context, private val filePrefix: String
 
     fun saveThemeSong(on: Boolean) = prefs.edit().putBoolean("themeSong", on).apply()
 
-    /** Ab Werk aus, weil die Aufzeichnung den gefahrenen Weg enthält. */
-    fun loadObd() = ObdConfig(
-        prefs.getString("obdAddress", null).orEmpty(), prefs.getBoolean("obdElroq", false),
-        prefs.getBoolean("obdEnabled", false),
-    )
+    fun loadObd(): ObdConfig {
+        val elroq = prefs.getBoolean("obdElroq", false)
+        val saved = prefs.getStringSet("obdRequests", emptySet()).orEmpty()
+        val requests = Obd.candidates(elroq).filter { "${it.bus}.${it.sensor}" in saved }
+        return ObdConfig(
+            prefs.getString("obdAddress", null).orEmpty(), elroq, prefs.getBoolean("obdEnabled", false),
+            Obd.select(elroq, requests), prefs.getFloat("obdZero", 0f),
+        )
+    }
 
     fun saveObd(config: ObdConfig) = prefs.edit()
         .putString("obdAddress", config.address)
         .putBoolean("obdElroq", config.elroq)
+        .putStringSet("obdRequests", config.selected.map { "${it.bus}.${it.sensor}" }.toSet())
+        .putFloat("obdZero", config.pedalZero)
         .putBoolean("obdEnabled", config.enabled).apply()
 
+    /** Ab Werk aus, weil die Aufzeichnung den gefahrenen Weg enthält. */
     fun loadRecordDrives() = prefs.getBoolean("recordDrives", false)
 
     fun saveRecordDrives(on: Boolean) = prefs.edit().putBoolean("recordDrives", on).apply()

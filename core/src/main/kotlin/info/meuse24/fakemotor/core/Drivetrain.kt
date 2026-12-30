@@ -119,8 +119,14 @@ class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
         val roadLoad = roadLoad(speed, motion.acceleration + motion.slope, state, settings.power(profile))
         val estimated = if (engineBraking && roadLoad < 0.2f) 0f else roadLoad
         // Bei aktivem Tempomat kann das Pedal ruhen, deshalb bleibt die Schätzung beteiligt.
-        val hint = motion.loadHint
-        val adjustment = if (hint.isNaN() || speed < 0.5f) 0f else (hint - estimated) * 0.65f
+        // Im Stand darf nur ein bewusst betätigtes Pedal Gas geben, kein Haltemoment am Berg.
+        val launching = speed < 0.5f && motion.launchPedal > 0.05f
+        val hint = when {
+            launching -> motion.launchPedal
+            speed < 0.5f -> Float.NaN
+            else -> motion.loadHint
+        }
+        val adjustment = if (hint.isNaN()) 0f else (hint - estimated) * 0.65f
         val blend = if (hint.isNaN()) 0.3f else 0.08f
         loadAdjustment += (adjustment - loadAdjustment) * (1f - exp(-seconds / blend))
         val wantedLoad = (estimated + loadAdjustment).coerceIn(0f, 1f)
@@ -131,7 +137,7 @@ class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
 
         if (!isShifting) chooseGear(speed, abs(motion.lateralAcceleration), state, settings)
 
-        val target = coupledRpm(speed, wantedLoad)
+        val target = coupledRpm(speed, wantedLoad, launching)
         if (isShifting) {
             val share = (seconds / shiftRemaining).coerceAtMost(1f)
             rpm += (target - rpm) * share
@@ -238,10 +244,10 @@ class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
     }
 
     /** Bei niedriger Drehzahl lässt der Wandler den Motor unter Last höher drehen als das Getriebe. */
-    private fun coupledRpm(speed: Float, load: Float): Float {
+    private fun coupledRpm(speed: Float, load: Float, launching: Boolean = false): Float {
         val coupled = coupledSpeedRpm(speed, gear)
         val slip = gearing.slipRpm * load * (1f - coupled / gearing.lockRpm).coerceAtLeast(0f)
-        return maxOf(coupled + slip * 0.4f, profile.idleRpm + (if (speed > 0.1f) slip else 0f))
+        return maxOf(coupled + slip * 0.4f, profile.idleRpm + (if (launching || speed > 0.1f) slip else 0f))
     }
 
     internal companion object {

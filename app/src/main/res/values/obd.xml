@@ -24,4 +24,12 @@
     <string name="obd_torque">Motor A torque</string>
     <string name="obd_rpm">Motor A speed</string>
     <string name="obd_missing">No valid response</string>
+    <string name="obd_park">Park safely and release the accelerator before testing. A check mark indicates the preferred valid response for each sensor.</string>
+    <string name="obd_apply">Apply working queries</string>
+    <string name="obd_using">Saved queries · %1$s</string>
+    <string name="obd_default">Reset queries to defaults</string>
+    <string name="obd_export">Export diagnostics</string>
+    <string name="obd_saved">Diagnostics saved</string>
+    <string name="obd_export_failed">Could not save diagnostics</string>
+    <string name="guide_obd">Without an adapter leave OBD2 off. Live uses GPS and phone sensors. For vehicle data, pair the adapter in Android via Bluetooth Classic and select it under Setup → OBD2 live data. Allow nearby devices if prompted. For Elroq, select the experimental Škoda profile.\n\nPark safely, release the accelerator and stop the virtual engine. Tap Test all sensors. Check the readings and choose Apply working queries. Export diagnostics saves the responses as text.\n\nStart the engine in Live. Speed, torque and pedal position supplement the phone sensors. Missing values are estimated automatically. Actual motor speed is for testing only.</string>
 </resources>
