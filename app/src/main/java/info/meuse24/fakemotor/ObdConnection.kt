@@ -12,6 +12,7 @@ import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import info.meuse24.fakemotor.core.ObdAdapter
+import info.meuse24.fakemotor.core.ObdBenchmark
 import info.meuse24.fakemotor.core.ObdRequest
 import info.meuse24.fakemotor.core.ObdSession
 import kotlinx.coroutines.sync.Mutex
@@ -91,8 +92,9 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
 
     data class Result(val request: ObdRequest, val value: Float?, val millis: Long, val raw: String)
 
-    suspend fun test(config: ObdConfig, report: (Result) -> Unit) {
+    suspend fun test(config: ObdConfig, report: (Result) -> Unit, benchmark: (ObdBenchmark) -> Unit) {
         withAdapter(config) { query ->
+            val working = mutableListOf<ObdRequest>()
             for (request in Obd.candidates(config.elroq)) {
                 val start = SystemClock.elapsedRealtime()
                 var raw = ""
@@ -108,8 +110,16 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
                     if (value != null) break
                     delay(100)
                 }
+                if (value != null) working.add(request)
                 val result = Result(request, value, SystemClock.elapsedRealtime() - start, raw.trim().take(128))
                 withContext(Dispatchers.Main) { report(result) }
+            }
+            val selected = Obd.select(config.elroq, working)
+            if (selected.isNotEmpty()) {
+                val measured = ObdBenchmark.run(selected, 10_000_000_000L, SystemClock::elapsedRealtimeNanos, query)
+                // Nach einem Abbruch schließt der Wächter den Socket. Das ist kein Verbindungsverlust.
+                currentCoroutineContext().ensureActive()
+                withContext(Dispatchers.Main) { benchmark(measured) }
             }
         }
     }

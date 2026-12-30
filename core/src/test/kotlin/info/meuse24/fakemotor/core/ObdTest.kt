@@ -2,6 +2,8 @@ package info.meuse24.fakemotor.core
 
 import org.junit.Assert.*
 import org.junit.Test
+import java.io.IOException
+import java.util.concurrent.CancellationException
 
 class ObdTest {
     @Test fun standardFrames() {
@@ -103,6 +105,49 @@ class ObdTest {
         assertFalse(stale.hasPedal(1_000_000_000L))
         assertTrue(stale.hasSpeed(1_000_000_000L))
         assertEquals(0.5f, poll(2_000_000_000L, "414999").pedal!!, 0f)
+    }
+
+    @Test fun benchmarkMeasuresTimesRateAndErrors() {
+        var t = 0L
+        var calls = 0
+        val result = ObdBenchmark.run(Obd.select(false, Obd.candidates(false)), 1_000_000_000L, { t }) {
+            // Die erste Runde ist langsam und darf nicht zählen.
+            t += if (calls++ < 2) 900_000_000L else if (it.sensor == ObdSensor.SPEED) 20_000_000L else 30_000_000L
+            when {
+                it.sensor == ObdSensor.PEDAL -> "415A80"
+                calls % 4 == 3 -> "NO DATA"
+                else -> "410D48"
+            }
+        }
+        val (speed, pedal) = result.timings
+        assertFalse(result.lost)
+        assertEquals(1f, result.seconds, 0.001f)
+        assertEquals(20, speed.count)
+        assertEquals(10, speed.valid)
+        assertEquals(20f, speed.meanMillis, 0.001f)
+        assertEquals(30f, pedal.maxMillis, 0.001f)
+        assertEquals(10f, result.rate(speed), 0.01f)
+        assertEquals(20f, result.rate(pedal), 0.01f)
+    }
+
+    @Test fun benchmarkKeepsValuesOnDisconnectButPassesCancellation() {
+        val requests = Obd.select(false, Obd.candidates(false))
+        fun run(error: Exception): ObdBenchmark {
+            var t = 0L
+            var calls = 0
+            return ObdBenchmark.run(requests, 1_000_000_000L, { t }) {
+                t += 10_000_000L
+                if (++calls == 6) throw error
+                if (it.sensor == ObdSensor.SPEED) "410D48" else "415A80"
+            }
+        }
+        val lost = run(IOException())
+        assertTrue(lost.lost)
+        assertEquals(listOf(2, 1), lost.timings.map { it.valid })
+        val rejected = run(IllegalStateException())
+        assertFalse(rejected.lost)
+        assertEquals(1, rejected.timings[1].let { it.count - it.valid })
+        assertThrows(CancellationException::class.java) { run(CancellationException()) }
     }
 
     @Test fun separateTimeoutsAndDelayedGps() {

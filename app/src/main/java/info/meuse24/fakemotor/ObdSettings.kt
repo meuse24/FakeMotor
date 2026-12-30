@@ -14,9 +14,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import java.util.Locale
 import kotlin.math.roundToInt
 import info.meuse24.fakemotor.core.ObdSensor
 import info.meuse24.fakemotor.core.Obd
+import info.meuse24.fakemotor.core.ObdBenchmark
 import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -129,9 +131,10 @@ private fun ObdTestPanel(model: EngineViewModel, config: ObdConfig) {
     var running by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     val results = remember { mutableStateListOf<ObdConnection.Result>() }
+    var benchmark by remember { mutableStateOf<ObdBenchmark?>(null) }
     if (running) LaunchedEffect(Unit) {
         try {
-            model.obd.test(config) { results.add(it) }
+            model.obd.test(config, { results.add(it) }, { benchmark = it })
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -151,6 +154,7 @@ private fun ObdTestPanel(model: EngineViewModel, config: ObdConfig) {
         if (!running) {
             exportStatus = 0
             results.clear()
+            benchmark = null
             failed = false
         }
         running = !running
@@ -159,6 +163,9 @@ private fun ObdTestPanel(model: EngineViewModel, config: ObdConfig) {
     }
     if (failed) Text(stringResource(R.string.obd_test_failed))
     val selected = Obd.select(config.elroq, results.filter { it.value != null }.map { it.request })
+    if (running && results.size == Obd.candidates(config.elroq).size && selected.isNotEmpty()) {
+        Text(stringResource(R.string.obd_measuring))
+    }
     if (!running && results.isNotEmpty()) {
         if (!failed && results.size == Obd.candidates(config.elroq).size && selected.isNotEmpty()) {
             val zero = results.firstOrNull { it.request in selected && it.request.absolutePedal }?.value ?: 0f
@@ -173,10 +180,25 @@ private fun ObdTestPanel(model: EngineViewModel, config: ObdConfig) {
                     appendLine("${q.sensor} ${q.bus.header} / ${q.bus.response} ${q.command} · ${r.millis} ms")
                     appendLine(r.raw)
                 }
+                benchmark?.let { b ->
+                    appendLine(String.format(Locale.ROOT, "Benchmark %.1f s%s", b.seconds, if (b.lost) " · connection lost" else ""))
+                    for (t in b.timings) appendLine(String.format(Locale.ROOT,
+                        "%s %s %s · mean %.1f ms · max %.1f ms · %.1f/s · errors %d/%d", t.request.sensor, t.request.bus.header,
+                        t.request.command, t.meanMillis, t.maxMillis, b.rate(t), t.count - t.valid, t.count))
+                }
             }
             export.launch("FakeMotor-OBD2.txt")
         }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.obd_export)) }
         if (exportStatus != 0) Text(stringResource(exportStatus))
+    }
+    benchmark?.let { b ->
+        Text(stringResource(R.string.obd_benchmark, b.seconds))
+        if (b.lost) Text(stringResource(R.string.obd_benchmark_lost))
+        for (t in b.timings) {
+            val name = stringResource(if (t.request.sensor == ObdSensor.SPEED) R.string.obd_speed else R.string.obd_accelerator)
+            Text(stringResource(R.string.obd_timing, name, t.meanMillis, t.maxMillis, b.rate(t), t.count - t.valid, t.count),
+                style = MaterialTheme.typography.bodySmall)
+        }
     }
     for (result in results) {
         val request = result.request

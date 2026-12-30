@@ -1,5 +1,8 @@
 package info.meuse24.fakemotor.core
 
+import java.io.IOException
+import java.util.concurrent.CancellationException
+
 /** Unabhängige Zeitstempel: Ein intakter Kanal darf den anderen nicht frisch halten. */
 data class ObdReading(
     val speed: Float? = null,
@@ -67,6 +70,59 @@ object Obd {
 
     fun speed(reply: String, elroq: Boolean) = ObdSensor.SPEED.decode(reply, elroq)?.div(3.6f)
     fun pedal(reply: String) = ObdSensor.PEDAL.decode(reply, false)?.div(255f)
+}
+
+/** Antwortzeiten einer Abfrage im Messlauf, einschließlich nötiger Adresswechsel. */
+data class ObdTiming(val request: ObdRequest, val count: Int, val valid: Int, val meanMillis: Float, val maxMillis: Float)
+
+data class ObdBenchmark(val timings: List<ObdTiming>, val seconds: Float, val lost: Boolean) {
+    fun rate(timing: ObdTiming) = if (seconds > 0f) timing.valid / seconds else 0f
+
+    companion object {
+        /** Fragt reihum ohne Pause ab. Bricht die Verbindung ab, bleiben die bisherigen Messwerte erhalten. */
+        fun run(
+            requests: List<ObdRequest>,
+            durationNanos: Long,
+            now: () -> Long,
+            query: (ObdRequest) -> String,
+        ): ObdBenchmark {
+            class Tally(val request: ObdRequest, var count: Int = 0, var valid: Int = 0, var sum: Long = 0, var max: Long = 0)
+            // Reihenfolge wie in ObdSession, damit gleich viele Adresswechsel anfallen.
+            val tallies = requests.sortedBy { it.bus }.map { Tally(it) }
+            fun ask(request: ObdRequest): Boolean = try {
+                request.decode(query(request)) != null
+            } catch (e: IllegalStateException) {
+                if (e is CancellationException) throw e
+                false // Adapter lehnt einen Einstellbefehl ab
+            }
+            var start = now()
+            var end = start
+            var lost = false
+            try {
+                // Eine ungezählte Runde: Sie enthält den einmaligen Wechsel vom Sensortest.
+                tallies.forEach { ask(it.request) }
+                start = now()
+                end = start
+                while (tallies.isNotEmpty() && end - start < durationNanos) {
+                    for (tally in tallies) {
+                        val before = now()
+                        val valid = ask(tally.request)
+                        end = now()
+                        tally.count++
+                        if (valid) tally.valid++
+                        tally.sum += end - before
+                        tally.max = maxOf(tally.max, end - before)
+                    }
+                }
+            } catch (_: IOException) {
+                lost = true
+                end = now()
+            }
+            return ObdBenchmark(tallies.map {
+                ObdTiming(it.request, it.count, it.valid, if (it.count == 0) 0f else it.sum / 1e6f / it.count, it.max / 1e6f)
+            }, (end - start) / 1e9f, lost)
+        }
+    }
 }
 
 class ObdAdapter(private val send: (String) -> String) {

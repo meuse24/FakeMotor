@@ -27,7 +27,11 @@
     <string name="obd_using">Gespeicherte Abfragen · %1$s</string>
     <string name="obd_default">Profilauswahl zurücksetzen</string>
     <string name="obd_export">Diagnose exportieren</string>
+    <string name="obd_measuring">Antwortzeiten werden gemessen, etwa 10 Sekunden …</string>
+    <string name="obd_benchmark">Messlauf ohne Pause · %1$.1f s</string>
+    <string name="obd_benchmark_lost">Verbindung während der Messung abgebrochen</string>
+    <string name="obd_timing">%1$s · Ø %2$.0f ms · max. %3$.0f ms · %4$.1f/s · Fehler %5$d von %6$d</string>
     <string name="obd_saved">Diagnose gespeichert</string>
     <string name="obd_export_failed">Diagnose konnte nicht gespeichert werden</string>
-    <string name="guide_obd">Ohne Adapter bleibt OBD2 ausgeschaltet. Live nutzt GPS und Handysensoren. Für Fahrzeugdaten den Adapter in Android per Bluetooth Classic koppeln und unter „Setup → OBD2-Livedaten“ auswählen. Bei Bedarf „Geräte in der Nähe“ erlauben. Für den Elroq das experimentelle Škoda-Profil wählen.\n\nIm Stand bei losgelassenem Fahrpedal und ausgeschaltetem virtuellem Motor „Tempo und Fahrpedal testen“. Prüfe die Messwerte und tippe auf „Funktionierende Abfragen übernehmen“. „Diagnose exportieren“ speichert die Testantworten als Text.\n\nStarte den Motor in Live. Tempo und Fahrpedalstellung ergänzen die Handysensoren. Fehlende Werte schätzt die App wieder selbst.</string>
+    <string name="guide_obd">Ohne Adapter bleibt OBD2 ausgeschaltet. Live nutzt GPS und Handysensoren. Für Fahrzeugdaten den Adapter in Android per Bluetooth Classic koppeln und unter „Setup → OBD2-Livedaten“ auswählen. Bei Bedarf „Geräte in der Nähe“ erlauben. Für den Elroq das experimentelle Škoda-Profil wählen.\n\nIm Stand bei losgelassenem Fahrpedal und ausgeschaltetem virtuellem Motor „Tempo und Fahrpedal testen“. Danach misst die App etwa 10 Sekunden lang die Antwortzeiten. Prüfe die Messwerte und tippe auf „Funktionierende Abfragen übernehmen“. „Diagnose exportieren“ speichert Testantworten und Antwortzeiten als Text.\n\nStarte den Motor in Live. Tempo und Fahrpedalstellung ergänzen die Handysensoren. Fehlende Werte schätzt die App wieder selbst.</string>
 </resources>

@@ -27,7 +27,11 @@
     <string name="obd_using">Saved queries · %1$s</string>
     <string name="obd_default">Reset queries to defaults</string>
     <string name="obd_export">Export diagnostics</string>
+    <string name="obd_measuring">Measuring response times, about 10 seconds …</string>
+    <string name="obd_benchmark">Benchmark without pauses · %1$.1f s</string>
+    <string name="obd_benchmark_lost">Connection lost during the benchmark</string>
+    <string name="obd_timing">%1$s · avg %2$.0f ms · max %3$.0f ms · %4$.1f/s · errors %5$d of %6$d</string>
     <string name="obd_saved">Diagnostics saved</string>
     <string name="obd_export_failed">Could not save diagnostics</string>
-    <string name="guide_obd">Without an adapter leave OBD2 off. Live uses GPS and phone sensors. For vehicle data, pair the adapter in Android via Bluetooth Classic and select it under Setup → OBD2 live data. Allow nearby devices if prompted. For Elroq, select the experimental Škoda profile.\n\nPark safely, release the accelerator and stop the virtual engine. Tap Test speed and accelerator. Check the readings and choose Apply working queries. Export diagnostics saves the responses as text.\n\nStart the engine in Live. Speed and accelerator position supplement the phone sensors. Missing values are estimated automatically.</string>
+    <string name="guide_obd">Without an adapter leave OBD2 off. Live uses GPS and phone sensors. For vehicle data, pair the adapter in Android via Bluetooth Classic and select it under Setup → OBD2 live data. Allow nearby devices if prompted. For Elroq, select the experimental Škoda profile.\n\nPark safely, release the accelerator and stop the virtual engine. Tap Test speed and accelerator. The app then measures response times for about 10 seconds. Check the readings and choose Apply working queries. Export diagnostics saves responses and response times as text.\n\nStart the engine in Live. Speed and accelerator position supplement the phone sensors. Missing values are estimated automatically.</string>
 </resources>
