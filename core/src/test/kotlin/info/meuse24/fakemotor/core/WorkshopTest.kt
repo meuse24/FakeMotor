@@ -41,39 +41,68 @@ class WorkshopTest {
     }
 
     @Test
-    fun stagesChangePowerSoundAndAcceleration() {
-        for (engine in EngineProfile.all) {
-            var previous = 0f
-            for (stage in Workshop.stages) {
-                assertEquals(stage, Workshop.decode(stage.code))
-                assertTrue(stage.power(engine) > previous)
-                previous = stage.power(engine)
+    fun eachStageImprovesBothWorkshopBenchmarksOnEveryEngine() {
+        for (engine in EngineProfile.all) for (unit in SpeedUnit.entries) {
+            val speed = unit.metersPerSecond(if (unit == SpeedUnit.MPH) 60 else 100)
+            val times = Workshop.entries.map { stage ->
+                DriveSimulation.accelerationTime(engine, stage, stage.power(engine), speed)!!
+            }
+            println("${engine.id} $unit $times")
+            assertTrue("${engine.id} $unit $times", times.zipWithNext().all { (a, b) -> b < a })
+            for ((a, b) in Workshop.entries.zipWithNext()) {
+                assertTrue(b.power(engine) > a.power(engine))
+                assertTrue(b.shiftDuration < a.shiftDuration)
+                assertTrue(b.revResponse > a.revResponse)
+                for (i in 0..100) assertTrue(b.outputAt(i / 100f) >= a.outputAt(i / 100f))
             }
         }
-        fun time(setup: Workshop) = DriveSimulation.accelerationTime(profile, setup, setup.power(profile), 100f / 3.6f)!!
-        val racing = Workshop.stages.last()
-        assertTrue(time(racing) < time(Workshop.Stock))
-        val stock = EngineControls(profile, ignitionOn = true, mode = DriveMode.MANUAL, manualRpm = 5500f)
-        val tuned = stock.copy(settings = DriveSettings(workshop = racing))
-        assertFalse(renderScript(2f) { stock }.contentEquals(renderScript(2f) { tuned }))
-        assertEquals(1f, tuned.tuning[SoundParameter.RESONANCE], 0f)
-        assertTrue(tuned.effectiveSound[SoundParameter.RESONANCE] > 1f)
+        assertEquals(139f, Workshop.Stage3.power(profile), 0f)
     }
 
     @Test
-    fun gearingAloneChangesRpmAndSeparatesRecordsAtEqualPower() {
-        val stock = EngineControls(profile).configuredSprint()
-        val tuned = EngineControls(profile, settings = DriveSettings(workshop = Workshop(gearing = 2))).configuredSprint()
-        assertEquals(stock.ps, tuned.ps, 0f)
-        assertFalse(tuned.stock)
-        assertNotEquals(stock.storageKey, tuned.storageKey)
-        assertEquals("v1-tracer-9-gt-plus-119.0-150", stock.storageKey)
-        fun rpm(setup: Workshop): Float {
-            val sim = DriveSimulation(profile, settings = DriveSettings(manualShift = true, workshop = setup))
-            sim.requestShift(1)
-            repeat(140) { sim.step(.8f, 0f) }
-            return sim.drivetrain.rpm
+    fun manualSprintUsesStagePowerAndGearing() {
+        for (engine in EngineProfile.all) {
+            val times = Workshop.entries.map { stage ->
+                val settings = DriveSettings(manualShift = true, sprintEnabled = true, sprintTarget = 100, workshop = stage)
+                val sim = DriveSimulation(engine, settings = settings)
+                val race = sim.sprint!!
+                assertEquals(stage, race.key.workshop)
+                assertEquals(stage.power(engine), race.key.ps, 0f)
+                repeat(150) { sim.step(1f, 0f) }
+                sim.requestShift(1)
+                for (tick in 1..3000) {
+                    val rpm = engine.gearing.rpm(sim.car.speed, sim.drivetrain.gear) * stage.finalDriveFactor
+                    if (rpm >= engine.redlineRpm * .97f && !sim.drivetrain.isShifting) sim.requestShift(1)
+                    sim.step(1f, 0f)
+                    if (race.finished) break
+                }
+                assertTrue("${engine.id} $stage", race.finished)
+                race.reading().ticks
+            }
+            assertTrue("${engine.id} $times", times.last() < times.first())
         }
-        assertTrue(rpm(tuned.workshop) > rpm(stock.workshop))
+    }
+
+    @Test
+    fun stagesChangeSoundWithoutOverwritingSliders() {
+        val stock = EngineControls(profile, ignitionOn = true, mode = DriveMode.MANUAL, manualRpm = 5500f)
+        val tuned = stock.copy(settings = DriveSettings(workshop = Workshop.Stage3))
+        assertFalse(renderScript(2f) { stock }.contentEquals(renderScript(2f) { tuned }))
+        assertEquals(1f, tuned.tuning[SoundParameter.RESONANCE], 0f)
+        assertTrue(tuned.effectiveSound[SoundParameter.RESONANCE] > 1f)
+        assertSame(stock.tuning, stock.effectiveSound)
+    }
+
+    @Test
+    fun stockAndCustomKeepOldKeysAndStagesHaveTheirOwnPhysicsVersion() {
+        val factory = EngineControls(profile).configuredSprint()
+        assertEquals("v1-tracer-9-gt-plus-119.0-150", factory.storageKey)
+        val custom = EngineControls(profile, settings = DriveSettings(powerPs = 139f)).configuredSprint()
+        assertEquals("v1-tracer-9-gt-plus-139.0-150", custom.storageKey)
+        val tuned = EngineControls(profile, settings = DriveSettings(workshop = Workshop.Stage3)).configuredSprint()
+        assertEquals(custom.ps, tuned.ps, 0f)
+        assertEquals("v2-tracer-9-gt-plus-139.0-150-stage3", tuned.storageKey)
+        assertFalse(tuned.stock)
+        assertTrue(factory.stock)
     }
 }

@@ -47,16 +47,28 @@ class SprintStore(context: Context, filePrefix: String = "") {
     }
 
     fun rankings(): Map<SprintKey, Int> = buildMap {
+        for (record in records()) {
+            if (record.id == record.key.storageKey) put(record.key, record.ticks)
+        }
+    }
+
+    /** Nur zur Ansicht. Die frühere Einzelabstimmung lässt sich nicht mehr nachfahren. */
+    fun archived() = records().filter { it.id.startsWith("v1-") && "-w" in it.id }.sortedBy { it.ticks }
+
+    data class Record(val id: String, val key: SprintKey, val ticks: Int)
+
+    private fun records(): List<Record> = buildList {
         for ((id, raw) in sprints.all) {
-            if (raw !is String || !id.startsWith("v1-")) continue
-            val profile = EngineProfile.all.firstOrNull { id.startsWith("v1-${it.id}-") } ?: continue
-            val parts = id.removePrefix("v1-${profile.id}-").split('-')
+            if (raw !is String || !(id.startsWith("v1-") || id.startsWith("v2-"))) continue
+            val body = id.substringAfter('-')
+            val profile = EngineProfile.all.firstOrNull { body.startsWith("${it.id}-") } ?: continue
+            val parts = body.removePrefix("${profile.id}-").split('-')
             val ps = parts.first().toFloatOrNull() ?: continue
             val target = parts.getOrNull(1)?.toIntOrNull() ?: continue
             val unit = if ("mph" in parts) SpeedUnit.MPH else SpeedUnit.KMH
-            val workshop = Workshop.decode(parts.firstOrNull { it.startsWith("w") }?.drop(1))
-            val key = SprintKey(profile, ps, target, id.endsWith("-lights"), unit, workshop)
-            if (key.storageKey == id) put(key, raw.substringAfterLast(',').toIntOrNull() ?: continue)
+            val stage = Workshop.entries.firstOrNull { "stage${it.level}" in parts } ?: Workshop.Stock
+            val key = SprintKey(profile, ps, target, id.endsWith("-lights"), unit, stage)
+            add(Record(id, key, raw.substringAfterLast(',').toIntOrNull() ?: continue))
         }
     }
 }

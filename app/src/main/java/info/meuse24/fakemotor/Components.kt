@@ -35,7 +35,6 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
@@ -43,7 +42,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import info.meuse24.fakemotor.core.EngineControls
-import info.meuse24.fakemotor.core.Vehicle
 import kotlin.math.roundToInt
 
 @Composable
@@ -98,31 +96,6 @@ internal fun KeepScreenOn(on: Boolean) {
     DisposableEffect(view, on) {
         view.keepScreenOn = on
         onDispose { view.keepScreenOn = false }
-    }
-}
-
-@Composable
-internal fun PowerSlider(model: EngineViewModel, modifier: Modifier = Modifier) {
-    if (model.sprintLocked) {
-        Text(stringResource(R.string.sprint_locked), modifier)
-        return
-    }
-    val vehicle = model.controls.profile.vehicle
-    val power = model.controls.powerPs
-    val mph = model.speedUnit == SpeedUnit.MPH
-    val seconds = remember(vehicle, power, mph) {
-        if (mph) vehicle.secondsTo100(power, 60f / SpeedUnit.MPH.perMps) else vehicle.secondsTo100(power)
-    }
-    val target = if (mph) "60 mph" else "100 km/h"
-    Column(modifier) {
-        LabeledSlider(stringResource(R.string.power), ps(power), power, Vehicle.MIN_PS..Vehicle.MAX_PS) { v ->
-            model.changeSettings { it.copy(powerPs = (v / 10).roundToInt() * 10f) }
-        }
-        Text(
-            seconds?.let { stringResource(R.string.time_to_100, target, it) } ?: stringResource(R.string.time_to_100_never, target),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

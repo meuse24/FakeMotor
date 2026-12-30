@@ -10,8 +10,10 @@ data class SprintKey(
     val workshop: Workshop = Workshop.Stock,
 ) {
     val stock get() = ps == profile.vehicle.powerPs && workshop == Workshop.Stock
-    val storageKey get() = "v1-${profile.id}-$ps-$target" + (if (unit == SpeedUnit.MPH) "-mph" else "") +
-        (if (workshop == Workshop.Stock) "" else "-w${workshop.code}") + (if (lights) "-lights" else "")
+    // Serie und eigene PS fahren mit derselben Physik wie bisher. Die neuen Stufen haben eigene Ghosts.
+    val storageKey get() = (if (workshop == Workshop.Stock) "v1" else "v2") +
+        "-${profile.id}-$ps-$target" + (if (unit == SpeedUnit.MPH) "-mph" else "") +
+        (if (workshop == Workshop.Stock) "" else "-stage${workshop.level}") + (if (lights) "-lights" else "")
 }
 
 data class SprintShift(val from: Int, val to: Int, val rpm: Int, val limited: Boolean)

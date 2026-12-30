@@ -56,7 +56,6 @@ fun SettingsScreen(model: EngineViewModel, openSound: () -> Unit) {
             Text(stringResource(R.string.screen_sound), Modifier.weight(1f).padding(horizontal = 12.dp))
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
         }
-        PowerSlider(model, Modifier.fillMaxWidth())
         VolumeSlider(model)
         SwitchRow(stringResource(R.string.theme_song), model.themeSong, model::changeThemeSong)
 
@@ -141,7 +140,7 @@ fun SettingsScreen(model: EngineViewModel, openSound: () -> Unit) {
 
 @Composable
 internal fun <T> ChoiceRow(
-    options: List<T>, selected: T, onSelect: (T) -> Unit, showCheck: Boolean = true, enabled: Boolean = true,
+    options: List<T>, selected: T?, onSelect: (T) -> Unit, showCheck: Boolean = true, enabled: Boolean = true,
     label: @Composable (T) -> Unit,
 ) {
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {

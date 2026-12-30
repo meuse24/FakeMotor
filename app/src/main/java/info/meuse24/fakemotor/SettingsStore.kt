@@ -21,6 +21,10 @@ import info.meuse24.fakemotor.core.Workshop
 class SettingsStore(private val context: Context, private val filePrefix: String = "") {
     private val prefs = open("settings")
 
+    init {
+        EngineProfile.all.forEach(::migrateWorkshop)
+    }
+
     fun loadOutput() = prefs.enum("output", OutputChoice.SPEAKER)
 
     fun loadControls(): EngineControls {
@@ -121,10 +125,34 @@ class SettingsStore(private val context: Context, private val filePrefix: String
     fun loadPower(profile: EngineProfile): Float? =
         if (prefs.contains(powerKey(profile))) prefs.getFloat(powerKey(profile), 0f) else null
 
-    fun loadWorkshop(profile: EngineProfile) = Workshop.decode(prefs.getString("workshop-${profile.id}", null))
+    fun loadWorkshop(profile: EngineProfile) = prefs.enum("workshop-${profile.id}", Workshop.Stock)
+
+    fun customPower(profile: EngineProfile) = loadPower(profile)
+        ?: prefs.getFloat("custom-${profile.id}", profile.vehicle.powerPs)
+
+    private fun migrateWorkshop(profile: EngineProfile) {
+        val key = "workshop-${profile.id}"
+        val stored = prefs.getString(key, null) ?: return
+        val legacy = Workshop.legacyPower(profile, stored) ?: return
+        val preset = when (stored) {
+            "11100" -> Workshop.Stage1
+            "22211" -> Workshop.Stage2
+            "33333" -> Workshop.Stage3
+            else -> Workshop.Stock
+        }
+        val power = loadPower(profile) ?: legacy
+        val stage = if (power == preset.power(profile)) preset else Workshop.Stock
+        val edit = prefs.edit().putString(key, stage.name)
+        if (power == stage.power(profile)) {
+            edit.remove(powerKey(profile))
+        } else {
+            edit.putFloat(powerKey(profile), power).putFloat("custom-${profile.id}", power)
+        }
+        edit.apply()
+    }
 
     fun resetPower() = prefs.edit().apply {
-        EngineProfile.all.forEach { remove(powerKey(it)).remove("workshop-${it.id}") }
+        EngineProfile.all.forEach { remove(powerKey(it)).remove("workshop-${it.id}").remove("custom-${it.id}") }
     }.apply()
 
     private fun powerKey(profile: EngineProfile) = "power-${profile.id}"
@@ -135,10 +163,10 @@ class SettingsStore(private val context: Context, private val filePrefix: String
         prefs.edit()
             .putString("output", output.name)
             .putString("profile", controls.profile.id)
-            .putString("workshop-${controls.profile.id}", drive.workshop.code)
+            .putString("workshop-${controls.profile.id}", drive.workshop.name)
             .apply {
                 val key = powerKey(controls.profile)
-                drive.powerPs?.let { putFloat(key, it) } ?: remove(key)
+                drive.powerPs?.let { putFloat(key, it).putFloat("custom-${controls.profile.id}", it) } ?: remove(key)
             }
             .putFloat("volume", controls.volume)
             .putFloat("soundDelay", controls.soundDelaySeconds)

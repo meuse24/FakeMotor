@@ -20,9 +20,23 @@ Auf kleinen Displays entfallen einzelne Zusatzanzeigen und Schnellwahltasten. Ü
 
 ## Werkstatt
 
-Wähle im Menü **Werkstatt**. Serie und Stage 1 bis 3 ändern die Abstimmung des aktuellen Motors sofort. Alternativ stellst du Motorsteuerung, Ansaugung, Auspuff, Schwungmasse und Getriebe einzeln ein. Die Hörprobe spielt einen Gangwechsel. Mit **Zur Serie** und **Zurück zum Tuning** vergleichst du beide Varianten, solange die Werkstatt geöffnet bleibt.
+Öffne **☰ → Werkstatt** oder tippe im Cockpit auf den Motornamen und dann auf **Werkstatt**. Die Auswahl gilt sofort für den aktuellen Motor und bleibt beim Wechsel erhalten.
 
-Die graue Kurve zeigt die simulierte Sprintleistung der Serie, die grüne deine Abstimmung. Die Zeiten darunter vergleichen zwei simulierte Vollgasfahrten mit Automatik, zuerst Serie und dann die aktuelle Abstimmung. Stufen und Leistungsumbauten ersetzen eine manuell gewählte PS-Zahl. Die Klangregler bleiben als Feinabstimmung erhalten. Sprintzeiten werden pro Kombination getrennt gespeichert. Die fünf Ziffern bei individuellen Abstimmungen entsprechen den fünf Einstellungen von oben nach unten. In Live beeinflussen Umbauten nur die Simulation.
+| Auswahl | Wirkung |
+|---|---|
+| Serie | Werksleistung und Originalgetriebe |
+| Stage 1 | Mehr Durchzug in der Mitte, kräftigerer Klang und kürzere Schaltzeiten |
+| Stage 2 | Mehr Spitzenleistung, kürzere Übersetzung und schnelleres Hochdrehen |
+| Stage 3 | Höchste Leistung der drei Stufen und schnellste Gangwechsel |
+| Eigene Leistung | 50 bis 1.000 PS mit Serienkennlinie, Seriengetriebe und Serienklang |
+
+Die zehn Regler unter **Setup → Klang** bleiben in allen Varianten aktiv. **Hörprobe** spielt einen Gangwechsel. Mit **Zur Serie** und **Zurück zum Tuning** vergleichst du beide Varianten, solange die Werkstatt geöffnet bleibt. Beim Wechsel zu einer Stage merkt sich die App deine eigene PS-Zahl.
+
+Die graue Kurve zeigt die simulierte Sprintleistung der Serie, die grüne deine Wahl. Die Zeiten darunter vergleichen zwei Vollgasfahrten mit Automatik auf 100 km/h oder 60 mph. Bei der Yamaha Tracer 9 GT+ ergibt die Simulation für 0–100 km/h **3,24 s** in Serie und **2,86 s** mit Stage 3. Im [manuellen Sprint](docs/sprint.md) entscheiden auch Startdrehzahl und Schaltpunkte. In Live beeinflusst die Abstimmung nur die Simulation.
+
+<img src="docs/werkstatt.png" width="240" alt="Werkstatt mit Stage 3 und Zeitvergleich für die Yamaha Tracer 9 GT+"> <img src="docs/eigene-leistung.png" width="240" alt="Eigene Leistung mit PS-Regler und Serienvergleich">
+
+Beim Update bleiben frühere Stufen ausgewählt. Eigene Teilekombinationen übernimmt die App mit ihrer bisherigen PS-Zahl als **Eigene Leistung**. Frühere Werkstattzeiten findest du in der Sprint-Rangliste unter **Tuning → Archiv** beim jeweiligen Ziel und Starttyp.
 
 ## Sprint Challenge im Simulator
 
@@ -42,7 +56,7 @@ Beim Wechsel zu Sprint stoppt der Motor. **„Ich gegen mich“** läuft in Schl
 3. Am Ziel bleibt die Zeit stehen. Tippe auf **Auswertung** für die Geschwindigkeitskurven, Zwischenzeiten und Schaltpunkte oder auf **Nochmal** für einen Start aus dem Stand. Der Motor läuft weiter.
 4. Mit **×** kehrst du jederzeit zum Simulator zurück. Deine vorherige Wahl zwischen Automatik und Handschaltung bleibt erhalten.
 
-Ein Wert von **−0,18 s** bedeutet, dass du dieselbe Geschwindigkeit 18 Hundertstel früher erreicht hast als bei deiner Bestzeit. Die App speichert die Rekorde lokal je Motor, PS-Zahl und Ziel. Werksleistung zählt als **Serie**, jede Abweichung als **Tuning**. Beim Zurückwechseln erscheint deine frühere Bestzeit wieder.
+Ein Wert von **−0,18 s** bedeutet, dass du dieselbe Geschwindigkeit 18 Hundertstel früher erreicht hast als bei deiner Bestzeit. Die App speichert Rekorde getrennt nach Motor, Stufe oder eigener PS-Zahl, Ziel, Einheit und Startart. Eigene PS auf Werksleistung zählen als **Serie**. Eine Stage hat auch bei gleicher Leistung einen eigenen Ghost. Beim Zurückwechseln erscheint deine frühere Bestzeit wieder.
 
 **Ampelstart** lässt sich über das Zieltempo zuschalten. Starte den Motor und tippe auf **Ampel starten**. Jede rote Lampe hat einen kurzen Ton. Sobald alle fünf Lampen erlöschen und der höhere Startton erklingt, zählt die Zeit inklusive deiner Reaktion. Ein zu früher Gangwechsel ist ein Fehlstart. Tippe auf ↻ für einen neuen Versuch.
 

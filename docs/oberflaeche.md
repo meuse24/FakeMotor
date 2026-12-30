@@ -4,7 +4,7 @@ Für Überarbeitungen der Oberfläche, auch durch andere. Aussehen, Anordnung un
 
 ## Grenzen
 
-- **Ändern:** `MainActivity.kt` (Navigation, Farben), `DriveScreen.kt`, `Dashboard.kt`, `CockpitMeters.kt`, `DynoControls.kt`, `SoundScreen.kt`, `SettingsScreen.kt`, `DiagnosticsScreen.kt`, `InfoScreen.kt`, `DriveCharts.kt`, `Pedals.kt`, `RealDrivePanel.kt`, `Components.kt`, `Logo.kt` und `app/src/main/res`.
+- **Ändern:** `MainActivity.kt` (Navigation, Farben), `DriveScreen.kt`, `Dashboard.kt`, `CockpitMeters.kt`, `DynoControls.kt`, `SoundScreen.kt`, `WorkshopScreen.kt`, `SettingsScreen.kt`, `DiagnosticsScreen.kt`, `InfoScreen.kt`, `DriveCharts.kt`, `Pedals.kt`, `RealDrivePanel.kt`, `Components.kt`, `Logo.kt` und `app/src/main/res`.
 - **Nicht ändern:** das Modul `:core`, `EngineAudio.kt`, `PhoneSensors.kt`, `DriveRecording.kt`, `DriveService.kt`, `Interruptions.kt`, `ThemeSong.kt` und `SettingsStore.kt`, `OutsideTemperature.kt`, `RoughLocation.kt`. `EngineViewModel.kt` ist die Schnittstelle zur Oberfläche: Ergänzen ist möglich, Vorhandenes umbenennen oder entfernen nicht.
 - Die Oberfläche rechnet nichts selbst. Drehzahl, Tempo, Gang und Last kommen fertig aus `:core`.
 - **Texte nie fest in den Code schreiben:** Jeder Text gehört in `values/strings.xml` (Englisch) **und** `values-de/strings.xml` (Deutsch). Fehlt die deutsche Fassung, meldet `:app:lintDebug` einen Fehler. Namen von Motoren, Betriebsarten, Fahrten und Fahrzuständen liefert `Labels.kt`.
@@ -39,7 +39,8 @@ Für Überarbeitungen der Oberfläche, auch durch andere. Aussehen, Anordnung un
 | Betriebsart, fertige Fahrt | `mode` bzw. `scenario` setzen, ebenfalls Pedale auf 0 |
 | Hoch-/Herunterschalten | `model.shift(1)`, `model.shift(-1)` |
 | Motor wählen | `model.selectProfile(...)`, **nicht** `copy(profile = ...)`: Nur so werden Leistung und Klangregler des Motors geladen |
-| Leistung | `model.changeSettings { it.copy(powerPs = ps) }`, `Vehicle.MIN_PS` bis `MAX_PS` |
+| Werkstatt | Serie oder Stage über `workshop` mit `powerPs = null`. Eigene PS über `Workshop.Stock` mit `powerPs` zwischen `Vehicle.MIN_PS` und `Vehicle.MAX_PS`. |
+| Automatik beim Selbstfahren | `autoNeutral` wählt N oder D. Bei fertigen und echten Fahrten erzwingt `driveSettings` die Fahrstellung. |
 | Übrige Einstellungen | `model.changeSettings { ... }`, Lautstärke über `model.change { it.copy(volume = v) }` |
 | Aufzeichnung echter Fahrten | `model.changeRecordDrives(on)`, nach dem Erteilen der Standortfreigabe `model.updatePhone()` |
 | Titelsong an/aus | `model.changeThemeSong(on)` |
@@ -50,7 +51,9 @@ Gespeichert wird dabei automatisch. Die Oberfläche greift nie selbst auf Shared
 
 ## Navigation und Instrumente
 
-Die App startet im Cockpit. Das Menü oben rechts enthält Simulator, Sprint, Live und Prüfstand. Unterhalb der Trennlinie stehen Setup, Diagnose und Info. Auf schmalen Bildschirmen zeigt die Taste nur das Menüsymbol. Ein Häkchen kennzeichnet den aktuellen Modus im Menü.
+Die App startet im Cockpit. Das Menü oben rechts enthält Simulator, Sprint, Live und Prüfstand. Unterhalb der Trennlinie stehen Werkstatt, Setup, Diagnose und Info. Auf schmalen Bildschirmen zeigt die Taste nur das Menüsymbol. Ein Häkchen kennzeichnet den aktuellen Modus im Menü.
+
+Die **Werkstatt** ist auch über die Motorauswahl erreichbar. Dort liegen die vier festen Abstimmungen und **Eigene Leistung** mit dem einzigen PS-Regler. Die Hörprobe nutzt die gewählte Stufe. Der Serienvergleich schaltet sofort um.
 
 **Setup → Klang** öffnet die Klangregler direkt unter der Motorauswahl. Zurück führt von dort ins Setup, von den aufgezeichneten Fahrten zur Diagnose und von den Hauptseiten ins Cockpit. Das gilt für die Zurück-Taste im Kopfbereich und die Android-Zurück-Geste.
 

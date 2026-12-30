@@ -7,28 +7,18 @@
     <string name="screen_workshop">Werkstatt</string>
     <string name="gear_neutral">N – Leerlauf</string>
     <string name="gear_drive">D – Fahren</string>
-    <string name="work_custom">Individuell</string>
+    <string name="work_custom">Eigene Leistung</string>
     <string name="work_active">Aktuell</string>
     <string name="work_curve">Simulierte Sprintleistung</string>
     <string name="work_restore">Zurück zum Tuning</string>
     <string name="work_compare">Zur Serie</string>
     <string name="work_listen">Hörprobe</string>
-    <string name="work_hint">Änderungen gelten sofort für diesen Motor. Stufen und Leistungsumbauten ersetzen die manuelle PS-Vorgabe. Die Klangregler bleiben erhalten.</string>
-    <string name="work_map">Motorsteuerung</string>
-    <string name="work_boost">Diesel-Abstimmung</string>
-    <string name="work_map_hint">Stufe 1 stärkt die Mitte. Stufe 3 liefert mehr Spitzenleistung, zieht aber in der Mitte schwächer als Stufe 2.</string>
-    <string name="work_intake">Ansaugung</string>
-    <string name="work_intake_hint">Mehr Leistung, hellerer Klang und stärkeres Rauschen.</string>
-    <string name="work_exhaust">Auspuff</string>
-    <string name="work_exhaust_hint">Mehr Leistung, Bass und Resonanz. Bei Benzinern knallt es im Schub stärker.</string>
-    <string name="work_flywheel">Leichtere Schwungmasse</string>
-    <string name="work_flywheel_hint">In N steigt und fällt die Drehzahl schneller.</string>
-    <string name="work_gear">Sportgetriebe</string>
-    <string name="work_gear_hint" formatted="false">Pro Stufe 4 % mehr Drehzahl im gleichen Gang und 9 % kürzere Schaltzeit.</string>
-    <string name="work_reactor">Reaktorsteuerung</string>
-    <string name="work_field">Warpfeld</string>
-    <string name="work_nozzle">Schubdüse</string>
-    <string name="work_response">Ansprechverhalten</string>
+    <string name="work_stock_hint">Serienleistung und Originalgetriebe. Deine Klangregler bleiben bei jeder Stufe aktiv.</string>
+    <string name="work_stage1">Mehr Durchzug im mittleren Drehzahlbereich, etwas mehr Bass und kürzere Schaltzeiten.</string>
+    <string name="work_stage2">Mehr Leistung, kürzere Übersetzung und kräftigerer Klang. Der Motor dreht schneller hoch.</string>
+    <string name="work_stage3">Höchste Leistung der drei Stufen, schnellste Gangwechsel und markanter Klang.</string>
+    <string name="work_custom_hint">Du änderst nur die PS. Klang, Kennlinie und Getriebe bleiben auf Serie.</string>
+    <string name="work_archive">Archiv · Frühere Werkstattzeiten ohne Ghost</string>
     <string name="screen_sound">Klang</string>
     <string name="screen_settings">Setup</string>
     <string name="screen_diagnostics">Diagnose</string>
@@ -76,8 +66,6 @@
     <string name="temperature_outside">AUSSEN</string>
     <string name="fetch_outside">Außentemperatur abrufen</string>
     <string name="temperature_engine">MOTOR</string>
-    <string name="time_to_100">0–%1$s in etwa %2$.1f s</string>
-    <string name="time_to_100_never">Erreicht %1$s kaum</string>
     <string name="on_running">läuft</string>
     <string name="off">aus</string>
     <string name="available">verfügbar</string>
@@ -238,8 +226,8 @@
     <string name="feature_cold">Der Motor startet mit der Außentemperatur vor Ort. Kalt läuft er unruhig und dreht höher, warm wird er rund.</string>
     <string name="feature_heat_title">Jeder Motor behält seine Wärme</string>
     <string name="feature_heat">Jeder Motor hat seine eigene Betriebstemperatur. Während du einen fährst, kühlen die anderen ab. Die Restwärme bleibt auch nach dem Schließen der App erhalten. Beim Raumschiff siehst du die Reaktortemperatur.</string>
-    <string name="feature_power_title">50 bis 1.000 PS</string>
-    <string name="feature_power">Unter ☰ → Werkstatt kannst du für jeden Motor eine Stufe wählen oder einzelne Teile ändern. Die Hörprobe spielt einen Gangwechsel. Die Zeit unter dem Leistungsregler ist eine Schätzung. Deine tatsächliche Zeit misst du mit der Sprint Challenge.</string>
+    <string name="feature_power_title">Werkstatt und Leistung</string>
+    <string name="feature_power">Unter ☰ → Werkstatt wählst du Serie oder Stage 1 bis 3. Jede Stufe verändert Leistung, Klang und Schaltverhalten. Mit „Eigene Leistung“ stellst du 50 bis 1.000 PS bei Serienabstimmung ein. Jeder Motor merkt sich deine Wahl.</string>
     <string name="feature_tuning_title">Zehn Klangregler</string>
     <string name="feature_tuning">Von Blubbern bis Aggressivität, alle wirken sofort, und jeder Motor merkt sich seine eigene Abstimmung.</string>
     <string name="feature_polite_title">Gut erzogen</string>
@@ -266,7 +254,7 @@
     <string name="guide_start_title">Losfahren</string>
     <string name="guide_start">Im Simulator den Motor starten, bei Automatik D oder bei Handschaltung + wählen und Gas geben. Je weiter oben der Finger liegt, desto mehr Gas. Beim Loslassen geht das Pedal auf null.</string>
     <string name="guide_engine_title">Motor und Leistung</string>
-    <string name="guide_engine">Oben links auf den Motornamen tippen: V8 klassisch, V8 Sport, Diesel-Pickup, V8 Grollen, V-Twin, Yamaha Tracer 9 GT+ oder Raumschiff, dazu die PS.</string>
+    <string name="guide_engine">Tippe oben links auf den Motornamen, um den Motor zu wechseln. Die Werkstatt zeigt die Serie in Grau und deine Wahl in Grün. Die Zeiten vergleichen zwei simulierte Automatikfahrten. Mit „Zur Serie“ und „Zurück zum Tuning“ kannst du direkt vergleichen. Die Hörprobe spielt einen Gangwechsel.</string>
     <string name="guide_trip_title">Zurücklehnen</string>
     <string name="guide_trip">Bei „Fahrt“ statt „Selbst fahren“ eine fertige Fahrt wählen, zum Beispiel Stadtverkehr oder Autobahn.</string>
     <string name="guide_shift_title">Selbst schalten</string>
@@ -275,7 +263,7 @@
     <string name="guide_neutral">Beim Selbstfahren startet die Automatik in N. Wähle D zwischen den Pedalen, um loszufahren. In N rollst du aus. Im Leerlauf (N) kannst du Gas geben, ohne loszufahren. „Prüfstand“ stellt Drehzahl und Last fest ein.</string>
     <string name="guide_sprint">Öffne das Menü oben rechts und wähle „🏁 Sprint“. Vor dem Start kannst du auf das Zieltempo tippen oder es unter Setup → Sprint Challenge einstellen. Starte den Motor und gib in N Gas. Beim freien Start legst du mit + den ersten Gang ein und startest die Uhr. Schalte vor dem Drehzahlbegrenzer hoch. Am Ziel kannst du die Zwischenzeiten ansehen oder mit „Nochmal“ neu starten. Mit × kehrst du zur vorherigen Getriebewahl im Simulator zurück.</string>
     <string name="guide_records_title">Gegen die eigene Bestzeit</string>
-    <string name="guide_records">Ein Minus bedeutet, dass du dieselbe Geschwindigkeit früher erreicht hast. Ein Plus zeigt deinen Rückstand. Die App speichert Bestzeiten getrennt nach Motor, Leistung und Ziel. Werksleistung zählt als Serie, jede andere Leistung als Tuning. Während des Sprints sind diese Einstellungen gesperrt. Wechselst du später zurück, siehst du wieder deine frühere Bestzeit.</string>
+    <string name="guide_records">Ein Minus zeigt deinen Vorsprung, ein Plus deinen Rückstand. Bestzeiten und Ghosts gelten pro Motor, Stufe oder eigener PS-Zahl, Ziel, Einheit und Startart. Eigene PS auf Werksleistung zählen als Serie. Während des Sprints bleibt die Abstimmung gesperrt.</string>
     <string name="guide_real_title">Live im eigenen Auto</string>
     <string name="guide_real">Handy fest einbauen, die Lage ist egal. Standort freigeben, auf GPS-Empfang warten, Motor starten und losfahren. Nach etwa einer Minute Fahrt erscheint „Sensoren aktiv“, dann reagiert der Motor schneller.</string>
     <string name="guide_temperature_title">Temperaturen</string>
@@ -286,7 +274,7 @@
     <string name="guide_record_title">Fahrt aufzeichnen</string>
     <string name="guide_record">„Weg und Sensoren aufzeichnen“ speichert die echte Fahrt samt gefahrenem Weg auf dem Handy. Ab Werk ist das aus.</string>
     <string name="guide_sound_title">Klang anpassen</string>
-    <string name="guide_sound" formatted="false">Unter „Setup → Klang“ wirken alle Regler sofort. „Alles auf 100 %“ stellt den Klang des Motors wieder her.</string>
+    <string name="guide_sound" formatted="false">Die zehn Regler unter „Setup → Klang“ verfeinern den Klang jeder Stufe. „Alles auf 100 %“ stellt den Klang der gewählten Abstimmung wieder her.</string>
     <string name="guide_song_title">Titel- und Sprint-Musik</string>
     <string name="guide_song">Beim Wechsel zu „Sprint“ stoppt der Motor. „Ich gegen mich“ läuft in Schleife, bis du den Motor startest. Dann blendet die Musik aus. Außerhalb der Sprintansicht hörst du bei abgestelltem Motor „Null Zylinder, voll Karacho“. Unter „Setup“ schaltet „Musik bei Motor aus“ beide Songs ein oder aus. Bei Android Auto bleibt die Musik aus.</string>
     <string name="info_safety">Vor der Fahrt einstellen, unterwegs nur als Beifahrer bedienen. Warnsignale müssen hörbar bleiben.</string>
@@ -336,11 +324,11 @@
     <string name="shift_note">Richtwert für „Optimal“ sind 85–100 % der Höchstdrehzahl ohne Begrenzer.</string>
     <string name="this_run">Dein Lauf</string>
     <string name="ghost">Bestfahrt</string>
-    <string name="race_this">Mit dieser Leistung fahren</string>
+    <string name="race_this">Mit dieser Abstimmung fahren</string>
     <string name="history_title">Top 10</string>
     <string name="legacy">Frühere Bestzeit</string>
     <string name="no_runs">Noch keine Zeit</string>
-    <string name="no_tuning">Stelle vor dem Start eine andere Leistung als die Werksleistung ein, um eine Tuning-Zeit zu fahren.</string>
+    <string name="no_tuning">Wähle vor dem Start in der Werkstatt eine Stage oder eine eigene Leistung abseits der Serie.</string>
     <string name="sprint_analysis">Auswertung</string>
     <string name="sprint_record_help">Über den Pokal siehst du die Rangliste und deine zehn schnellsten Zeiten je Konfiguration. Tippe auf einen Motor für den Verlauf. Im Rennen zeigt der grüne Balken deinen Fortschritt, der goldene die Bestfahrt zur selben Zeit. Die Auswertung vergleicht Zwischenzeiten und Schaltpunkte.</string>
     <string name="arm_wait">Warten …</string>

@@ -129,7 +129,12 @@ private fun Header(model: EngineViewModel, navigate: (Screen) -> Unit) {
                             model.selectProfile(profile)
                         })
                     }
-                    PowerSlider(model, Modifier.width(280.dp).padding(horizontal = 16.dp, vertical = 8.dp))
+                    HorizontalDivider()
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.screen_workshop)) },
+                        leadingIcon = { ScreenIcon(Screen.WORKSHOP) },
+                        onClick = { open = false; navigate(Screen.WORKSHOP) },
+                    )
                 }
             }
             MainMenu(model, navigate, compact = textWidth < 280.dp)

@@ -26,7 +26,11 @@ import info.meuse24.fakemotor.core.*
 internal fun sprintTime(ticks: Int) = "%.2f s".format(ticks / 100.0)
 
 @Composable
-internal fun sprintClass(key: SprintKey) = if (key.stock) stringResource(R.string.sprint_stock) else "TUNING"
+internal fun sprintClass(key: SprintKey) = when {
+    key.stock -> stringResource(R.string.sprint_stock)
+    key.workshop != Workshop.Stock -> "Stage ${key.workshop.level}"
+    else -> stringResource(R.string.work_custom)
+}
 
 @Composable
 internal fun SprintClock(model: EngineViewModel) {

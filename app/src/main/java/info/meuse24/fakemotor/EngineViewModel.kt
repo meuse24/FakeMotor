@@ -46,7 +46,9 @@ class EngineViewModel(private val application: Application) {
 
     fun armSprint() = change { it.copy(lightsRequest = it.lightsRequest + 1) }
 
+    fun customPower() = store.customPower(controls.profile)
     fun rankings() = sprints.rankings()
+    fun archivedSprints() = sprints.archived()
     fun history(key: SprintKey) = sprints.history(key)
 
     fun raceAgainst(key: SprintKey) = change {
@@ -54,7 +56,10 @@ class EngineViewModel(private val application: Application) {
             profile = key.profile, tuning = store.loadTuning(key.profile),
             manualRpm = it.manualRpm.coerceIn(key.profile.idleRpm, key.profile.redlineRpm),
             pedal = 0f, brake = 0f, sprintRestart = it.sprintRestart + 1,
-            settings = it.settings.copy(powerPs = key.ps, workshop = key.workshop, sprintTarget = key.target, sprintLights = key.lights),
+            settings = it.settings.copy(
+                powerPs = key.ps.takeIf { ps -> ps != key.workshop.power(key.profile) },
+                workshop = key.workshop, sprintTarget = key.target, sprintLights = key.lights,
+            ),
         )
     }
 

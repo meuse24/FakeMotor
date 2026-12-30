@@ -8,28 +8,18 @@
     <string name="screen_workshop">Workshop</string>
     <string name="gear_neutral">N – Neutral</string>
     <string name="gear_drive">D – Drive</string>
-    <string name="work_custom">Custom</string>
+    <string name="work_custom">Custom power</string>
     <string name="work_active">Current</string>
     <string name="work_curve">Simulated sprint power</string>
     <string name="work_restore">Restore tune</string>
     <string name="work_compare">Use stock</string>
     <string name="work_listen">Preview</string>
-    <string name="work_hint">Changes apply immediately to this engine. Stages and power upgrades replace the manual power setting. Sound sliders stay as set.</string>
-    <string name="work_map">Engine mapping</string>
-    <string name="work_boost">Diesel mapping</string>
-    <string name="work_map_hint">Level 1 boosts the midrange. Level 3 adds peak power but pulls less in the middle than level 2.</string>
-    <string name="work_intake">Intake</string>
-    <string name="work_intake_hint">More power, brighter tone and stronger airflow noise.</string>
-    <string name="work_exhaust">Exhaust</string>
-    <string name="work_exhaust_hint">More power, bass and resonance. Petrol engines pop more on overrun.</string>
-    <string name="work_flywheel">Lighter flywheel</string>
-    <string name="work_flywheel_hint">Revs rise and fall faster in neutral.</string>
-    <string name="work_gear">Sport gearbox</string>
-    <string name="work_gear_hint" formatted="false">Each level adds 4 % more rpm in the same gear and cuts shift time by 9 %.</string>
-    <string name="work_reactor">Reactor control</string>
-    <string name="work_field">Warp field</string>
-    <string name="work_nozzle">Thruster</string>
-    <string name="work_response">Response</string>
+    <string name="work_stock_hint">Factory power and gearing. Your sound sliders stay active at every stage.</string>
+    <string name="work_stage1">Stronger midrange, a little more bass and quicker shifts.</string>
+    <string name="work_stage2">More power, shorter gearing and a bolder sound. The engine revs faster.</string>
+    <string name="work_stage3">The most power of the three stages, the quickest shifts and a pronounced growl.</string>
+    <string name="work_custom_hint">Adjust power alone. The engine keeps its stock sound, power curve shape and gearing.</string>
+    <string name="work_archive">Archive · Previous workshop times without ghosts</string>
     <string name="screen_sound">Sound</string>
     <string name="screen_settings">Setup</string>
     <string name="screen_diagnostics">Diagnostics</string>
@@ -78,8 +68,6 @@
     <string name="temperature_outside">OUTSIDE</string>
     <string name="fetch_outside">Get outside temperature</string>
     <string name="temperature_engine">ENGINE</string>
-    <string name="time_to_100">0–%1$s in about %2$.1f s</string>
-    <string name="time_to_100_never">Barely reaches %1$s</string>
     <string name="on_running">running</string>
     <string name="off">off</string>
     <string name="available">available</string>
@@ -240,8 +228,8 @@
     <string name="feature_cold">The engine starts at your local outside temperature. Cold, it runs unevenly and idles higher; once warm, it smooths out.</string>
     <string name="feature_heat_title">Each engine retains its own heat</string>
     <string name="feature_heat">Each engine has its own operating temperature. While one runs, the others cool down, even after you close the app. The starship shows reactor temperature.</string>
-    <string name="feature_power_title">50 to 1,000 hp</string>
-    <string name="feature_power">Open ☰ → Workshop to select a stage or change individual parts for each engine. Preview plays a gear change. The time below the power slider is an estimate. Use Sprint Challenge to measure your own run.</string>
+    <string name="feature_power_title">Workshop and power</string>
+    <string name="feature_power">Open ☰ → Workshop to select Stock or Stage 1 to 3. Each stage changes power, sound and shifts. Custom power lets you set 50 to 1,000 hp with stock tuning. Each engine remembers your selection.</string>
     <string name="feature_tuning_title">Ten sound sliders</string>
     <string name="feature_tuning">From burble to aggression, all take effect immediately, and every engine remembers its own tuning.</string>
     <string name="feature_polite_title">Well-mannered</string>
@@ -268,7 +256,7 @@
     <string name="guide_start_title">Setting off</string>
     <string name="guide_start">Start the engine in the simulator, select D in automatic or + in manual and press the gas pedal. The higher your finger, the more gas. Letting go returns the pedal to zero.</string>
     <string name="guide_engine_title">Engine and power</string>
-    <string name="guide_engine">Tap the engine name at the top left: Classic V8, Sport V8, Diesel pickup, Rumble V8, V-twin, Yamaha Tracer 9 GT+ or Starship, plus horsepower.</string>
+    <string name="guide_engine">Tap the engine name at the top left to switch engines. The workshop shows stock power in grey and your selection in green. The times compare two simulated automatic runs. Use “Use stock” and “Restore tune” to compare them. Preview plays a gear change.</string>
     <string name="guide_trip_title">Sit back</string>
     <string name="guide_trip">Under “Trip”, pick a ready-made drive instead of “Drive yourself”, for example city traffic or highway.</string>
     <string name="guide_shift_title">Shift yourself</string>
@@ -277,7 +265,7 @@
     <string name="guide_neutral">When driving yourself, the automatic starts in N. Select D between the pedals to drive. Select N to coast. In neutral (N), you can rev the engine without moving. “Dyno” sets engine speed and load to fixed values.</string>
     <string name="guide_sprint">Choose “🏁 Sprint” from the top-right menu. Before starting, tap the target speed to change it or use Setup → Sprint Challenge. Start the engine and rev in N. In Free start, press + to engage first gear and start the timer. Shift up before the rev limiter kicks in. At the finish, check your splits or tap “Again”. Tap × to return to the simulator with your previous gearbox setting.</string>
     <string name="guide_records_title">Beat your best time</string>
-    <string name="guide_records">A minus sign means you reached the same speed sooner. A plus sign shows how far behind you are. The app saves separate records for each engine, power setting and target. Factory power counts as Stock. Any other setting counts as Tuning. These settings are locked during a run. Switch back later to see your previous best.</string>
+    <string name="guide_records">A minus sign means you are ahead, a plus means you are behind. Records and ghosts are separate for each engine, stage or custom power, target, unit and start type. Custom power at the factory value counts as stock. Tuning is locked during a sprint.</string>
     <string name="guide_real_title">Live in your own car</string>
     <string name="guide_real">Mount the phone firmly, in any position. Allow location, wait for GPS, start the engine and set off. After about a minute of driving “Sensors active” appears and the engine responds faster.</string>
     <string name="guide_temperature_title">Temperatures</string>
@@ -288,7 +276,7 @@
     <string name="guide_record_title">Record a drive</string>
     <string name="guide_record">“Record route and sensors” saves the real drive, including the route driven, on the phone. It is off by default.</string>
     <string name="guide_sound_title">Adjust the sound</string>
-    <string name="guide_sound" formatted="false">All sliders under “Setup → Sound” take effect immediately. “All to 100 %” restores the engine’s own sound.</string>
+    <string name="guide_sound" formatted="false">The ten sliders under “Setup → Sound” refine the sound of each stage. “All to 100 %” restores the sound of the selected setup.</string>
     <string name="guide_song_title">Theme and Sprint music</string>
     <string name="guide_song">Selecting Sprint stops the engine. “Me Versus Me” loops until you start the engine, then fades out. Elsewhere, “Zero Cylinders, Full Throttle” plays while the engine is off. Use “Music when engine is off” in Setup to control both songs. Music stays off while connected to Android Auto.</string>
     <string name="info_safety">Set everything up before driving; on the road only a passenger should operate the app. Warning signals must remain audible.</string>
@@ -338,11 +326,11 @@
     <string name="shift_note">Optimal indicates 85–100% of redline without hitting the limiter.</string>
     <string name="this_run">Your run</string>
     <string name="ghost">Best run</string>
-    <string name="race_this">Race at this power</string>
+    <string name="race_this">Race with this setup</string>
     <string name="history_title">Top 10</string>
     <string name="legacy">Previous best</string>
     <string name="no_runs">No time yet</string>
-    <string name="no_tuning">Change the engine power from its factory setting before starting to record a tuning time.</string>
+    <string name="no_tuning">Select a stage or a custom power value different from stock in the workshop before starting.</string>
     <string name="sprint_analysis">Analysis</string>
     <string name="sprint_record_help">Tap the trophy for rankings and your ten fastest runs per setup. Tap an engine for its history. The green bar shows your progress and the gold bar shows your best run at the same time. Open Analysis for splits and shifts.</string>
     <string name="arm_wait">Wait …</string>

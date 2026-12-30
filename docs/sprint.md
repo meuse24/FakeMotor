@@ -35,13 +35,15 @@ Für jede ganzzahlige Geschwindigkeit in der gewählten Einheit zählt das erste
 
 Die Auswertung erfasst bis zu 100 Gangwechsel zwischen Fahrgängen mit Drehzahl vor dem Wechsel. „Optimal“ ist ein Richtwert für Hochschalten ab 85 % der Höchstdrehzahl. Hat der Begrenzer in diesem Gang eingegriffen, hat diese Meldung Vorrang.
 
-Im Sprint beeinflussen Anfahrdrehzahl und Gang die verfügbare Antriebskraft. Während des Schaltens fällt die Zugkraft aus. Die Schätzung unter dem Leistungsregler berücksichtigt diese Effekte nicht.
+Im Sprint beeinflussen Anfahrdrehzahl und Gang die verfügbare Antriebskraft. Während des Schaltens fällt die Zugkraft aus. Die Werkstatt vergleicht dagegen zwei Fahrten mit Automatik. `DriveSimulation.accelerationTime` nutzt dafür identische Bedingungen bei Vollgas und misst auf 100 km/h oder 60 mph. Ein zusätzlicher Schaltvorgang kurz vor dem Ziel kann im manuellen Sprint trotz höherer Leistung Zeit kosten.
 
 Die App speichert die Ziele für km/h und mph getrennt. Voreingestellt sind 150 km/h bzw. 100 mph. `sprintLimit` prüft Übersetzung, Drehzahlgrenze, Leistung, Fahrwiderstand und die Leistungsbegrenzung nahe der Höchstgeschwindigkeit. Bei Bedarf sinkt das wirksame Ziel. Die ursprüngliche Auswahl bleibt für leistungsstärkere Konfigurationen erhalten.
 
 ## Lokale Rekorde
 
-`SprintStore` speichert in den SharedPreferences `sprints` die schnellste vollständige Zeitreihe je `SprintKey`. Der Schlüssel enthält Physikversion, Motor-ID, effektive PS, wirksames Ziel, Einheit und Startart. Der Zusatz `-mph` kennzeichnet mph-Zeiten. Bisherige km/h-Schlüssel bleiben unverändert. Eine explizit eingestellte Werksleistung zählt ebenfalls als Serie. Eine langsamere oder gleich schnelle Fahrt überschreibt den Rekord nicht.
+`SprintStore` speichert in den SharedPreferences `sprints` die schnellste vollständige Zeitreihe je `SprintKey`. Der Schlüssel enthält Physikversion, Motor-ID, Stufe, effektive PS, wirksames Ziel, Einheit und Startart. Der Zusatz `-mph` kennzeichnet mph-Zeiten. Serie und eigene PS behalten ihre bisherigen Schlüssel (`v1`). Eine explizit eingestellte Werksleistung zählt ebenfalls als Serie. Eine langsamere oder gleich schnelle Fahrt überschreibt den Rekord nicht.
+
+Stage 1 bis 3 verwenden `v2` mit dem Zusatz `-stage1`, `-stage2` oder `-stage3`. Frühere Werkstattrekorde mit `-w` bleiben im Speicher. Die Rangliste zeigt sie im Archiv unter Tuning, gefiltert nach Einheit, Ziel und Startart. Sie zählen wegen der geänderten Fahrphysik weder für die Platzierung noch als Ghost. Beim Antippen eines aktuellen Eintrags lässt sich seine Abstimmung übernehmen.
 
 Ampelstarts erhalten den Zusatz `-lights`. Unter `top-` gefolgt vom jeweiligen Schlüssel stehen die zehn schnellsten Ergebnisse mit Zeitstempel und optionaler Reaktionszeit. Für ältere Rekorde fehlt das Datum. Der Pokal öffnet diese lokale Rangliste. Die Schaltanalyse gibt es nur für den aktuellen Lauf.
 
@@ -49,6 +51,8 @@ Bei Änderungen an der Zeitmessung oder Fahrphysik, die Zeiten unvergleichbar ma
 
 ## Tests
 
+- `WorkshopTest` vergleicht alle Stufen für alle Motoren bei beiden Automatikzielen und prüft die Trennung der Schlüssel.
+- `SettingsStoreTest` prüft die Übernahme alter Abstimmungen und die Trennung von Archiv und aktiven Ghosts.
 - `SprintTest` prüft Start, Ziel, Zwischenzeiten, Neustart und erreichbare Ziele bei minimaler, serienmäßiger und maximaler Leistung für alle Profile.
 - `SettingsStoreTest.sprintRecordsSurvivePowerChanges` prüft die Trennung nach Leistung und den Schutz vor langsameren Ergebnissen.
 - `SprintTest.mphTimingAndStorageAreIndependent` prüft die Messschwelle bei 60 mph und den Ghost unmittelbar vor dem Ziel.

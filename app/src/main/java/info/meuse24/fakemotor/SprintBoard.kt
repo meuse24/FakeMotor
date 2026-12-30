@@ -51,11 +51,12 @@ internal fun SprintSheet(title: String, close: () -> Unit, body: @Composable Col
 internal fun SprintBoard(model: EngineViewModel, initial: SprintKey, close: () -> Unit) {
     val unit = initial.unit
     val records = remember(unit) { model.rankings().filterKeys { it.unit == unit } }
+    val archive = remember(unit) { model.archivedSprints().filter { it.key.unit == unit } }
     var target by remember { mutableIntStateOf(initial.target) }
     var stock by remember { mutableStateOf(initial.stock) }
     var lights by remember { mutableStateOf(initial.lights) }
     var expanded by remember(target, stock, lights) { mutableStateOf<SprintKey?>(null) }
-    val targets = remember(unit) { (unit.sprintPresets.drop(1) + initial.target + records.keys.map { it.target }).distinct().sorted() }
+    val targets = remember(unit) { (unit.sprintPresets.drop(1) + initial.target + records.keys.map { it.target } + archive.map { it.key.target }).distinct().sorted() }
     val keys = remember(target, stock, lights) {
         val options = if (stock) EngineProfile.all.map { SprintKey(it, it.vehicle.powerPs, target, lights, unit) }
         else (records.keys + initial).filter { !it.stock && it.target == target && it.lights == lights }
@@ -102,7 +103,7 @@ internal fun SprintBoard(model: EngineViewModel, initial: SprintKey, close: () -
                     Image(painterResource(key.profile.icon), null, Modifier.size(42.dp))
                     Column(Modifier.weight(1f)) {
                         FitText(stringResource(key.profile.label), 15)
-                        FitText(ps(key.ps) + key.workshop.badge() + if (open) " ▴" else " ▾", 12, color = Mist)
+                        FitText(ps(key.ps) + (if (stock) "" else " · " + sprintClass(key)) + if (open) " ▴" else " ▾", 12, color = Mist)
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         FitText(time?.let(::sprintTime) ?: "—", 17, color = color, italic = true)
@@ -126,6 +127,16 @@ internal fun SprintBoard(model: EngineViewModel, initial: SprintKey, close: () -
                     Button(onClick = { close(); model.raceAgainst(key) }, modifier = Modifier.fillMaxWidth()) {
                         FitText(stringResource(R.string.race_this), 14, color = LocalContentColor.current)
                     }
+                }
+            }
+        }
+        if (!stock) {
+            val old = archive.filter { it.key.target == target && it.key.lights == lights }
+            if (old.isNotEmpty()) {
+                HorizontalDivider()
+                Text(stringResource(R.string.work_archive), color = Mist)
+                old.forEach { record ->
+                    Value(stringResource(record.key.profile.label) + " · " + ps(record.key.ps), sprintTime(record.ticks))
                 }
             }
         }

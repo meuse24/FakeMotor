@@ -9,6 +9,7 @@ import info.meuse24.fakemotor.core.EngineControls
 import info.meuse24.fakemotor.core.EngineProfile
 import info.meuse24.fakemotor.core.SensorErrors
 import info.meuse24.fakemotor.core.SoundParameter
+import info.meuse24.fakemotor.core.SprintKey
 import info.meuse24.fakemotor.core.Workshop
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -190,7 +191,7 @@ class SettingsStoreTest {
     @Test
     fun workshopAndSprintHistorySurviveRestart() {
         val profile = EngineProfile.Tracer9
-        val setup = Workshop(3, 1, 2, 0, 3)
+        val setup = Workshop.Stage3
         val controls = EngineControls(profile, settings = DriveSettings(workshop = setup, sprintLights = true))
         store().save(controls, OutputChoice.SPEAKER)
         assertEquals(setup, store().loadControls().settings.workshop)
@@ -201,6 +202,39 @@ class SettingsStoreTest {
         assertNull(sprints().best(key.copy(workshop = Workshop.Stock)))
         store().resetPower()
         assertEquals(Workshop.Stock, store().loadWorkshop(profile))
+    }
+
+    @Test
+    fun oldPresetsMigrateAndSinglePartsKeepTheirPower() {
+        val profile = EngineProfile.Tracer9
+        val prefs = context.getSharedPreferences(PREFIX + "settings", Context.MODE_PRIVATE)
+        val key = "workshop-${profile.id}"
+        prefs.edit().putString("profile", profile.id).putString(key, "33333").commit()
+        assertEquals(Workshop.Stage3, store().loadControls().settings.workshop)
+        assertNull(store().loadPower(profile))
+        prefs.edit().putString(key, "31203").commit()
+        val migrated = store().loadControls()
+        assertEquals(Workshop.Stock, migrated.settings.workshop)
+        assertEquals(135f, migrated.powerPs, 0f)
+        store().save(migrated.copy(settings = DriveSettings(workshop = Workshop.Stage2)), OutputChoice.SPEAKER)
+        assertNull(store().loadPower(profile))
+        assertEquals(135f, store().customPower(profile), 0f)
+        prefs.edit().putString(key, "11100").putFloat("power-${profile.id}", 450f).commit()
+        assertEquals(Workshop.Stock, store().loadControls().settings.workshop)
+        assertEquals(450f, store().loadControls().powerPs, 0f)
+    }
+
+    @Test
+    fun legacyWorkshopTimesAreReadOnlyAndNeverBecomeStageGhosts() {
+        val prefs = context.getSharedPreferences(PREFIX + "sprints", Context.MODE_PRIVATE)
+        val id = "v1-tracer-9-gt-plus-139.0-100-mph-w33333-lights"
+        prefs.edit().putString(id, IntArray(101) { it * 5 }.joinToString(",")).commit()
+        val key = SprintKey(EngineProfile.Tracer9, 139f, 100, true, SpeedUnit.MPH, Workshop.Stage3)
+        assertNull(sprints().best(key))
+        assertEquals(500, sprints().archived().single().ticks)
+        sprints().save(key, IntArray(101) { it * 6 })
+        assertEquals(mapOf(key to 600), sprints().rankings())
+        assertEquals(id, sprints().archived().single().id)
     }
 
     private companion object {
