@@ -1,1 +1,7 @@
 work/
+
+# Fertige Filme, Pakete und Storyboards nur lokal, sie sind aus den Skripten erzeugt oder überholt
+*.mp4
+*.zip
+Storyboard*.html
+/de/Archiv/

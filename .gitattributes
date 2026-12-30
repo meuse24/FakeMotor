@@ -2,3 +2,8 @@
 gradlew text eol=lf
 *.bat text eol=crlf
 *.jar binary
+
+# Nicht im Quellcode-ZIP von GitHub: Werbematerial und Videos der Website
+/promo export-ignore
+/site/media/*.mp4 export-ignore
+/site/review/*.mp4 export-ignore

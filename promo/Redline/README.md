@@ -1,5 +1,7 @@
 # M24 FakeMotor • Redline
 
+Filme, Store-ZIPs und Storyboard.html liegen nur lokal und nicht in Git. Die letzten eingecheckten Fassungen stehen im Commit 73ecf97.
+
 Storyboard.html im Browser öffnen und die MP4-Dateien im selben Ordner lassen. Die Szenenbilder springen zur jeweiligen Stelle im Video. Die SRT-Dateien enthalten die eingeblendeten Werbetexte. Es gibt keine Sprachspur.
 
 ## Schnitt
