@@ -184,7 +184,7 @@ private fun MainMenu(model: EngineViewModel, navigate: (Screen) -> Unit, compact
                 )
             }
             HorizontalDivider()
-            for (page in listOf(Screen.SETTINGS, Screen.DIAGNOSTICS, Screen.INFO)) {
+            for (page in listOf(Screen.WORKSHOP, Screen.SETTINGS, Screen.DIAGNOSTICS, Screen.INFO)) {
                 DropdownMenuItem(
                     text = { Text(stringResource(page.label)) },
                     leadingIcon = { ScreenIcon(page) },

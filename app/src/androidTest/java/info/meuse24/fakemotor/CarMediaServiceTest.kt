@@ -117,6 +117,8 @@ class CarMediaServiceTest {
 
         car.transportControls.skipToNext()
         await("nächster Motor") { engineInCar() == EngineProfile.Starship.id }
+        car.transportControls.skipToNext()
+        await("Tracer") { engineInCar() == EngineProfile.Tracer9.id }
         assertEquals(PlaybackState.STATE_PLAYING, car.playbackState?.state)
 
         car.transportControls.pause()

@@ -3,6 +3,7 @@ package info.meuse24.fakemotor
 import android.content.Context
 import info.meuse24.fakemotor.core.EngineProfile
 import info.meuse24.fakemotor.core.SprintKey
+import info.meuse24.fakemotor.core.Workshop
 
 data class SprintEntry(val ticks: Int, val date: Long, val reaction: Int? = null)
 
@@ -53,7 +54,8 @@ class SprintStore(context: Context, filePrefix: String = "") {
             val ps = parts.first().toFloatOrNull() ?: continue
             val target = parts.getOrNull(1)?.toIntOrNull() ?: continue
             val unit = if ("mph" in parts) SpeedUnit.MPH else SpeedUnit.KMH
-            val key = SprintKey(profile, ps, target, id.endsWith("-lights"), unit)
+            val workshop = Workshop.decode(parts.firstOrNull { it.startsWith("w") }?.drop(1))
+            val key = SprintKey(profile, ps, target, id.endsWith("-lights"), unit, workshop)
             if (key.storageKey == id) put(key, raw.substringAfterLast(',').toIntOrNull() ?: continue)
         }
     }

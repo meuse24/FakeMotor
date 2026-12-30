@@ -183,7 +183,7 @@ Der **V8 Grollen** ist nach einer Aufnahme abgestimmt (Werte in `EngineProfile.R
 
 ### V-Twin
 
-Der V-Twin (`EngineProfile.VTwin`, 850 bis 5.500 U/min, 6 Gänge, 90 PS, 400 kg mit Fahrer) bildet einen luftgekühlten 45-Grad-Motor mit einem gemeinsamen Hubzapfen nach. Er nutzt `EngineSynth` mit eigenen Feldern, die bei den anderen Motoren neutral stehen:
+Der V-Twin (`EngineProfile.VTwin`, 850 bis 5.500 U/min, 6 Gänge, 90 PS, 400 kg mit Fahrer) bildet einen luftgekühlten 45-Grad-Motor mit einem gemeinsamen Hubzapfen nach. Er nutzt `EngineSynth` mit eigenen Feldern, für den ungleichmäßigen Zündrhythmus und die mechanischen Geräusche:
 
 | Feld | Wert | Wirkung |
 |---|---|---|
@@ -193,6 +193,12 @@ Der V-Twin (`EngineProfile.VTwin`, 850 bis 5.500 U/min, 6 Gänge, 90 PS, 400 kg 
 | `firstGear` in `ShiftCharacter` | 1,3 | Schlag beim Einlegen des ersten Gangs, 1,2 s nach dem Anspringen oder beim ersten Gasgeben |
 
 Die Hüllkurve im Leerlauf wiederholt sich messbar nach 315, 405 und 720 Grad, nicht nach 360 (`vTwinFiresUnevenly`).
+
+### Yamaha Tracer 9 GT+
+
+Das Profil `EngineProfile.Tracer9` orientiert sich am [CP3 mit 890 cm³ und 119 PS](https://cdn2.yamaha-motor.eu/prod/product-assets/2025/MT09ATRDXCS/Factsheets/2025-MT09ATRDXCS_en.pdf). Alle drei Zylinder speisen denselben Sammler. Bei 10.000 U/min ergeben die gleichmäßigen 240° Zündabstand einen Grundton von 250 Hz. Unter Last tritt das Ansauggeräusch hervor. Die Automatik schaltet mit kurzer Zündunterbrechung durch sechs Gänge.
+
+Drehzahlbereich (1.200 bis 10.800 U/min), Gewicht mit Fahrer (320 kg), Fahrwiderstände, Temperatur und Klang sind Modellannahmen.
 
 ### Raumschiff
 

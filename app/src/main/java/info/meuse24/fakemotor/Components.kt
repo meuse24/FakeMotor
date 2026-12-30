@@ -126,7 +126,7 @@ internal fun PowerSlider(model: EngineViewModel, modifier: Modifier = Modifier) 
     }
 }
 
-internal val EngineControls.powerPs: Float get() = settings.powerPs ?: profile.vehicle.powerPs
+internal val EngineControls.powerPs: Float get() = settings.power(profile)
 
 @Composable
 internal fun VolumeSlider(model: EngineViewModel) {

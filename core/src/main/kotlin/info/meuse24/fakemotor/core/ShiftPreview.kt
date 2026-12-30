@@ -5,7 +5,7 @@ internal class ShiftPreview(private val profile: EngineProfile, private val sett
     val shiftSeconds = with(profile.gearing) {
         if (settings.manualShift) Drivetrain.manualShiftSeconds(this)
         else Drivetrain.automaticShiftSeconds(this, settings.shiftStrength)
-    }
+    } * settings.workshop.shiftDuration
     var rpm = profile.redlineRpm * START
         private set
     var load = LOAD

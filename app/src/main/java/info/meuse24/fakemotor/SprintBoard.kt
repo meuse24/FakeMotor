@@ -59,7 +59,7 @@ internal fun SprintBoard(model: EngineViewModel, initial: SprintKey, close: () -
     val keys = remember(target, stock, lights) {
         val options = if (stock) EngineProfile.all.map { SprintKey(it, it.vehicle.powerPs, target, lights, unit) }
         else (records.keys + initial).filter { !it.stock && it.target == target && it.lights == lights }
-        options.filter { it.target <= it.profile.sprintLimit(it.ps, unit) }.sortedBy { records[it] ?: Int.MAX_VALUE }
+        options.filter { it.target <= it.profile.sprintLimit(it.ps, unit, it.workshop) }.sortedBy { records[it] ?: Int.MAX_VALUE }
     }
     SprintSheet("🏆  " + stringResource(R.string.board), close) {
         if (targets.size <= 4) {
@@ -102,7 +102,7 @@ internal fun SprintBoard(model: EngineViewModel, initial: SprintKey, close: () -
                     Image(painterResource(key.profile.icon), null, Modifier.size(42.dp))
                     Column(Modifier.weight(1f)) {
                         FitText(stringResource(key.profile.label), 15)
-                        FitText(ps(key.ps) + if (open) " ▴" else " ▾", 12, color = Mist)
+                        FitText(ps(key.ps) + key.workshop.badge() + if (open) " ▴" else " ▾", 12, color = Mist)
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         FitText(time?.let(::sprintTime) ?: "—", 17, color = color, italic = true)

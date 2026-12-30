@@ -2,21 +2,27 @@
 
 [APK herunterladen](https://github.com/meuse24/FakeMotor/releases/download/v0.9.3/M24-FakeMotor-0.9.3.apk) · [Release 0.9.3](https://github.com/meuse24/FakeMotor/releases/tag/v0.9.3) · [Website](https://meuse24.github.io/FakeMotor/)
 
-Android-App, die künstlichen Motorklang in Echtzeit erzeugt: V8 klassisch, V8 Sport, Diesel-Pickup, V8 Grollen, V-Twin und ein Raumschiff mit Gangschaltung, mit Schaltgeräuschen, einstellbarer Leistung und fertigen Fahrten. In „Live“ folgt der Motor dem eigenen Auto. Die App spricht Deutsch, wenn das Handy auf Deutsch eingestellt ist, sonst Englisch. Ein Wochenendprojekt im Vibe-Coding.
+Android-App, die künstlichen Motorklang in Echtzeit erzeugt: V8 klassisch, V8 Sport, Diesel-Pickup, V8 Grollen, V-Twin, Yamaha Tracer 9 GT+ und ein Raumschiff mit Gangschaltung, mit Schaltgeräuschen, einstellbarer Leistung und fertigen Fahrten. In „Live“ folgt der Motor dem eigenen Auto. Die App spricht Deutsch, wenn das Handy auf Deutsch eingestellt ist, sonst Englisch. Ein Wochenendprojekt im Vibe-Coding.
 
 <img src="docs/fahren.png" width="210" alt="Simulator mit Handschaltung"> <img src="docs/hauptmenue.png" width="210" alt="Hauptmenü im Cockpit"> <img src="docs/echte-fahrt.png" width="210" alt="Live vor der Standortfreigabe"> <img src="docs/pruefstand.png" width="210" alt="Drehzahl und Last während des Hochlaufs">
 
 ## Cockpit
 
-Oben rechts wechselst du zwischen Simulator, Sprint, Live und Prüfstand. Dort findest du auch Setup, Diagnose und Info. Die Klangregler öffnest du unter **Setup → Klang**.
+Oben rechts wechselst du zwischen Simulator, Sprint, Live und Prüfstand. Dort findest du auch Werkstatt, Setup, Diagnose und Info. Die Klangregler öffnest du unter **Setup → Klang**.
 
-- **Simulator** – Wähle **Selbst fahren** und **Auto** oder **Hand**. Bei Gas und Bremse entspricht die Unterkante der Metallplatte 0 %, die Mitte 50 % und die Oberkante 100 %. Beim Loslassen federt das Pedal zurück. Die Motorlast unter dem Tacho kann vom Pedaldruck abweichen.
+- **Simulator** – Wähle **Selbst fahren** und **Auto** oder **Hand**. Die Automatik startet beim Selbstfahren in **N**. Zwischen den Pedalen wählst du **D** zum Fahren oder **N** zum freien Hochdrehen und Ausrollen. Bei Gas und Bremse entspricht die Unterkante der Metallplatte 0 %, die Mitte 50 % und die Oberkante 100 %. Beim Loslassen federt das Pedal zurück. Die Motorlast unter dem Tacho kann vom Pedaldruck abweichen.
 - **Live** – Der Beschleunigungsbalken zeigt Bremsen links und Beschleunigen rechts. Nach der Standortfreigabe siehst du bei ausreichendem Platz den Verlauf der letzten 15 Sekunden.
 - **Prüfstand** – Die grüne Kurve zeigt die Drehzahl im Verhältnis zur Drehzahlgrenze, die blaue die Last. **Leerlauf**, **50 %** und **Vollgas** stellen beide Regler ein. **Hochlauf** fährt bei laufendem Motor in rund acht Sekunden vom Leerlauf bis zur Drehzahlgrenze und kehrt zum vorherigen Drehzahlwert zurück. Die Last bleibt dabei gleich. **Stopp** setzt die Drehzahl auf Leerlauf. Auch das Bewegen eines Reglers bricht den Test ab.
 
 Auf kleinen Displays entfallen einzelne Zusatzanzeigen und Schnellwahltasten. Über **☰** erreichst du das Menü auch dann, wenn der Modusname keinen Platz hat. Mit dem Zurück-Pfeil oder der Android-Zurück-Geste kommst du von Klang ins Setup und von dort ins Cockpit.
 
 <img src="docs/setup.png" width="210" alt="Setup mit Klang unter der Motorauswahl"> <img src="docs/klang.png" width="210" alt="Klangregler und Pedale"> <img src="docs/info.png" width="210" alt="Info zu Version 0.9.3">
+
+## Werkstatt
+
+Wähle im Menü **Werkstatt**. Serie und Stage 1 bis 3 ändern die Abstimmung des aktuellen Motors sofort. Alternativ stellst du Motorsteuerung, Ansaugung, Auspuff, Schwungmasse und Getriebe einzeln ein. Die Hörprobe spielt einen Gangwechsel. Mit **Zur Serie** und **Zurück zum Tuning** vergleichst du beide Varianten, solange die Werkstatt geöffnet bleibt.
+
+Die graue Kurve zeigt die simulierte Sprintleistung der Serie, die grüne deine Abstimmung. Die Zeiten darunter vergleichen zwei simulierte Vollgasfahrten mit Automatik, zuerst Serie und dann die aktuelle Abstimmung. Stufen und Leistungsumbauten ersetzen eine manuell gewählte PS-Zahl. Die Klangregler bleiben als Feinabstimmung erhalten. Sprintzeiten werden pro Kombination getrennt gespeichert. Die fünf Ziffern bei individuellen Abstimmungen entsprechen den fünf Einstellungen von oben nach unten. In Live beeinflussen Umbauten nur die Simulation.
 
 ## Sprint Challenge im Simulator
 
@@ -69,7 +75,7 @@ Für die APK von GitHub muss Android Auto unbekannte Quellen erlauben: in den Ei
 
 - Jedes virtuelle Auto beschleunigt und bremst nach seiner Art. Bei einer Vollbremsung quietschen die Reifen.
 - Jeder Motor hat eine eigene Temperatur. Ein kalter Motor dreht im Leerlauf höher und läuft unruhiger. Beim Wechsel kühlt der bisherige Motor weiter ab. Die App speichert die Restwärme auch über einen Neustart hinweg.
-- Tippe auf den Motornamen, um die Temperaturen aller sechs Profile zu sehen. Blau bedeutet kalt, Weiß zeigt die Aufwärmphase, Grün den Betriebsbereich, Orange einen heißen Motor und Rot eine Überhitzung. Beim Raumschiff siehst du die Reaktortemperatur.
+- Tippe auf den Motornamen, um die Temperaturen aller Profile zu sehen. Blau bedeutet kalt, Weiß zeigt die Aufwärmphase, Grün den Betriebsbereich, Orange einen heißen Motor und Rot eine Überhitzung. Beim Raumschiff siehst du die Reaktortemperatur.
 - [Temperaturverläufe, Richtwerte und Speicherung](docs/temperatur.md)
 
 ## Aufbau

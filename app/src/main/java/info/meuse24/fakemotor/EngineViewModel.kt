@@ -30,7 +30,9 @@ class EngineViewModel(private val application: Application) {
     private val sprints = SprintStore(application)
     private val song = ThemeSong(application, scope)
 
-    var controls by mutableStateOf(store.loadControls())
+    var controls by mutableStateOf(store.loadControls().let { saved ->
+        saved.copy(settings = saved.settings.copy(autoNeutral = true))
+    })
         private set
     var sprintBest by mutableStateOf(controls.sprintKey?.let(sprints::best))
         private set
@@ -52,7 +54,7 @@ class EngineViewModel(private val application: Application) {
             profile = key.profile, tuning = store.loadTuning(key.profile),
             manualRpm = it.manualRpm.coerceIn(key.profile.idleRpm, key.profile.redlineRpm),
             pedal = 0f, brake = 0f, sprintRestart = it.sprintRestart + 1,
-            settings = it.settings.copy(powerPs = key.ps, sprintTarget = key.target, sprintLights = key.lights),
+            settings = it.settings.copy(powerPs = key.ps, workshop = key.workshop, sprintTarget = key.target, sprintLights = key.lights),
         )
     }
 
@@ -147,7 +149,16 @@ class EngineViewModel(private val application: Application) {
 
     private fun change(fromCar: Boolean, transform: (EngineControls) -> EngineControls) {
         val before = controls
-        val after = transform(before).let { if (it.ignitionOn || it.pedal == 0f) it else it.copy(pedal = 0f) }
+        val after = transform(before).let {
+            val stopped = before.ignitionOn && !it.ignitionOn
+            val toAuto = before.settings.manualShift && !it.settings.manualShift
+            when {
+                stopped -> it.copy(pedal = 0f, settings = it.settings.copy(autoNeutral = true))
+                toAuto -> it.copy(settings = it.settings.copy(autoNeutral = (status.drive?.gear ?: 0) == 0))
+                !it.ignitionOn && it.pedal != 0f -> it.copy(pedal = 0f)
+                else -> it
+            }
+        }
         if (sprintLocked && after.sprintActive && after.ignitionOn &&
             (before.sprintKey != after.sprintKey || before.settings.sprintTarget != after.settings.sprintTarget)
         ) return
@@ -296,7 +307,7 @@ class EngineViewModel(private val application: Application) {
         it.copy(
             profile = profile,
             tuning = store.loadTuning(profile),
-            settings = it.settings.copy(powerPs = store.loadPower(profile)),
+            settings = it.settings.copy(powerPs = store.loadPower(profile), workshop = store.loadWorkshop(profile)),
             manualRpm = it.manualRpm.coerceIn(profile.idleRpm, profile.redlineRpm),
         )
     }
@@ -319,7 +330,7 @@ class EngineViewModel(private val application: Application) {
             it.copy(
                 volume = default.volume,
                 soundDelaySeconds = default.soundDelaySeconds,
-                settings = default.settings,
+                settings = default.settings.copy(autoNeutral = it.settings.autoNeutral),
             )
         }
         store.resetPower()

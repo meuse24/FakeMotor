@@ -94,7 +94,7 @@ Die App startet im Cockpit. Das Menü oben rechts enthält Simulator, Sprint, Li
 
 - `TwoFingerShiftTest` sucht nach sichtbaren Texten und Beschreibungen: „Motor starten“, „Motor stoppen“, „Gas“, „Hochschalten“, „Gang 3“, „Gas“ mit Prozentwert und „Gas ▲“. Werden sie geändert, muss der Test mitgeändert werden.
 - `pressureFollowsEachMetalPlate` prüft beide Pedale bei 0, 50, 100 und 25 %. `shiftsWhileGasIsHeld` erwartet beim Schalten weiterhin 100 % Gas.
-- Danach prüfen: `.\gradlew :core:test`, die Gerätetests (siehe [README](../README.md)), alle sechs Motoren, alle drei Betriebsarten, Hoch- und Querformat, Motorwechsel während der Fahrt, Loslassen aller Pedale.
+- Danach prüfen: `.\gradlew :core:test`, die Gerätetests (siehe [README](../README.md)), alle Motoren, alle drei Betriebsarten, Hoch- und Querformat, Motorwechsel während der Fahrt, Loslassen aller Pedale.
 
 ## Rechte und Übergabe
 

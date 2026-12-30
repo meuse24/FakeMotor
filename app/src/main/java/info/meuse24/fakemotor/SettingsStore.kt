@@ -11,6 +11,7 @@ import info.meuse24.fakemotor.core.EngineTemperatures
 import info.meuse24.fakemotor.core.SensorErrors
 import info.meuse24.fakemotor.core.SoundParameter
 import info.meuse24.fakemotor.core.SoundTuning
+import info.meuse24.fakemotor.core.Workshop
 
 /**
  * Speichert alle Einstellungen samt Klangreglern; Sprintzeiten liegen im [SprintStore].
@@ -36,6 +37,7 @@ class SettingsStore(private val context: Context, private val filePrefix: String
             soundDelaySeconds = prefs.getFloat("soundDelay", default.soundDelaySeconds),
             settings = DriveSettings(
                 powerPs = loadPower(profile),
+                workshop = loadWorkshop(profile),
                 style = prefs.enum("style", drive.style),
                 sprintLights = prefs.getBoolean("sprintLights", false),
                 speedUnit = unit,
@@ -115,11 +117,15 @@ class SettingsStore(private val context: Context, private val filePrefix: String
         return temperatures
     }
 
-    /** Jeder Motor hat seine eigene Leistung; null bedeutet Leistung ab Werk. */
+    /** Manuelle Leistung pro Motor. Ohne Vorgabe gilt die Werkstatt-Abstimmung. */
     fun loadPower(profile: EngineProfile): Float? =
         if (prefs.contains(powerKey(profile))) prefs.getFloat(powerKey(profile), 0f) else null
 
-    fun resetPower() = prefs.edit().apply { EngineProfile.all.forEach { remove(powerKey(it)) } }.apply()
+    fun loadWorkshop(profile: EngineProfile) = Workshop.decode(prefs.getString("workshop-${profile.id}", null))
+
+    fun resetPower() = prefs.edit().apply {
+        EngineProfile.all.forEach { remove(powerKey(it)).remove("workshop-${it.id}") }
+    }.apply()
 
     private fun powerKey(profile: EngineProfile) = "power-${profile.id}"
 
@@ -129,7 +135,11 @@ class SettingsStore(private val context: Context, private val filePrefix: String
         prefs.edit()
             .putString("output", output.name)
             .putString("profile", controls.profile.id)
-            .apply { drive.powerPs?.let { putFloat(powerKey(controls.profile), it) } }
+            .putString("workshop-${controls.profile.id}", drive.workshop.code)
+            .apply {
+                val key = powerKey(controls.profile)
+                drive.powerPs?.let { putFloat(key, it) } ?: remove(key)
+            }
             .putFloat("volume", controls.volume)
             .putFloat("soundDelay", controls.soundDelaySeconds)
             .putString("style", drive.style.name)

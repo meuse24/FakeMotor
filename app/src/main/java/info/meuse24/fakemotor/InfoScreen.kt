@@ -32,6 +32,7 @@ fun InfoScreen(modifier: Modifier = Modifier) {
         Step(stringResource(R.string.feature_real_title), stringResource(R.string.feature_real))
         Step(stringResource(R.string.feature_car_title), stringResource(R.string.feature_car))
         Step(stringResource(R.string.feature_v_twin_title), stringResource(R.string.feature_v_twin))
+        Step(stringResource(R.string.feature_tracer_title), stringResource(R.string.feature_tracer))
         Step(stringResource(R.string.feature_starship_title), stringResource(R.string.feature_starship))
         Step(stringResource(R.string.feature_brake_title), stringResource(R.string.feature_brake))
         Step(stringResource(R.string.feature_cold_title), stringResource(R.string.feature_cold))

@@ -1,6 +1,7 @@
 package info.meuse24.fakemotor
 
 import androidx.compose.foundation.*
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -36,6 +37,22 @@ internal fun Pedals(model: EngineViewModel, modifier: Modifier, showShift: Boole
         if (driving && showShift && controls.driveSettings.manualShift) {
             val gear by remember(model) { derivedStateOf { model.status.drive?.gear ?: model.controls.startingGear } }
             ShiftPaddles(gear, model::shift, Modifier.width(72.dp).fillMaxHeight())
+        }
+        if (driving && showShift && !automatic && !controls.driveSettings.manualShift) {
+            Column(Modifier.width(64.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                for (neutral in listOf(true, false)) {
+                    val selected = controls.settings.autoNeutral == neutral
+                    val label = stringResource(if (neutral) R.string.gear_neutral else R.string.gear_drive)
+                    Box(
+                        Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                            .background(if (selected) Lime else Panel)
+                            .selectable(selected, role = Role.RadioButton) {
+                                model.changeSettings { it.copy(autoNeutral = neutral) }
+                            }.semantics { contentDescription = label },
+                        contentAlignment = Alignment.Center,
+                    ) { FitText(if (neutral) "N" else "D", 22, color = if (selected) Ink else Mist) }
+                }
+            }
         }
         // Ohne laufenden Motor bleibt das Gaspedal wirkungslos.
         val on = controls.ignitionOn

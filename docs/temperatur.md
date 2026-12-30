@@ -12,6 +12,7 @@ Die Werte sind für die Simulation gewählt. Der Richtwert beschreibt die Mitte 
 | V8 Sport | 95 °C | 85 kJ/K | 54 min |
 | Diesel-Pickup | 85 °C | 145 kJ/K | 105 min |
 | V8 Grollen | 92 °C | 110 kJ/K | 83 min |
+| Yamaha Tracer 9 GT+ | 88 °C | 45 kJ/K | 28 min |
 | V-Twin | 105 °C | 48 kJ/K | 32 min |
 | Raumschiff | 75 °C | 68 kJ/K | 16 min |
 
@@ -35,7 +36,7 @@ Die Diagnose nennt den Zustand auch als Text. Die Anzeige lässt sich auf °F um
 
 Vor einem Wechsel von Motor, Leistung oder Zündung rechnet `EngineViewModel` das bisherige Profil bis zum Wechselzeitpunkt fort. Eine andere PS-Zahl verändert die weitere Wärmeentwicklung und erhält die aktuelle Temperatur. Die Kaltlaufkorrektur beeinflusst Klang und Leerlauf. Die Sprintwertung bleibt unabhängig von der Restwärme.
 
-`SettingsStore` speichert alle sechs Werte mit Motor-ID und gemeinsamem Zeitstempel beim Motorwechsel, beim Abstellen, nach einer Wetteraktualisierung und während des Betriebs ungefähr einmal pro Minute. Beim Laden wird die vergangene Zeit als Standzeit berücksichtigt. Beim ersten Start nach dem Update erhält nur das zuletzt gewählte Profil den früheren gemeinsamen Temperaturwert.
+`SettingsStore` speichert die Werte aller Profile mit Motor-ID und gemeinsamem Zeitstempel beim Motorwechsel, beim Abstellen, nach einer Wetteraktualisierung und während des Betriebs ungefähr einmal pro Minute. Beim Laden wird die vergangene Zeit als Standzeit berücksichtigt. Beim ersten Start nach dem Update erhält nur das zuletzt gewählte Profil den früheren gemeinsamen Temperaturwert.
 
 ## Prüfungen
 

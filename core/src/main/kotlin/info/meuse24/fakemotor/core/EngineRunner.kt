@@ -43,19 +43,21 @@ data class EngineControls(
     val coldness: Float = 0f,
 ) {
     fun configuredSprint(): SprintKey {
-        val ps = settings.powerPs ?: profile.vehicle.powerPs
-        val target = settings.sprintTarget.coerceIn(5, profile.sprintLimit(ps, settings.speedUnit))
-        return SprintKey(profile, ps, target, settings.sprintLights, settings.speedUnit)
+        val ps = settings.power(profile)
+        val target = settings.sprintTarget.coerceIn(5, profile.sprintLimit(ps, settings.speedUnit, settings.workshop))
+        return SprintKey(profile, ps, target, settings.sprintLights, settings.speedUnit, settings.workshop)
     }
+    val effectiveSound = settings.workshop.sound(tuning)
     val sprintActive get() = mode == DriveMode.DRIVE && scenario == null && settings.sprintEnabled
     val sprintKey = if (sprintActive) configuredSprint() else null
     /** Fertige und echte Fahrten schalten immer automatisch, sonst bliebe das Auto im 1. Gang. */
     val driveSettings: DriveSettings = when {
-        (scenario != null || mode == DriveMode.REAL) && settings.manualShift -> settings.copy(manualShift = false)
-        sprintKey != null -> settings.copy(manualShift = true, sprintTarget = sprintKey.target)
+        (scenario != null || mode != DriveMode.DRIVE) && (settings.manualShift || settings.autoNeutral) ->
+            settings.copy(manualShift = false, autoNeutral = false)
+        sprintKey != null -> settings.copy(manualShift = true, autoNeutral = false, sprintTarget = sprintKey.target)
         else -> settings
     }
-    val startingGear: Int get() = if (driveSettings.manualShift) 0 else 1
+    val startingGear: Int get() = if (driveSettings.manualShift || driveSettings.autoNeutral) 0 else 1
 }
 
 /** Momentaufnahme der Fahrt für die Anzeige. */
@@ -167,7 +169,7 @@ class EngineRunner(
 
         var wantedRpm = engine.rpm
         var wantedLoad = engine.load
-        var maxChange = 15_000f / profile.inertia
+        var maxChange = 15_000f / profile.inertia * c.settings.workshop.revResponse
         if (running && c.mode == DriveMode.MANUAL) {
             wantedRpm = c.manualRpm.coerceIn(profile.idleRpm, profile.redlineRpm)
             wantedLoad = c.manualLoad.coerceIn(0f, 1f)
@@ -202,7 +204,7 @@ class EngineRunner(
         val volume = c.volume.coerceIn(0f, 1f)
         // Vor einem Motorwechsel blendet der bisherige Motor mit seiner eigenen Abstimmung aus.
         val leaving = c.profile !== profile
-        if (!leaving) synth.setTuning(c.tuning)
+        if (!leaving) synth.setTuning(c.effectiveSound)
         synth.setColdness(if (running) c.coldness else 0f)
         synth.setTargets(rpm, load, if (leaving) 0f else volume * volume * fade * ducking)
         tyreGain = volume * volume * ducking
@@ -247,7 +249,7 @@ class EngineRunner(
             // noch der alte ausblendet. Die Simulation entstünde dann in jedem Block neu.
             simulatedScenario == c.scenario && if (race == null) !c.sprintActive else
                 c.sprintActive && race.restart == c.sprintRestart && race.key.profile === profile &&
-                    race.key.ps == (c.settings.powerPs ?: profile.vehicle.powerPs) &&
+                    race.key.ps == c.settings.power(profile) && race.key.workshop == c.settings.workshop &&
                     race.key.unit == c.settings.speedUnit &&
                     race.key.target == c.driveSettings.sprintTarget && race.key.lights == c.settings.sprintLights
         } ?: DriveSimulation(profile, c.scenario, settings = c.driveSettings, restart = c.sprintRestart)

@@ -13,7 +13,7 @@ enum class DriveStyle(internal val shiftFactor: Float) {
 data class DriveSettings(
     val style: DriveStyle = DriveStyle.NORMAL,
     val manualShift: Boolean = false,
-    /** Leistung in PS; null bedeutet Leistung ab Werk. */
+    /** Manuelle Leistung in PS, sonst gilt die Werkstatt-Abstimmung. */
     val powerPs: Float? = null,
     val shiftStrength: Float = 0.5f,
     /** Klacken, Knall und Abblasen beim Gangwechsel, 0 bis 2. */
@@ -26,7 +26,11 @@ data class DriveSettings(
     val speedUnit: SpeedUnit = SpeedUnit.KMH,
     val sprintTarget: Int = if (speedUnit == SpeedUnit.MPH) 100 else 150,
     val sensorErrors: SensorErrors = SensorErrors(),
+    val autoNeutral: Boolean = false,
+    val workshop: Workshop = Workshop.Stock,
 ) {
+    fun power(profile: EngineProfile) = powerPs ?: workshop.power(profile)
+
     /** Streckt oder staucht alle Glättungszeiten; 1 beim Standardwert von [response]. */
     internal val smoothingFactor: Float = 2f.pow((0.6f - response) * 2.5f)
 }

@@ -9,6 +9,7 @@ import info.meuse24.fakemotor.core.EngineControls
 import info.meuse24.fakemotor.core.EngineProfile
 import info.meuse24.fakemotor.core.SensorErrors
 import info.meuse24.fakemotor.core.SoundParameter
+import info.meuse24.fakemotor.core.Workshop
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -65,7 +66,7 @@ class SettingsStoreTest {
         val loaded = store().loadTemperatures(EngineProfile.DieselPickup)
         assertEquals(30f, loaded[EngineProfile.Starship].celsius, .1f)
         assertEquals(50f, loaded[EngineProfile.VTwin].celsius, .1f)
-        assertEquals(6, EngineProfile.all.map { loaded[it].celsius }.distinct().size)
+        assertEquals(EngineProfile.all.size, EngineProfile.all.map { loaded[it].celsius }.distinct().size)
     }
 
     @Test
@@ -184,6 +185,22 @@ class SettingsStoreTest {
         store().resetPower()
         assertNull(store().loadPower(sport))
         assertSame("Motorwahl bleibt", sport, store().loadControls().profile)
+    }
+
+    @Test
+    fun workshopAndSprintHistorySurviveRestart() {
+        val profile = EngineProfile.Tracer9
+        val setup = Workshop(3, 1, 2, 0, 3)
+        val controls = EngineControls(profile, settings = DriveSettings(workshop = setup, sprintLights = true))
+        store().save(controls, OutputChoice.SPEAKER)
+        assertEquals(setup, store().loadControls().settings.workshop)
+        assertEquals(Workshop.Stock, store().loadWorkshop(EngineProfile.VTwin))
+        val key = controls.configuredSprint()
+        sprints().save(key, IntArray(key.target + 1) { it * 5 })
+        assertEquals(key.target * 5, sprints().rankings()[key])
+        assertNull(sprints().best(key.copy(workshop = Workshop.Stock)))
+        store().resetPower()
+        assertEquals(Workshop.Stock, store().loadWorkshop(profile))
     }
 
     private companion object {

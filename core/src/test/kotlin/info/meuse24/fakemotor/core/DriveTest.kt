@@ -661,7 +661,9 @@ class DriveTest {
             slope = -1.5f // rund 15 %
             drive(20)
             println("${profile.id}: eben G$flatGear $flatRpm, bergab G${d.gear} ${d.rpm}")
-            assertTrue("${profile.id}: kleinerer Gang", d.gear < flatGear && d.rpm > 1.2f * flatRpm)
+            assertTrue("${profile.id}: kleinerer Gang", d.gear < flatGear && d.rpm > flatRpm)
+            // Im Schub ohne Schlupf ergibt sich die Drehzahl direkt aus Tempo und Übersetzung.
+            assertEquals(profile.id, profile.gearing.rpm(80f / 3.6f, d.gear), d.rpm, 1f)
             assertTrue("${profile.id}: nicht überdreht", d.rpm < 0.7f * profile.redlineRpm)
             assertEquals("Schub", 0f, d.load, 0f)
             val shifts = d.shiftCount

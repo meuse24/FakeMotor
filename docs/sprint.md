@@ -49,7 +49,7 @@ Bei Änderungen an der Zeitmessung oder Fahrphysik, die Zeiten unvergleichbar ma
 
 ## Tests
 
-- `SprintTest` prüft Start, Ziel, Zwischenzeiten, Neustart und erreichbare Ziele bei minimaler, serienmäßiger und maximaler Leistung für alle sechs Profile.
+- `SprintTest` prüft Start, Ziel, Zwischenzeiten, Neustart und erreichbare Ziele bei minimaler, serienmäßiger und maximaler Leistung für alle Profile.
 - `SettingsStoreTest.sprintRecordsSurvivePowerChanges` prüft die Trennung nach Leistung und den Schutz vor langsameren Ergebnissen.
 - `SprintTest.mphTimingAndStorageAreIndependent` prüft die Messschwelle bei 60 mph und den Ghost unmittelbar vor dem Ziel.
 - `SettingsStoreTest.sprintUnitsKeepSeparateTargetsAndRecords` prüft getrennte Ziele, Bestzeiten und Ranglisten bei gleicher Zielzahl.

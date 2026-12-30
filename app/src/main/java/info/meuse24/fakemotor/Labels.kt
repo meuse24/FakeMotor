@@ -30,6 +30,7 @@ internal val EngineProfile.label: Int
         EngineProfile.RumbleV8 -> R.string.engine_rumble_v8
         EngineProfile.VTwin -> R.string.engine_v_twin
         EngineProfile.Starship -> R.string.engine_starship
+        EngineProfile.Tracer9 -> R.string.engine_tracer_9
         else -> error("Kein Name für Motor $id")
     }
 
@@ -42,6 +43,7 @@ internal val EngineProfile.icon: Int
         EngineProfile.RumbleV8 -> R.drawable.engine_rumble_v8
         EngineProfile.VTwin -> R.drawable.engine_v_twin
         EngineProfile.Starship -> R.drawable.engine_starship
+        EngineProfile.Tracer9 -> R.drawable.engine_tracer_9
         else -> error("Kein Bild für Motor $id")
     }
 

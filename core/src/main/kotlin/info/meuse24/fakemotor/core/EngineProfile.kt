@@ -304,6 +304,55 @@ class EngineProfile(
             ),
         )
 
+        /** Yamaha Tracer 9 GT+ mit CP3-Reihendreizylinder, 240° Zündabstand und gemeinsamem Sammler. */
+        val Tracer9 = EngineProfile(
+            id = "tracer-9-gt-plus",
+            name = "Yamaha Tracer 9 GT+",
+            thermal = ThermalProfile(nominal = 88f, capacityKJ = 45f, halfLifeMinutes = 28f),
+            idleRpm = 1200f,
+            redlineRpm = 10800f,
+            cylinderBank = intArrayOf(0, 0, 0),
+            cylinderStrength = floatArrayOf(1f, 0.85f, 1.15f),
+            bankGain = floatArrayOf(1f, 1f),
+            resonancesHz = floatArrayOf(155f, 310f, 630f, 1250f, 2450f),
+            resonanceGains = floatArrayOf(0.7f, 0.9f, 1.4f, 1.8f, 1.3f),
+            roughness = 0.12f,
+            gearing = Gearing(
+                ratios = floatArrayOf(2.571f, 1.947f, 1.619f, 1.381f, 1.190f, 1.037f),
+                finalDrive = 1.681f * 2.813f, // Primärtrieb und Kette
+                wheelRadius = 0.31f,
+                shiftTime = 0.65f,
+                slipRpm = 2200f,
+                lockRpm = 3400f,
+            ),
+            vehicle = Vehicle(powerPs = 119f, massKg = 320f, traction = 9f, topSpeedKmh = 220f, braking = 9.5f),
+            shift = ShiftCharacter(
+                clickHz = floatArrayOf(2100f, 4200f),
+                clickSeconds = 0.0016f,
+                thudHz = 280f,
+                clack = 1.1f,
+                automaticClunk = 0.45f,
+                ignitionCut = 0.9f,
+                bang = 0.35f,
+                firstGear = 0.7f,
+            ),
+            inertia = 0.55f,
+            brightness = 1.4f,
+            pulseLength = 0.75f,
+            afterfire = 0.55f,
+            valvetrain = 0.06f,
+            liveliness = Liveliness(
+                rangeDb = 4f,
+                drive = 0.85f,
+                loadCalm = 1f,
+                timing = 0.004f,
+                wander = 0.025f,
+                idleWander = 0.008f,
+                intake = 0.32f,
+                air = 0.65f,
+            ),
+        )
+
         /** Frei erfundener Antrieb mit sechs Gängen, siehe [StarshipSynth]. */
         val Starship = EngineProfile(
             id = "starship",
@@ -340,6 +389,6 @@ class EngineProfile(
             starship = true,
         )
 
-        val all = listOf(ClassicV8, SportV8, DieselPickup, RumbleV8, VTwin, Starship)
+        val all = listOf(ClassicV8, SportV8, DieselPickup, RumbleV8, VTwin, Starship, Tracer9)
     }
 }

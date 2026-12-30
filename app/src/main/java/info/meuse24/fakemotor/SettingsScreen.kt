@@ -191,7 +191,7 @@ internal fun SprintSettings(model: EngineViewModel) {
     val settings = controls.settings
     val key = controls.sprintKey ?: controls.configuredSprint()
     val stored = remember(key, controls.sprintActive, model.sprintBest) { model.configuredBest()?.last() }
-    val limit = key.profile.sprintLimit(key.ps, key.unit)
+    val limit = key.profile.sprintLimit(key.ps, key.unit, key.workshop)
     val best = model.sprintReading?.result?.last()?.let { minOf(it, stored ?: it) } ?: stored
     Text("${sprintClass(key)} · ${ps(key.ps)} · ${stringResource(R.string.sprint_best)} ${best?.let(::sprintTime) ?: "—"}")
     if (model.sprintLocked) {

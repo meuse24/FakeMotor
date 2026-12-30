@@ -5,6 +5,31 @@
 
     <!-- Bildschirme -->
     <string name="screen_drive">Drive</string>
+    <string name="screen_workshop">Workshop</string>
+    <string name="gear_neutral">N – Neutral</string>
+    <string name="gear_drive">D – Drive</string>
+    <string name="work_custom">Custom</string>
+    <string name="work_active">Current</string>
+    <string name="work_curve">Simulated sprint power</string>
+    <string name="work_restore">Restore tune</string>
+    <string name="work_compare">Use stock</string>
+    <string name="work_listen">Preview</string>
+    <string name="work_hint">Changes apply immediately to this engine. Stages and power upgrades replace the manual power setting. Sound sliders stay as set.</string>
+    <string name="work_map">Engine mapping</string>
+    <string name="work_boost">Diesel mapping</string>
+    <string name="work_map_hint">Level 1 boosts the midrange. Level 3 adds peak power but pulls less in the middle than level 2.</string>
+    <string name="work_intake">Intake</string>
+    <string name="work_intake_hint">More power, brighter tone and stronger airflow noise.</string>
+    <string name="work_exhaust">Exhaust</string>
+    <string name="work_exhaust_hint">More power, bass and resonance. Petrol engines pop more on overrun.</string>
+    <string name="work_flywheel">Lighter flywheel</string>
+    <string name="work_flywheel_hint">Revs rise and fall faster in neutral.</string>
+    <string name="work_gear">Sport gearbox</string>
+    <string name="work_gear_hint" formatted="false">Each level adds 4 % more rpm in the same gear and cuts shift time by 9 %.</string>
+    <string name="work_reactor">Reactor control</string>
+    <string name="work_field">Warp field</string>
+    <string name="work_nozzle">Thruster</string>
+    <string name="work_response">Response</string>
     <string name="screen_sound">Sound</string>
     <string name="screen_settings">Setup</string>
     <string name="screen_diagnostics">Diagnostics</string>
@@ -16,6 +41,7 @@
     <string name="engine_diesel_pickup">Diesel pickup</string>
     <string name="engine_rumble_v8">Rumble V8</string>
     <string name="engine_v_twin">V-twin</string>
+    <string name="engine_tracer_9" translatable="false">Yamaha Tracer 9 GT+</string>
     <string name="engine_starship">Starship</string>
     <string name="mode_drive">Simulator</string>
     <string name="mode_real">Live</string>
@@ -204,6 +230,8 @@
     <string name="feature_car">In Android Auto you pick the engine on the big screen. One tap starts it, even if the app on the phone is closed, and the sound comes from the car speakers.</string>
     <string name="feature_v_twin_title">Potato-potato: the V-twin</string>
     <string name="feature_v_twin">Two big cylinders on one crankpin, firing 315 and 405 degrees apart. That makes it lope at idle, thump deeply through the car stereo, tick with its valves and drop into first gear with a solid clunk.</string>
+    <string name="feature_tracer_title">Yamaha Tracer 9 GT+</string>
+    <string name="feature_tracer">The 890 cc inline triple fires every 240 degrees. Open the throttle and an intake growl joins the steady exhaust note. The automatic gearbox briefly cuts ignition on upshifts.</string>
     <string name="feature_starship_title">A starship with a gearbox</string>
     <string name="feature_starship">Reactor, inverter and warp field instead of cylinders: one tone rises while a second falls towards it. On every shift the power collapses, then the next gear locks in with a thump.</string>
     <string name="feature_brake_title">Brake until they squeal</string>
@@ -213,7 +241,7 @@
     <string name="feature_heat_title">Each engine retains its own heat</string>
     <string name="feature_heat">Each engine has its own operating temperature. While one runs, the others cool down, even after you close the app. The starship shows reactor temperature.</string>
     <string name="feature_power_title">50 to 1,000 hp</string>
-    <string name="feature_power">More power really makes the virtual car faster. The time below the power slider is an estimate. Use Sprint Challenge to measure your own run.</string>
+    <string name="feature_power">Open ☰ → Workshop to select a stage or change individual parts for each engine. Preview plays a gear change. The time below the power slider is an estimate. Use Sprint Challenge to measure your own run.</string>
     <string name="feature_tuning_title">Ten sound sliders</string>
     <string name="feature_tuning">From burble to aggression, all take effect immediately, and every engine remembers its own tuning.</string>
     <string name="feature_polite_title">Well-mannered</string>
@@ -238,15 +266,15 @@
     <string name="sensor_recorder_title">Trip recorder</string>
     <string name="sensor_recorder">If you switch it on, the app records all readings, plus magnetic field, air pressure and gravity where your phone measures them. Only when you share it does the selected app receive a copy of the data you choose.</string>
     <string name="guide_start_title">Setting off</string>
-    <string name="guide_start">Start the engine in the simulator and touch the gas pedal. The higher your finger, the more gas. Letting go returns the pedal to zero.</string>
+    <string name="guide_start">Start the engine in the simulator, select D in automatic or + in manual and press the gas pedal. The higher your finger, the more gas. Letting go returns the pedal to zero.</string>
     <string name="guide_engine_title">Engine and power</string>
-    <string name="guide_engine">Tap the engine name at the top left: Classic V8, Sport V8, Diesel pickup, Rumble V8, V-twin or Starship, plus horsepower.</string>
+    <string name="guide_engine">Tap the engine name at the top left: Classic V8, Sport V8, Diesel pickup, Rumble V8, V-twin, Yamaha Tracer 9 GT+ or Starship, plus horsepower.</string>
     <string name="guide_trip_title">Sit back</string>
     <string name="guide_trip">Under “Trip”, pick a ready-made drive instead of “Drive yourself”, for example city traffic or highway.</string>
     <string name="guide_shift_title">Shift yourself</string>
     <string name="guide_shift">Next to “Drive yourself”, switch from “Auto” to “Manual”. You start in neutral (N). Press + for first gear and − to return to neutral. Ready-made and real drives always shift automatically.</string>
     <string name="guide_neutral_title">Neutral and dyno</string>
-    <string name="guide_neutral">In neutral (N), you can rev the engine without moving. “Dyno” sets engine speed and load to fixed values.</string>
+    <string name="guide_neutral">When driving yourself, the automatic starts in N. Select D between the pedals to drive. Select N to coast. In neutral (N), you can rev the engine without moving. “Dyno” sets engine speed and load to fixed values.</string>
     <string name="guide_sprint">Choose “🏁 Sprint” from the top-right menu. Before starting, tap the target speed to change it or use Setup → Sprint Challenge. Start the engine and rev in N. In Free start, press + to engage first gear and start the timer. Shift up before the rev limiter kicks in. At the finish, check your splits or tap “Again”. Tap × to return to the simulator with your previous gearbox setting.</string>
     <string name="guide_records_title">Beat your best time</string>
     <string name="guide_records">A minus sign means you reached the same speed sooner. A plus sign shows how far behind you are. The app saves separate records for each engine, power setting and target. Factory power counts as Stock. Any other setting counts as Tuning. These settings are locked during a run. Switch back later to see your previous best.</string>

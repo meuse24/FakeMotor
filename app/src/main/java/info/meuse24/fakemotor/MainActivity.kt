@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -69,6 +70,7 @@ class MainActivity : ComponentActivity() {
 internal enum class Screen(@param:StringRes val label: Int) {
     DRIVE(R.string.screen_drive),
     SOUND(R.string.screen_sound),
+    WORKSHOP(R.string.screen_workshop),
     SETTINGS(R.string.screen_settings),
     DIAGNOSTICS(R.string.screen_diagnostics),
     INFO(R.string.screen_info),
@@ -102,6 +104,7 @@ private fun FakeMotorApp(model: EngineViewModel) {
                 Screen.SETTINGS -> SubPage(screen, modifier, back) {
                     SettingsScreen(model) { screen = Screen.SOUND }
                 }
+                Screen.WORKSHOP -> SubPage(screen, modifier, back) { WorkshopScreen(model) }
                 Screen.SOUND -> SubPage(screen, modifier, back) { SoundScreen(model) }
                 Screen.DIAGNOSTICS -> DiagnosticsScreen(model, modifier, back)
                 Screen.INFO -> SubPage(screen, modifier, back) { InfoScreen() }
@@ -126,6 +129,10 @@ internal fun SubPage(screen: Screen, modifier: Modifier, back: () -> Unit, conte
 @Composable
 internal fun ScreenIcon(screen: Screen) {
     val tint = Lime
+    if (screen == Screen.WORKSHOP) {
+        Icon(Icons.Default.Build, null, tint = tint)
+        return
+    }
     if (screen == Screen.SETTINGS) {
         Icon(Icons.Default.Settings, null, tint = tint)
         return
@@ -154,7 +161,7 @@ internal fun ScreenIcon(screen: Screen) {
                 line(12, 7, 12, 7)
                 line(12, 11, 12, 17)
             }
-            Screen.DRIVE, Screen.SETTINGS -> Unit
+            Screen.DRIVE, Screen.SETTINGS, Screen.WORKSHOP -> Unit
         }
     }
 }

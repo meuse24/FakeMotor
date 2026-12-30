@@ -50,6 +50,8 @@ class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
     val isShifting: Boolean get() = shiftRemaining > 0f
 
     private val gearing = profile.gearing
+    private var workshop = Workshop.Stock
+    private fun coupledSpeedRpm(speed: Float, gear: Int) = gearing.rpm(speed, gear) * workshop.finalDriveFactor
     private var shiftRemaining = 0f
     private var secondsInGear = 0f
     private var demand = IDLE_LOAD // geglättete Last für die Schaltentscheidung
@@ -62,9 +64,15 @@ class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
     private var descent = 0f // geglättete Verzögerung in m/s², die der Motor bergab aufbringen muss
 
     init {
+        gear = cruisingGear(initialSpeed)
+        rpm = coupledSpeedRpm(initialSpeed, gear).coerceIn(profile.idleRpm, profile.redlineRpm)
+    }
+
+    private fun cruisingGear(speed: Float): Int {
+        var gear = 1
         val calmRpm = profile.idleRpm + 0.4f * (profile.redlineRpm - profile.idleRpm)
-        while (gear < gearing.ratios.size && gearing.rpm(initialSpeed, gear) > calmRpm) gear++
-        rpm = gearing.rpm(initialSpeed, gear).coerceIn(profile.idleRpm, profile.redlineRpm)
+        while (gear < gearing.ratios.size && coupledSpeedRpm(speed, gear) > calmRpm) gear++
+        return gear
     }
 
     /** Schaltwunsch des Fahrers: positiv hoch, negativ herunter. */
@@ -74,35 +82,40 @@ class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
             val next = wanted + (if (steps > 0) 1 else -1)
             // Herunterschalten nur, wenn der Motor dabei nicht überdreht
             if (next == 0 || next in 1..gearing.ratios.size &&
-                (steps > 0 && wanted > 0 || gearing.rpm(speed, next) < profile.redlineRpm * 0.97f)
+                (steps > 0 && wanted > 0 || coupledSpeedRpm(speed, next) < profile.redlineRpm * 0.97f)
             ) {
                 wanted = next
             }
         }
-        if (wanted == 0 && !neutral) {
-            freeEngine.disengage(rpm)
-            gear = 0
-            shiftRemaining = 0f
-            limiterSeconds = 0f
-            descent = 0f
-            engineBraking = false
-            demand = IDLE_LOAD
-        } else if (wanted != gear) shift(wanted, manualShiftSeconds(gearing))
+        if (wanted == 0 && !neutral) disengage()
+        else if (wanted != gear) shift(wanted, manualShiftSeconds(gearing))
+    }
+
+    private fun disengage() {
+        freeEngine.disengage(rpm)
+        gear = 0
+        shiftRemaining = 0f
+        limiterSeconds = 0f
+        descent = 0f
+        engineBraking = false
+        demand = IDLE_LOAD
     }
 
     fun update(seconds: Float, motion: MotionEstimator, state: DriveState, settings: DriveSettings, pedal: Float = 0f) {
+        workshop = settings.workshop
         val speed = motion.speed
+        if (settings.autoNeutral && !settings.manualShift && !neutral) disengage()
         if (neutral) {
-            if (settings.manualShift) {
-                freeEngine.rev(seconds, pedal.coerceIn(0f, 1f))
+            if (settings.manualShift || settings.autoNeutral) {
+                freeEngine.rev(seconds * settings.workshop.revResponse, pedal.coerceIn(0f, 1f))
                 rpm = freeEngine.rpm
                 load = freeEngine.load
                 return
             }
-            shift(1, automaticShiftSeconds(gearing, settings.shiftStrength))
+            shift(cruisingGear(speed), automaticShiftSeconds(gearing, settings.shiftStrength))
         }
         updateEngineBraking(seconds, motion)
-        val roadLoad = roadLoad(speed, motion.acceleration + motion.slope, state, settings.powerPs)
+        val roadLoad = roadLoad(speed, motion.acceleration + motion.slope, state, settings.power(profile))
         val wantedLoad = if (engineBraking && roadLoad < 0.2f) 0f else roadLoad
         // Mehr Gas wirkt schnell, weniger Gas erst nach und nach. Das verhindert Pendelschalten.
         val time = if (wantedLoad > demand) 0.25f else 0.9f
@@ -166,7 +179,7 @@ class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
         }
         val idle = profile.idleRpm
         val range = profile.redlineRpm - idle
-        val current = gearing.rpm(speed, gear)
+        val current = coupledSpeedRpm(speed, gear)
         val shiftSeconds = automaticShiftSeconds(gearing, settings.shiftStrength)
         if (settings.manualShift) {
             // Nur vor dem Abwürgen greift die Automatik ein.
@@ -188,7 +201,7 @@ class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
         }
 
         if (engineBraking && gear > 1 && secondsInGear > 1.2f && current < brakingRpm &&
-            gearing.rpm(speed, gear - 1) < brakingRpm * 1.25f
+            coupledSpeedRpm(speed, gear - 1) < brakingRpm * 1.25f
         ) {
             shift(gear - 1, shiftSeconds)
             return
@@ -201,8 +214,8 @@ class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
         val highest = minOf(profile.redlineRpm * 0.85f, upshiftRpm * 0.95f)
         if (secondsInGear < 0.4f) return
         var lower = gear
-        while (lower > 1 && gearing.rpm(speed, lower) < downshiftRpm &&
-            gearing.rpm(speed, lower - 1) < highest
+        while (lower > 1 && coupledSpeedRpm(speed, lower) < downshiftRpm &&
+            coupledSpeedRpm(speed, lower - 1) < highest
         ) lower--
         if (lower < gear) shift(lower, shiftSeconds)
     }
@@ -211,15 +224,15 @@ class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
         shiftedUp = next > gear
         gear = next
         secondsInGear = 0f
-        shiftRemaining = seconds
-        shiftSeconds = seconds
+        shiftSeconds = seconds * workshop.shiftDuration
+        shiftRemaining = shiftSeconds
         shiftPower = demand
         shiftCount++
     }
 
     /** Bei niedriger Drehzahl lässt der Wandler den Motor unter Last höher drehen als das Getriebe. */
     private fun coupledRpm(speed: Float, load: Float): Float {
-        val coupled = gearing.rpm(speed, gear)
+        val coupled = coupledSpeedRpm(speed, gear)
         val slip = gearing.slipRpm * load * (1f - coupled / gearing.lockRpm).coerceAtLeast(0f)
         return maxOf(coupled + slip * 0.4f, profile.idleRpm + (if (speed > 0.1f) slip else 0f))
     }

@@ -4,6 +4,31 @@
 
     <!-- Bildschirme -->
     <string name="screen_drive">Fahren</string>
+    <string name="screen_workshop">Werkstatt</string>
+    <string name="gear_neutral">N – Leerlauf</string>
+    <string name="gear_drive">D – Fahren</string>
+    <string name="work_custom">Individuell</string>
+    <string name="work_active">Aktuell</string>
+    <string name="work_curve">Simulierte Sprintleistung</string>
+    <string name="work_restore">Zurück zum Tuning</string>
+    <string name="work_compare">Zur Serie</string>
+    <string name="work_listen">Hörprobe</string>
+    <string name="work_hint">Änderungen gelten sofort für diesen Motor. Stufen und Leistungsumbauten ersetzen die manuelle PS-Vorgabe. Die Klangregler bleiben erhalten.</string>
+    <string name="work_map">Motorsteuerung</string>
+    <string name="work_boost">Diesel-Abstimmung</string>
+    <string name="work_map_hint">Stufe 1 stärkt die Mitte. Stufe 3 liefert mehr Spitzenleistung, zieht aber in der Mitte schwächer als Stufe 2.</string>
+    <string name="work_intake">Ansaugung</string>
+    <string name="work_intake_hint">Mehr Leistung, hellerer Klang und stärkeres Rauschen.</string>
+    <string name="work_exhaust">Auspuff</string>
+    <string name="work_exhaust_hint">Mehr Leistung, Bass und Resonanz. Bei Benzinern knallt es im Schub stärker.</string>
+    <string name="work_flywheel">Leichtere Schwungmasse</string>
+    <string name="work_flywheel_hint">In N steigt und fällt die Drehzahl schneller.</string>
+    <string name="work_gear">Sportgetriebe</string>
+    <string name="work_gear_hint" formatted="false">Pro Stufe 4 % mehr Drehzahl im gleichen Gang und 9 % kürzere Schaltzeit.</string>
+    <string name="work_reactor">Reaktorsteuerung</string>
+    <string name="work_field">Warpfeld</string>
+    <string name="work_nozzle">Schubdüse</string>
+    <string name="work_response">Ansprechverhalten</string>
     <string name="screen_sound">Klang</string>
     <string name="screen_settings">Setup</string>
     <string name="screen_diagnostics">Diagnose</string>
@@ -203,6 +228,8 @@
     <string name="feature_car">In Android Auto suchst du dir den Motor am großen Bildschirm aus. Ein Tippen startet ihn, auch wenn die App am Handy geschlossen ist, und der Klang kommt aus der Autoanlage.</string>
     <string name="feature_v_twin_title">Potato-Potato: der V-Twin</string>
     <string name="feature_v_twin">Zwei dicke Zylinder an einem Hubzapfen, gezündet nach 315 und 405 Grad. Daher stolpert er im Leerlauf, wummert tief aus dem Autoradio, tickert mit den Ventilen und legt den ersten Gang mit einem satten Klonk ein.</string>
+    <string name="feature_tracer_title">Yamaha Tracer 9 GT+</string>
+    <string name="feature_tracer">Der 890-cm³-Dreizylinder zündet alle 240 Grad. Beim Gasgeben mischt sich ein kräftiges Ansauggeräusch in den gleichmäßigen Auspuffton. Beim Hochschalten unterbricht die Automatik kurz die Zündung.</string>
     <string name="feature_starship_title">Ein Raumschiff mit Gangschaltung</string>
     <string name="feature_starship">Reaktor, Inverter und Warpfeld statt Zylinder: Ein Ton steigt, ein zweiter fällt ihm entgegen. Beim Schalten bricht die Energie ein, dann rastet der nächste Gang mit einem Schlag ein.</string>
     <string name="feature_brake_title">Bremsen bis zum Quietschen</string>
@@ -212,7 +239,7 @@
     <string name="feature_heat_title">Jeder Motor behält seine Wärme</string>
     <string name="feature_heat">Jeder Motor hat seine eigene Betriebstemperatur. Während du einen fährst, kühlen die anderen ab. Die Restwärme bleibt auch nach dem Schließen der App erhalten. Beim Raumschiff siehst du die Reaktortemperatur.</string>
     <string name="feature_power_title">50 bis 1.000 PS</string>
-    <string name="feature_power">Mehr Leistung macht das virtuelle Auto wirklich schneller. Die Zeit unter dem Leistungsregler ist eine Schätzung. Deine tatsächliche Zeit misst du mit der Sprint Challenge.</string>
+    <string name="feature_power">Unter ☰ → Werkstatt kannst du für jeden Motor eine Stufe wählen oder einzelne Teile ändern. Die Hörprobe spielt einen Gangwechsel. Die Zeit unter dem Leistungsregler ist eine Schätzung. Deine tatsächliche Zeit misst du mit der Sprint Challenge.</string>
     <string name="feature_tuning_title">Zehn Klangregler</string>
     <string name="feature_tuning">Von Blubbern bis Aggressivität, alle wirken sofort, und jeder Motor merkt sich seine eigene Abstimmung.</string>
     <string name="feature_polite_title">Gut erzogen</string>
@@ -237,15 +264,15 @@
     <string name="sensor_recorder_title">Fahrtenschreiber</string>
     <string name="sensor_recorder">Wenn du es einschaltest, zeichnet die App alle Messwerte auf, dazu Magnetfeld, Luftdruck und Schwerkraft, soweit dein Handy sie misst. Nur wenn du sie teilst, erhält die ausgewählte App eine Kopie der gewählten Daten.</string>
     <string name="guide_start_title">Losfahren</string>
-    <string name="guide_start">Im Simulator den Motor starten und das Gaspedal berühren. Je weiter oben der Finger liegt, desto mehr Gas. Beim Loslassen geht das Pedal auf null.</string>
+    <string name="guide_start">Im Simulator den Motor starten, bei Automatik D oder bei Handschaltung + wählen und Gas geben. Je weiter oben der Finger liegt, desto mehr Gas. Beim Loslassen geht das Pedal auf null.</string>
     <string name="guide_engine_title">Motor und Leistung</string>
-    <string name="guide_engine">Oben links auf den Motornamen tippen: V8 klassisch, V8 Sport, Diesel-Pickup, V8 Grollen, V-Twin oder Raumschiff, dazu die PS.</string>
+    <string name="guide_engine">Oben links auf den Motornamen tippen: V8 klassisch, V8 Sport, Diesel-Pickup, V8 Grollen, V-Twin, Yamaha Tracer 9 GT+ oder Raumschiff, dazu die PS.</string>
     <string name="guide_trip_title">Zurücklehnen</string>
     <string name="guide_trip">Bei „Fahrt“ statt „Selbst fahren“ eine fertige Fahrt wählen, zum Beispiel Stadtverkehr oder Autobahn.</string>
     <string name="guide_shift_title">Selbst schalten</string>
     <string name="guide_shift">Neben „Selbst fahren“ von „Auto“ auf „Hand“ stellen. Du startest im Leerlauf (N). Mit + legst du den ersten Gang ein, mit − kommst du zurück in den Leerlauf. Fertige und echte Fahrten schalten immer automatisch.</string>
     <string name="guide_neutral_title">Leerlauf und Prüfstand</string>
-    <string name="guide_neutral">Im Leerlauf (N) kannst du Gas geben, ohne loszufahren. „Prüfstand“ stellt Drehzahl und Last fest ein.</string>
+    <string name="guide_neutral">Beim Selbstfahren startet die Automatik in N. Wähle D zwischen den Pedalen, um loszufahren. In N rollst du aus. Im Leerlauf (N) kannst du Gas geben, ohne loszufahren. „Prüfstand“ stellt Drehzahl und Last fest ein.</string>
     <string name="guide_sprint">Öffne das Menü oben rechts und wähle „🏁 Sprint“. Vor dem Start kannst du auf das Zieltempo tippen oder es unter Setup → Sprint Challenge einstellen. Starte den Motor und gib in N Gas. Beim freien Start legst du mit + den ersten Gang ein und startest die Uhr. Schalte vor dem Drehzahlbegrenzer hoch. Am Ziel kannst du die Zwischenzeiten ansehen oder mit „Nochmal“ neu starten. Mit × kehrst du zur vorherigen Getriebewahl im Simulator zurück.</string>
     <string name="guide_records_title">Gegen die eigene Bestzeit</string>
     <string name="guide_records">Ein Minus bedeutet, dass du dieselbe Geschwindigkeit früher erreicht hast. Ein Plus zeigt deinen Rückstand. Die App speichert Bestzeiten getrennt nach Motor, Leistung und Ziel. Werksleistung zählt als Serie, jede andere Leistung als Tuning. Während des Sprints sind diese Einstellungen gesperrt. Wechselst du später zurück, siehst du wieder deine frühere Bestzeit.</string>

@@ -13,7 +13,7 @@ class DriveSimulation(
 ) {
     val car = VirtualCar(profile.vehicle)
     val sprint = if (scenario == null && settings.manualShift && settings.sprintEnabled) {
-        SprintChallenge(SprintKey(profile, settings.powerPs ?: profile.vehicle.powerPs, settings.sprintTarget, settings.sprintLights, settings.speedUnit), restart)
+        SprintChallenge(SprintKey(profile, settings.power(profile), settings.sprintTarget, settings.sprintLights, settings.speedUnit, settings.workshop), restart)
     } else null
     var pedal = 0f
         private set
@@ -40,17 +40,21 @@ class DriveSimulation(
         }
 
     init {
-        if (settings.manualShift && scenario == null) requestShift(-1)
+        if ((settings.manualShift || settings.autoNeutral) && scenario == null) requestShift(-1)
     }
 
     /** Fertige Szenarien beginnen nach dem Ende von vorn. [manualPedal] gilt nur ohne Szenario. */
     fun step(manualPedal: Float, manualBrake: Float) {
-        car.powerPs = sprint?.key?.ps ?: settings.powerPs
-        car.driveFactor = sprint?.output(car.speed, drivetrain) ?: 1f
+        val power = sprint?.key?.ps ?: settings.power(profile)
+        if (car.powerPs != power) car.powerPs = power
+        val ratio = drivetrain.rpm / profile.redlineRpm
+        // Die normale Fahrt hat bereits eine Zugkraftkurve. Nur den Unterschied zur Serie aufschlagen.
+        car.driveFactor = sprint?.output(car.speed, drivetrain)
+            ?: (settings.workshop.outputAt(ratio) / Workshop.Stock.outputAt(ratio))
         // Wer selbst fährt und nicht hochschaltet, wird nicht schneller.
-        car.neutral = settings.manualShift && drivetrain.neutral
+        car.neutral = if (settings.manualShift) drivetrain.neutral else settings.autoNeutral
         car.driveCut = settings.manualShift && !car.neutral &&
-            profile.gearing.rpm(car.speed, drivetrain.gear) > profile.redlineRpm
+            profile.gearing.rpm(car.speed, drivetrain.gear) * settings.workshop.finalDriveFactor > profile.redlineRpm
         var curvature = 0f
         if (scenario == null) {
             pedal = manualPedal
@@ -93,6 +97,16 @@ class DriveSimulation(
     }
 
     companion object {
+        /** Vergleichslauf mit identischer Automatik und identischen Sensorfehlern für jede Abstimmung. */
+        fun accelerationTime(profile: EngineProfile, setup: Workshop, ps: Float, target: Float): Float? {
+            val sim = DriveSimulation(profile, settings = DriveSettings(powerPs = ps, workshop = setup))
+            for (step in 1..6000) {
+                sim.step(1f, 0f)
+                if (sim.car.speed >= target) return step * STEP_SECONDS
+            }
+            return null
+        }
+
         const val STEP_SECONDS = 0.01f
         private const val STEP_NANOS = 10_000_000L
     }
