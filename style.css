@@ -74,7 +74,7 @@ h2{font-size:clamp(44px,5vw,76px);margin-right:auto}
 .row button{width:45px;height:45px;padding:0}
 .prev{transform:rotate(180deg)}
 .gallery{display:flex;gap:20px;overflow:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-.gallery img{width:calc((100% - 60px)/4);flex:none;border-radius:16px;scroll-snap-align:start}
+.gallery img{height:auto;width:calc((100% - 60px)/4);flex:none;border-radius:16px;scroll-snap-align:start}
 #faq{max-width:870px;margin:auto}
 #faq h2{margin-bottom:36px}
 details{border-top:1px solid var(--line);padding:24px 0}

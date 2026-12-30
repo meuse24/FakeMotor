@@ -150,14 +150,22 @@ modal.onclose = () => {
 };
 
 const gallery = $('.gallery');
-const captions = t(
-  ['Simulator mit Handschaltung','Hauptmenü','Live vor der Standortfreigabe','Prüfstand beim Hochlauf','Setup mit Motorauswahl','Klangregler'],
-  ['Simulator with manual shifting','Main menu','Live before location access','Dyno during an RPM sweep','Setup and engine selection','Sound controls']
-);
-captions.forEach((caption,i) => {
+const shots = [
+  [1, 'Automatik mit N und D', 'Automatic with N and D'],
+  [7, 'Handschaltung mit den neuen Schaltwippen', 'Manual driving with the new shift controls'],
+  [5, 'Setup mit aufklappbaren Bereichen', 'Setup with expandable sections'],
+  [2, 'Hauptmenü', 'Main menu'],
+  [3, 'Live mit simuliertem GPS-Signal', 'Live with simulated GPS input'],
+  [4, 'Prüfstand beim Hochlauf', 'Dyno during an RPM sweep'],
+  [6, 'Klangregler', 'Sound controls'],
+];
+shots.forEach(([id, de, english]) => {
   const img = new Image();
-  img.alt = caption;
-  img.src = 'media/' + lang + '-' + (i+1) + '.webp?v=093';
+  img.alt = t(de, english);
+  img.loading = 'lazy';
+  img.width = 1080;
+  img.height = 2400;
+  img.src = 'media/' + lang + '-' + id + '.webp?v=094b';
   gallery.append(img);
 });
 function slide(direction) {
