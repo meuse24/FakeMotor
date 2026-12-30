@@ -31,6 +31,10 @@ fun driveDuration(file: File): Long? = RandomAccessFile(file, "r").use { input -
     (end - start).coerceAtLeast(0) / 1_000_000_000
 }
 
+/**
+ * A semicolon export also uses decimal commas: with decimal points, a German Excel reads
+ * 5.303157 as five million and 9.5 as a date. The recordings themselves always use points.
+ */
 class DriveExport(private val fields: Set<DriveField>, private val separator: Char = ',') {
     init {
         require(separator == ',' || separator == ';')
@@ -42,6 +46,8 @@ class DriveExport(private val fields: Set<DriveField>, private val separator: Ch
         DriveField.POSITION, DriveField.POSITION, DriveField.ALTITUDE, DriveField.POSITION,
         DriveField.ALTITUDE, DriveField.DATE,
     )
+
+    private fun decimals(value: String) = if (separator == ';') value.replace('.', ',') else value
 
     /** Keep the original column positions for replay. Never copy unknown rows into a filtered export. */
     fun write(files: List<File>, destination: File, checkCancelled: () -> Unit = {}) {
@@ -58,16 +64,25 @@ class DriveExport(private val fields: Set<DriveField>, private val separator: Ch
                         val header = "# FakeMotor-Fahrt 1"
                         input.mark(64)
                         val prefix = ByteArray(header.length + 1)
-                        val convert = input.read(prefix) == prefix.size &&
-                            String(prefix, Charsets.UTF_8).startsWith(header) && prefix.last() == other
+                        val known = input.read(prefix) == prefix.size &&
+                            String(prefix, Charsets.UTF_8).startsWith(header)
+                        val convert = known && prefix.last() == other
+                        val commaDecimals = known && separator == ';'
+                        var lineStart = true
+                        var comment = false
                         input.reset()
                         while (true) {
                             checkCancelled()
                             val size = input.read(buffer)
                             if (size < 0) break
-                            // Both delimiters are single bytes in UTF-8. Preserve all line endings.
-                            if (convert) {
-                                for (i in 0 until size) if (buffer[i] == other) buffer[i] = separator.code.toByte()
+                            // All replaced characters are single bytes in UTF-8. Preserve all line endings.
+                            // Points in comments belong to the device name or Android version.
+                            if (convert || commaDecimals) for (i in 0 until size) {
+                                val byte = buffer[i]
+                                if (lineStart) comment = byte == '#'.code.toByte()
+                                lineStart = byte == '\n'.code.toByte()
+                                if (convert && byte == other) buffer[i] = separator.code.toByte()
+                                else if (commaDecimals && !comment && byte == '.'.code.toByte()) buffer[i] = ','.code.toByte()
                             }
                             zip.write(buffer, 0, size)
                         }
@@ -107,7 +122,7 @@ class DriveExport(private val fields: Set<DriveField>, private val separator: Ch
                     val values = line.substringAfter(separator)
                     val time = values.substringBefore(separator).toLongOrNull() ?: return@forEachLine
                     out.append(type).append(separator).append((time - start).toString()).append(separator)
-                        .appendLine(values.substringAfter(separator))
+                        .appendLine(decimals(values.substringAfter(separator)))
                 }
                 type == "gps" && includeGps -> {
                     val start = origin ?: throw IOException("Missing start")
@@ -119,7 +134,7 @@ class DriveExport(private val fields: Set<DriveField>, private val separator: Ch
                         .append(separator).append((received - start).toString())
                     gps.forEachIndexed { i, field ->
                         out.append(separator)
-                        if (field in fields) out.append(cells[i + 3])
+                        if (field in fields) out.append(decimals(cells[i + 3]))
                     }
                     out.appendLine()
                 }

@@ -146,7 +146,7 @@ Tippe auf einzelne Fahrten oder auf **Alle auswählen**. **Löschen** entfernt n
 | Komplett | Alle aufgezeichneten Daten einschließlich GPS-Route, Zeitstempeln und Gerätedaten. |
 | Individuell | Passe die Häkchen an. Du kannst z. B. das Tempo ohne GPS-Koordinaten teilen. |
 
-Die App verwendet für CSV-Spalten auf Deutsch das Semikolon (`;`) und in allen anderen Sprachen das Komma (`,`). Der Dezimalpunkt bleibt gleich. Beim Export gilt die aktuelle App-Sprache für alle Dateien im ZIP, auch für ältere Aufnahmen. Der Fahrtenmanager und das PC-Replay lesen beide Formate.
+Die App verwendet für CSV-Spalten auf Deutsch das Semikolon (`;`) und in allen anderen Sprachen das Komma (`,`). Exporte auf Deutsch haben ein Dezimalkomma (`5,3`), damit Excel sie in deutscher Einstellung per Doppelklick richtig öffnet. In allen anderen Sprachen und in den Originalen auf dem Handy bleibt der Dezimalpunkt. Beim Export gilt die aktuelle App-Sprache für alle Dateien im ZIP, auch für ältere Aufnahmen. Der Fahrtenmanager und das PC-Replay lesen beide Formate.
 
 Die Originale bleiben beim Teilen unverändert. Ohne Datum und Uhrzeit beginnen die Zeitangaben relativ zum Fahrtstart. Auch Bewegungsdaten können Rückschlüsse auf die Fahrt erlauben. [Datenschutz](PRIVACY.md)
 

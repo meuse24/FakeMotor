@@ -35,7 +35,8 @@ internal fun replayDrive(args: Array<String>) {
             }
         }
         File(args[0]).forEachLine { line ->
-            val cells = line.split(',', ';')
+            // Mit Semikolon getrennte Exporte haben Dezimalkommas, Aufzeichnungen immer Dezimalpunkte.
+            val cells = if (';' in line) line.replace(',', '.').split(';') else line.split(',')
             when (cells[0]) {
                 "start" -> {
                     start = cells[1].toLong()

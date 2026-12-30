@@ -440,6 +440,7 @@ Die simulierten Fahrten bleiben erhalten; „Live“ ist eine weitere Betriebsar
 ### M9: Messfahrt und Abspielen
 - [x] Messfahrt aufgezeichnet (34 Minuten, Stadt bis Schnellstraße, Bergstraße, rund ein Dutzend Stopps)
 - [x] Fahrtenverwaltung unter Diagnose mit Mehrfachauswahl, Löschbestätigung und gefiltertem ZIP-Export. `RecordingFiles` schützt aktive Dateien, `DriveExport` verarbeitet CSV zeilenweise. `DriveExportTest` und `RecordingFilesTest` prüfen Feldfilter, ZIP-Inhalt, aktive Fahrten und Freigabe.
+- [x] Deutscher Export mit Dezimalkomma (29.12.2026): Mit Dezimalpunkt las Excel `5.303157` als 5 Millionen und `9.5` als Datum. Die Originale behalten den Punkt, `replayDrive` liest beides.
 - [x] Aufzeichnung durch Lageerkennung und Fahrkette abspielen: `.\gradlew :core:replayDrive -Pfahrt=ablage/fahrten/….csv`, mit `-PnurGps` ohne Beschleunigung
 - [x] Fahreindruck (Škoda Elroq 85, elektrisch): Verzögerung ziemlich in Ordnung, Schalten nicht störend, Lautstärke in Ordnung, eventuell etwas lauter
 

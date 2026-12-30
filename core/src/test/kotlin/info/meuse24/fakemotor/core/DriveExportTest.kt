@@ -12,16 +12,22 @@ class DriveExportTest {
     @get:Rule val folder = TemporaryFolder()
 
     private val raw = """
-        # FakeMotor-Fahrt 1, TestDevice, Android 16
+        # FakeMotor-Fahrt 1, TestDevice, Android 8.1.0
         # start,Nanosekunden,UTC-Millisekunden
         start,5000000000,1799999999999
         gps,5500000000,5700000000,20.5,0.3,124,3,48.123,16.456,280,2,7,1800000000499
-        beschleunigung,5800000000,1,2,3
+        beschleunigung,5800000000,1.5,2,-6.1E-4
         gyroskop,5900000000,4,5,6
         luftdruck,7900000000,900
         schwerkraft,8100000000,0,9,0
         magnetfeld,9000000000,7,8,9
     """.trimIndent()
+
+    /** Expected export: German files use semicolons and decimal commas, but comments keep their points. */
+    private fun String.withSeparator(target: Char) = if (target == ',') this else lines().joinToString("\n") {
+        val line = it.replace(',', ';')
+        if (line.startsWith("#")) line else line.replace('.', ',')
+    }
 
     private fun drive() = folder.newFile("2026-12-29_10-20-30.csv").apply { writeText(raw) }
 
@@ -36,7 +42,7 @@ class DriveExportTest {
         assertEquals(4L, driveDuration(input))
         val data = export(input, DriveField.diagnostic)
         assertEquals(listOf("start,0,", "gps,500000000,700000000,20.5,0.3,,,,,,,,",
-            "beschleunigung,800000000,1,2,3", "gyroskop,900000000,4,5,6"),
+            "beschleunigung,800000000,1.5,2,-6.1E-4", "gyroskop,900000000,4,5,6"),
             data.lines().filter { it.isNotBlank() && !it.startsWith("#") })
         assertFalse(data.contains("TestDevice"))
         assertEquals(raw, input.readText())
@@ -79,11 +85,21 @@ class DriveExportTest {
             file.writeText(raw.replace(',', source))
             assertEquals(4L, driveDuration(file))
             for (target in listOf(',', ';')) {
-                assertEquals(raw.replace(',', target), export(file, DriveField.all, target))
-                assertEquals(diagnostics.replace(',', target), export(file, DriveField.diagnostic, target))
+                assertEquals(raw.withSeparator(target), export(file, DriveField.all, target))
+                assertEquals(diagnostics.withSeparator(target), export(file, DriveField.diagnostic, target))
             }
             assertEquals(raw.replace(',', source), file.readText())
         }
+    }
+
+    @Test fun germanExportUsesDecimalCommas() {
+        val file = drive()
+        val data = export(file, DriveField.diagnostic, ';').lines()
+        assertTrue("gps;500000000;700000000;20,5;0,3;;;;;;;;" in data)
+        assertTrue("beschleunigung;800000000;1,5;2;-6,1E-4" in data)
+        // Longer than the copy buffer, so that lines are split between two reads.
+        file.appendText("\n" + "gyroskop,9000000000,4.5,5,6\n".repeat(5000))
+        assertEquals(file.readText().withSeparator(';'), export(file, DriveField.all, ';'))
     }
 
     @Test fun bothDiagnosticExportsReplayIdentically() {
