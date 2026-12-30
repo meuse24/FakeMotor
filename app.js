@@ -133,11 +133,11 @@ seek.oninput = () => audio.currentTime = Number(seek.value);
 changeEngine();
 updatePlayer();
 
-video.src = 'media/' + lang + '.mp4';
 $('.trailer').onclick = () => {
   modal.showModal();
   theme.pause();
   audio.pause();
+  if (!video.src) video.src = 'media/' + lang + '.mp4?v=095';
   playMedia(video);
 };
 $('.close').ariaLabel = t('Schließen','Close');
