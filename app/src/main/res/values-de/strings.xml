@@ -252,13 +252,15 @@
     <string name="sensor_recorder_title">Fahrtenschreiber</string>
     <string name="sensor_recorder">Wenn du es einschaltest, zeichnet die App alle Messwerte auf, dazu Magnetfeld, Luftdruck und Schwerkraft, soweit dein Handy sie misst. Nur wenn du sie teilst, erhält die ausgewählte App eine Kopie der gewählten Daten.</string>
     <string name="guide_start_title">Losfahren</string>
-    <string name="guide_start">Im Simulator den Motor starten, bei Automatik D oder bei Handschaltung + wählen und Gas geben. Je weiter oben der Finger liegt, desto mehr Gas. Beim Loslassen geht das Pedal auf null.</string>
+    <string name="guide_start">Starte im Simulator den Motor. Wähle bei Automatik D oder bei Handschaltung +. Für Gas und Bremse gilt die jeweilige Metallplatte. Unten sind es 0 %, in der Mitte 50 % und oben 100 %. Beim Loslassen geht das Pedal auf null.</string>
+    <string name="guide_layout_title">Wenig Platz im Cockpit</string>
+    <string name="guide_layout">Im niedrigen Querformat findest du die Starttaste links unter den Instrumenten. Fehlt in einem sehr kleinen Fenster der untere Teil des Cockpits, wische über die Instrumente nach oben.</string>
     <string name="guide_engine_title">Motor und Leistung</string>
     <string name="guide_engine">Tippe oben links auf den Motornamen, um den Motor zu wechseln. Die Werkstatt zeigt die Serie in Grau und deine Wahl in Grün. Die Zeiten vergleichen zwei simulierte Automatikfahrten. Mit „Zur Serie“ und „Zurück zum Tuning“ kannst du direkt vergleichen. Die Hörprobe spielt einen Gangwechsel.</string>
     <string name="guide_trip_title">Zurücklehnen</string>
     <string name="guide_trip">Bei „Fahrt“ statt „Selbst fahren“ eine fertige Fahrt wählen, zum Beispiel Stadtverkehr oder Autobahn.</string>
     <string name="guide_shift_title">Selbst schalten</string>
-    <string name="guide_shift">Neben „Selbst fahren“ von „Auto“ auf „Hand“ stellen. Du startest im Leerlauf (N). Mit + legst du den ersten Gang ein, mit − kommst du zurück in den Leerlauf. Fertige und echte Fahrten schalten immer automatisch.</string>
+    <string name="guide_shift">Wähle neben „Selbst fahren“ die Option „Hand“. Halte Gas und tippe mit dem zweiten Finger zwischen den Pedalen auf + zum Hochschalten oder − zum Herunterschalten. Aus dem ersten Gang kommst du mit − zurück in den Leerlauf (N). Fertige und echte Fahrten schalten immer automatisch.</string>
     <string name="guide_neutral_title">Leerlauf und Prüfstand</string>
     <string name="guide_neutral">Beim Selbstfahren startet die Automatik in N. Wähle D zwischen den Pedalen, um loszufahren. In N rollst du aus. Im Leerlauf (N) kannst du Gas geben, ohne loszufahren. „Prüfstand“ stellt Drehzahl und Last fest ein.</string>
     <string name="guide_sprint">Öffne das Menü oben rechts und wähle „🏁 Sprint“. Vor dem Start kannst du auf das Zieltempo tippen oder es unter Setup → Sprint Challenge einstellen. Starte den Motor und gib in N Gas. Beim freien Start legst du mit + den ersten Gang ein und startest die Uhr. Schalte vor dem Drehzahlbegrenzer hoch. Am Ziel kannst du die Zwischenzeiten ansehen oder mit „Nochmal“ neu starten. Mit × kehrst du zur vorherigen Getriebewahl im Simulator zurück.</string>

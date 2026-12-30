@@ -2,6 +2,7 @@ package info.meuse24.fakemotor
 
 import android.app.Application
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Job
@@ -40,7 +41,7 @@ class EngineViewModel(private val application: Application) {
     val sprintReading get() = status.drive?.sprint?.takeIf {
         controls.ignitionOn && controls.sprintActive && it.key == controls.sprintKey && it.restart == controls.sprintRestart
     }
-    val sprintLocked get() = sprintReading?.locked == true
+    val sprintLocked by derivedStateOf { controls.sprintActive && sprintReading?.locked == true }
 
     fun celebrate(record: IntArray) = audio.celebrate(record)
 
@@ -164,6 +165,7 @@ class EngineViewModel(private val application: Application) {
                 else -> it
             }
         }
+        if (before === after) return
         if (sprintLocked && after.sprintActive && after.ignitionOn &&
             (before.sprintKey != after.sprintKey || before.settings.sprintTarget != after.settings.sprintTarget)
         ) return

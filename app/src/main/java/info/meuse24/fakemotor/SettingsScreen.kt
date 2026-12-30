@@ -3,7 +3,7 @@ package info.meuse24.fakemotor
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -100,7 +100,7 @@ fun SettingsScreen(model: EngineViewModel, openSound: () -> Unit) {
         Section(stringResource(R.string.section_output))
         OutputChoice.entries.forEach { choice ->
             Row(
-                Modifier.fillMaxWidth().height(48.dp)
+                Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     .selectable(model.output == choice, role = Role.RadioButton) {
                         model.selectOutput(choice)
                     },
@@ -175,11 +175,11 @@ private fun ResetButton(model: EngineViewModel) {
 @Composable
 private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().height(48.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange),
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label)
+        Text(label, Modifier.weight(1f).padding(end = 12.dp, top = 4.dp, bottom = 4.dp))
         Switch(checked = checked, onCheckedChange = null)
     }
 }

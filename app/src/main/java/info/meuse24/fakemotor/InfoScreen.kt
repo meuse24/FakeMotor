@@ -54,6 +54,7 @@ fun InfoScreen(modifier: Modifier = Modifier) {
 
         Section(stringResource(R.string.info_guide))
         Step(stringResource(R.string.guide_start_title), stringResource(R.string.guide_start))
+        Step(stringResource(R.string.guide_layout_title), stringResource(R.string.guide_layout))
         Step(stringResource(R.string.guide_engine_title), stringResource(R.string.guide_engine))
         Step(stringResource(R.string.guide_trip_title), stringResource(R.string.guide_trip))
         Step(stringResource(R.string.guide_shift_title), stringResource(R.string.guide_shift))

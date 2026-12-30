@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
@@ -31,7 +32,7 @@ internal fun DriveScreen(model: EngineViewModel, modifier: Modifier, navigate: (
     val controls = model.controls
     KeepScreenOn(controls.ignitionOn)
     BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val wide = maxWidth > maxHeight && maxWidth >= 500.dp
+        val wide = maxWidth > maxHeight && maxWidth >= 440.dp
         val roomy = maxHeight >= 665.dp
         val gap = when {
             roomy -> 10.dp
@@ -46,24 +47,39 @@ internal fun DriveScreen(model: EngineViewModel, modifier: Modifier, navigate: (
             } else if (real) RealDrivePanel(model, area)
             else Pedals(model, area, showShift = true)
         }
+        // Auch im geteilten Fenster Platz für beide Schalttasten und die Zündung lassen.
+        val minPedals = if (driving) 96.dp else 160.dp
+        val rows = if (controls.sprintActive) 4 else if (driving) 3 else 2
+        val rightHeight = minPedals + 8.dp + (if (driving) 48.dp else 0.dp)
+        val ignitionLeft = wide && maxHeight < rightHeight + 48.dp
+        val minHeight = if (wide) {
+            val leftHeight = 48.dp + 30.dp + (if (controls.sprintActive) 48.dp else 0.dp)
+            maxOf(rightHeight, leftHeight + 48.dp)
+        } else {
+            minPedals + 30.dp + 48.dp * rows
+        }
+        val layout = if (maxHeight < minHeight) {
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).height(minHeight)
+        } else Modifier.fillMaxSize()
         if (wide) {
-            Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(layout.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.weight(1f)) {
                     Header(model, navigate)
                     Dashboard(model, Modifier.weight(1f))
                     if (controls.sprintActive) SprintClock(model)
+                    if (ignitionLeft) IgnitionButton(model, Modifier.fillMaxWidth().height(48.dp))
                 }
                 Column(Modifier.weight(1f).padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(gap)) {
                     if (driving) Crossfade(controls.sprintActive, animationSpec = tween(200)) { sprint ->
                         if (sprint) SprintActions(model) else TripRow(model)
                     }
                     pedals(Modifier.weight(1f).fillMaxWidth())
-                    IgnitionButton(model, Modifier.fillMaxWidth().height(48.dp))
+                    if (!ignitionLeft) IgnitionButton(model, Modifier.fillMaxWidth().height(48.dp))
                 }
             }
         } else {
             Column(
-                Modifier.widthIn(max = 510.dp).fillMaxSize().padding(horizontal = 16.dp, vertical = gap),
+                Modifier.widthIn(max = 510.dp).then(layout).padding(horizontal = 16.dp, vertical = gap),
                 verticalArrangement = Arrangement.spacedBy(gap),
             ) {
                 Header(model, navigate)
@@ -81,8 +97,7 @@ internal fun DriveScreen(model: EngineViewModel, modifier: Modifier, navigate: (
                         }
                     }
                 }
-                val rows = if (controls.sprintActive) 4 else if (driving) 3 else 2
-                val available = this@BoxWithConstraints.maxHeight - 48.dp * rows - gap * (rows + 3)
+                val available = maxOf(this@BoxWithConstraints.maxHeight, minHeight) - 48.dp * rows - gap * (rows + 3)
                 val minArea = if (controls.mode == DriveMode.MANUAL || real) 160.dp else 128.dp
                 val area = if (available < minArea * 2.35f) {
                     Modifier.height(minOf(minArea, (available - 30.dp).coerceAtLeast(96.dp)))
@@ -217,24 +232,20 @@ private fun TripRow(model: EngineViewModel) {
 private fun ShiftMode(model: EngineViewModel, modifier: Modifier) {
     val manual = model.controls.settings.manualShift
     val position by animateFloatAsState(if (manual) 1f else 0f, tween(160), label = "ShiftMode")
-    BoxWithConstraints(modifier.height(48.dp).clip(RoundedCornerShape(10.dp)).background(Panel)) {
-        val half = maxWidth / 2
-        Box(Modifier.offset { IntOffset((half.toPx() * position).toInt(), 0) }
-            .width(half).fillMaxHeight().padding(3.dp).background(Lime, RoundedCornerShape(8.dp)))
-        Row(Modifier.fillMaxSize().selectableGroup()) {
-            for (hand in listOf(false, true)) {
-                val description = stringResource(if (hand) R.string.shift_manual else R.string.shift_automatic)
-                Box(
-                    Modifier.weight(1f).fillMaxHeight()
-                        .selectable(manual == hand, role = Role.RadioButton) {
-                            model.changeSettings { it.copy(manualShift = hand) }
-                        }.padding(horizontal = 5.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    FitText(if (hand) description else stringResource(R.string.shift_auto_short), 14,
-                        Modifier.clearAndSetSemantics { contentDescription = description },
-                        if (manual == hand) Ink else Mist)
-                }
+    Row(modifier.height(48.dp).shiftHousing().selectableGroup()) {
+        for (hand in listOf(false, true)) {
+            val highlight = if (hand) position else 1f - position
+            val description = stringResource(if (hand) R.string.shift_manual else R.string.shift_automatic)
+            Box(
+                Modifier.weight(1f).fillMaxHeight()
+                    .selectable(manual == hand, role = Role.RadioButton) {
+                        model.changeSettings { it.copy(manualShift = hand) }
+                    }.shiftKey(first = !hand, highlight = highlight, horizontal = true),
+                contentAlignment = Alignment.Center,
+            ) {
+                FitText(if (hand) description else stringResource(R.string.shift_auto_short), 14,
+                    Modifier.clearAndSetSemantics { contentDescription = description },
+                    lerp(Mist, Lime, highlight))
             }
         }
     }

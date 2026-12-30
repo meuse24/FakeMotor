@@ -227,6 +227,25 @@ class TwoFingerShiftTest {
     }
 
     @Test
+    fun cockpitControlsHaveSeparateTouchTargets() {
+        val minimum = (48 * context.resources.displayMetrics.density).toInt()
+        val targets = listOf(
+            R.string.engine_start, R.string.pedal_brake, R.string.pedal_gas,
+            R.string.shift_up, R.string.shift_down,
+        ).map { id ->
+            val label = text(id)
+            val bounds = checkNotNull(find(label, touchTarget = true)) { "$label fehlt" }
+            assertTrue("$label zu klein: $bounds", bounds.width() >= minimum && bounds.height() >= minimum)
+            label to bounds
+        }
+        for ((index, target) in targets.withIndex()) {
+            for (other in targets.drop(index + 1)) {
+                assertTrue("$target überlappt $other", !Rect.intersects(target.second, other.second))
+            }
+        }
+    }
+
+    @Test
     fun pressureFollowsEachMetalPlate() {
         tap(find(text(R.string.engine_start))!!)
         val model = (context.applicationContext as FakeMotorApplication).model
@@ -240,7 +259,8 @@ class TwoFingerShiftTest {
             val start = SystemClock.uptimeMillis()
             send(start, MotionEvent.ACTION_DOWN, point)
             try {
-                for (value in listOf(0f, .5f, 1f, .25f)) {
+                // Richtungswechsel ohne Pause decken extrapolierte Zwischenwerte auf.
+                for (value in listOf(0f, .5f, 1f, .25f, .75f, .5f)) {
                     point.y = bottom - height * value
                     send(start, MotionEvent.ACTION_MOVE, point)
                     instrumentation.waitForIdleSync()
@@ -250,6 +270,8 @@ class TwoFingerShiftTest {
             } finally {
                 send(start, MotionEvent.ACTION_UP, point)
             }
+            instrumentation.waitForIdleSync()
+            assertEquals("Pedal nach Loslassen", 0f, if (gas) model.controls.pedal else model.controls.brake, 0f)
         }
     }
 
@@ -307,22 +329,33 @@ class TwoFingerShiftTest {
         event.recycle()
     }
 
-    private fun find(label: String, timeoutMillis: Long = 8000, prefix: Boolean = false): Rect? {
+    private fun find(
+        label: String, timeoutMillis: Long = 8000, prefix: Boolean = false, touchTarget: Boolean = false,
+    ): Rect? {
         val end = SystemClock.uptimeMillis() + timeoutMillis
         do {
-            automation.rootInActiveWindow?.let { search(it, label, prefix) }?.let { return it }
+            automation.rootInActiveWindow?.let { search(it, label, prefix) }?.let { node ->
+                // Material-Buttons melden die Beschriftung als eigenes Kind.
+                var target = node
+                if (touchTarget) {
+                    while (!target.isClickable && target.isEnabled) {
+                        target = checkNotNull(target.parent) { "Keine Tippfläche für $label" }
+                    }
+                }
+                return Rect().also(target::getBoundsInScreen)
+            }
             SystemClock.sleep(100)
         } while (SystemClock.uptimeMillis() < end)
         return null
     }
 
-    private fun search(node: AccessibilityNodeInfo, label: String, prefix: Boolean): Rect? {
+    private fun search(node: AccessibilityNodeInfo, label: String, prefix: Boolean): AccessibilityNodeInfo? {
         fun matches(value: CharSequence?) =
             value != null && if (prefix) value.startsWith(label) else value.toString() == label
         // Der Zwischenspeicher bekommt geänderte Beschreibungen nicht zuverlässig mit.
         node.refresh()
         if (matches(node.contentDescription) || matches(node.text)) {
-            return Rect().also(node::getBoundsInScreen)
+            return node
         }
         for (i in 0 until node.childCount) {
             node.getChild(i)?.let { search(it, label, prefix) }?.let { return it }

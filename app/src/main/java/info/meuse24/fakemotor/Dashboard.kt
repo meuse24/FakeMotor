@@ -138,7 +138,7 @@ private fun Temperature(label: String, value: String, color: Color, modifier: Mo
 private fun RevScale(model: EngineViewModel, limit: Float) {
     val thousands = ceil(limit / 1000f).toInt()
     val max = thousands * 1000f
-    Spacer(Modifier.fillMaxSize().drawWithCache {
+    Spacer(Modifier.fillMaxSize().graphicsLayer().drawWithCache {
         val r = size.width / 2
         val hub = Offset(r, r)
         val start = 164f

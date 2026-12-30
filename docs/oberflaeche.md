@@ -4,7 +4,7 @@ Für Überarbeitungen der Oberfläche, auch durch andere. Aussehen, Anordnung un
 
 ## Grenzen
 
-- **Ändern:** `MainActivity.kt` (Navigation, Farben), `DriveScreen.kt`, `Dashboard.kt`, `CockpitMeters.kt`, `DynoControls.kt`, `SoundScreen.kt`, `WorkshopScreen.kt`, `SettingsScreen.kt`, `DiagnosticsScreen.kt`, `InfoScreen.kt`, `DriveCharts.kt`, `Pedals.kt`, `RealDrivePanel.kt`, `Components.kt`, `Logo.kt` und `app/src/main/res`.
+- Zur Oberfläche gehören `MainActivity.kt` (Navigation, Farben), `DriveScreen.kt`, `Dashboard.kt`, `CockpitMeters.kt`, `DynoControls.kt`, `SoundScreen.kt`, `WorkshopScreen.kt`, `SettingsScreen.kt`, `DiagnosticsScreen.kt`, `InfoScreen.kt`, `DriveCharts.kt`, `Pedals.kt`, `ShiftControls.kt`, `RealDrivePanel.kt`, `Components.kt`, `Logo.kt` und `app/src/main/res`.
 - **Nicht ändern:** das Modul `:core`, `EngineAudio.kt`, `PhoneSensors.kt`, `DriveRecording.kt`, `DriveService.kt`, `Interruptions.kt`, `ThemeSong.kt` und `SettingsStore.kt`, `OutsideTemperature.kt`, `RoughLocation.kt`. `EngineViewModel.kt` ist die Schnittstelle zur Oberfläche: Ergänzen ist möglich, Vorhandenes umbenennen oder entfernen nicht.
 - Die Oberfläche rechnet nichts selbst. Drehzahl, Tempo, Gang und Last kommen fertig aus `:core`.
 - **Texte nie fest in den Code schreiben:** Jeder Text gehört in `values/strings.xml` (Englisch) **und** `values-de/strings.xml` (Deutsch). Fehlt die deutsche Fassung, meldet `:app:lintDebug` einen Fehler. Namen von Motoren, Betriebsarten, Fahrten und Fahrzuständen liefert `Labels.kt`.
@@ -78,7 +78,9 @@ Die **Werkstatt** ist auch über die Motorauswahl erreichbar. Dort liegen die vi
 
 ## Grafik und Leistung
 
-- Der Klang hat Vorrang. Richtwert auf dem Galaxy A53 ist der jetzige Stand: Cockpit mit 60 Bildern pro Sekunde und höchstens vereinzelte Aussetzer (1 in 15 Minuten).
+- Der Klang hat Vorrang. Ziel auf dem Galaxy A53 sind 60 Bilder pro Sekunde und höchstens ein Tonaussetzer in 15 Minuten. Beim Messen den ersten Durchlauf getrennt ausweisen und alle Durchläufe mit derselben Build-Variante und denselben Eingaben vergleichen.
+- `Pedal` fordert beim ersten Kontakt mit `requestUnbufferedDispatch` direkte Eingaben an. Bei schnellen Richtungswechseln kann eine extrapolierte Position den Druck verfälschen. Bleibt der Druck gleich, entfällt die erneute Aktualisierung der Motorsteuerung.
+- Der Drehzahlmesser zeichnet in einer eigenen Ebene. Die Last- und Beschleunigungsbalken beobachten die Anzahl leuchtender Segmente. Die Menüs beobachten die Sprintsperre über `derivedStateOf`.
 - Feststehendes (Rahmen, Skala, Leuchteffekte) einmal zeichnen und zwischenspeichern, pro Bild nur Bewegliches: `graphicsLayer { rotationZ = ... }` für Nadeln, `drawWithCache` für Skalen. Werte erst beim Zeichnen lesen, dann entfällt das Neuaufbauen der Oberfläche.
 - Unschärfe, große Schatten und Partikel sparsam einsetzen. `Modifier.blur` und eigene Shader (`RuntimeShader`) gibt es erst ab Android 12 bzw. 13, minSdk 26 braucht dafür eine einfache Variante.
 - Im Zeichnen keine Objekte in Mengen anlegen und keine Bilder laden.
@@ -88,7 +90,8 @@ Die **Werkstatt** ist auch über die Motorauswahl erreichbar. Dort liegen die vi
 
 ## Layout und Zugänglichkeit
 
-- Im Cockpit sind Pedale und Schalttasten ohne Scrollen erreichbar, auch auf kleinen Bildschirmen, im Querformat und mit großer Systemschrift. Feste Pixelmaße und bildschirmfüllende Bilder mit eingebauten Knöpfen vermeiden.
+- Ab 440 dp verfügbarer Breite nutzt das Cockpit im Querformat zwei Spalten. Reicht die Höhe rechts für Pedale und Zündung zusammen nicht aus, sitzt die Starttaste links unter den Instrumenten. Unterhalb der Mindesthöhe lässt sich das Cockpit über die Instrumente scrollen.
+- Im Setup reserviert die Zeile zuerst Platz für den Schalter. Die Beschriftung darf umbrechen und die Zeile über 48 dp hinaus vergrößern.
 - Die App zeichnet bis unter die Systemleisten; die Abstände aus `Scaffold` übernehmen.
 - Tippflächen mindestens 48 dp. Zustände nie nur über Farbe zeigen. Text und Werte als echter Text, nicht als Teil eines Bildes.
 - Selbst gezeichnete Elemente brauchen `semantics` (Beschreibung, Rolle, Aktion) für Vorlesefunktion und Tests.
@@ -96,7 +99,9 @@ Die **Werkstatt** ist auch über die Motorauswahl erreichbar. Dort liegen die vi
 ## Tests und Abnahme
 
 - `TwoFingerShiftTest` sucht nach sichtbaren Texten und Beschreibungen: „Motor starten“, „Motor stoppen“, „Gas“, „Hochschalten“, „Gang 3“, „Gas“ mit Prozentwert und „Gas ▲“. Werden sie geändert, muss der Test mitgeändert werden.
-- `pressureFollowsEachMetalPlate` prüft beide Pedale bei 0, 50, 100 und 25 %. `shiftsWhileGasIsHeld` erwartet beim Schalten weiterhin 100 % Gas.
+- `cockpitControlsHaveSeparateTouchTargets` prüft Starttaste, beide Pedale und beide Schalttasten auf mindestens 48 × 48 dp und Überschneidungen. Im Hochformat und bei 480 × 240 dp im Querformat ausführen.
+- `pressureFollowsEachMetalPlate` prüft beide Pedale bei 0, 50, 100, 25, 75 und erneut 50 % sowie die Rückkehr auf null beim Loslassen. `shiftsWhileGasIsHeld` erwartet beim Schalten weiterhin 100 % Gas.
+- Bei 400 × 240 dp über die Instrumente nach oben wischen. Die Starttaste muss vollständig erreichbar sein. Bei 320 × 568 dp und 200 % Schriftgröße im Setup die Musikoption prüfen. Beschriftung und Schalter müssen nebeneinander vollständig sichtbar sein.
 - Danach prüfen: `.\gradlew :core:test`, die Gerätetests (siehe [README](../README.md)), alle Motoren, alle drei Betriebsarten, Hoch- und Querformat, Motorwechsel während der Fahrt, Loslassen aller Pedale.
 
 ## Rechte und Übergabe

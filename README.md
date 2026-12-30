@@ -11,6 +11,8 @@ Android-App, die künstlichen Motorklang in Echtzeit erzeugt: V8 klassisch, V8 S
 Oben rechts wechselst du zwischen Simulator, Sprint, Live und Prüfstand. Dort findest du auch Werkstatt, Setup, Diagnose und Info. Die Klangregler öffnest du unter **Setup → Klang**.
 
 - **Simulator** – Wähle **Selbst fahren** und **Auto** oder **Hand**. Die Automatik startet beim Selbstfahren in **N**. Zwischen den Pedalen wählst du **D** zum Fahren oder **N** zum freien Hochdrehen und Ausrollen. Bei Gas und Bremse entspricht die Unterkante der Metallplatte 0 %, die Mitte 50 % und die Oberkante 100 %. Beim Loslassen federt das Pedal zurück. Die Motorlast unter dem Tacho kann vom Pedaldruck abweichen.
+  - Bei **Hand** kannst du Gas halten und mit dem zweiten Finger zwischen den Pedalen auf **+** oder **−** tippen. Aus dem ersten Gang schaltest du mit **−** in den Leerlauf.
+  - Im niedrigen Querformat wandert die Starttaste nach links unter die Instrumente. In sehr kleinen Fenstern kannst du über die Instrumente nach oben wischen, um die unteren Tasten zu erreichen.
 - **Live** – Der Beschleunigungsbalken zeigt Bremsen links und Beschleunigen rechts. Nach der Standortfreigabe siehst du bei ausreichendem Platz den Verlauf der letzten 15 Sekunden.
 - **Prüfstand** – Die grüne Kurve zeigt die Drehzahl im Verhältnis zur Drehzahlgrenze, die blaue die Last. **Leerlauf**, **50 %** und **Vollgas** stellen beide Regler ein. **Hochlauf** fährt bei laufendem Motor in rund acht Sekunden vom Leerlauf bis zur Drehzahlgrenze und kehrt zum vorherigen Drehzahlwert zurück. Die Last bleibt dabei gleich. **Stopp** setzt die Drehzahl auf Leerlauf. Auch das Bewegen eines Reglers bricht den Test ab.
 
@@ -133,6 +135,15 @@ adb shell am instrument -w info.meuse24.fakemotor.test/androidx.test.runner.Andr
 - Nicht `connectedAndroidTest` verwenden: Es deinstalliert danach die App samt Einstellungen.
 - Das Handy währenddessen nicht benutzen, ein App-Wechsel lässt `TwoFingerShiftTest` scheitern.
 - Gegen einen Release-Build muss die Test-APK mit `apksigner` und demselben Schlüssel neu signiert werden.
+
+Für einen gezielten Cockpit-Test im Hochformat und bei 480 × 240 dp im Querformat genügt nach der Installation dieser Aufruf. Er prüft die Größe und Trennung der Tippflächen, schnelle Pedalbewegungen und das Schalten bei gehaltenem Gas.
+
+```powershell
+$klasse = "info.meuse24.fakemotor.TwoFingerShiftTest"
+adb shell am instrument -w -e class "$klasse#cockpitControlsHaveSeparateTouchTargets,$klasse#pressureFollowsEachMetalPlate,$klasse#shiftsWhileGasIsHeld" info.meuse24.fakemotor.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+Weitere Prüfschritte für Split-Screen und große Schrift stehen im [Leitfaden zur Oberfläche](docs/oberflaeche.md#tests-und-abnahme).
 
 ## Aufgezeichnete Fahrten verwalten
 

@@ -4,7 +4,6 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,6 +17,9 @@ import androidx.compose.ui.unit.*
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.motionEventSpy
+import androidx.compose.ui.platform.LocalView
+import android.view.MotionEvent
 import info.meuse24.fakemotor.core.DriveMode
 
 /** Während einer fertigen Fahrt zeigen die Pedale nur an, was der virtuelle Fahrer tut. */
@@ -32,25 +34,24 @@ internal fun Pedals(model: EngineViewModel, modifier: Modifier, showShift: Boole
             Pedal(
                 stringResource(R.string.pedal_brake), gas = false, if (automatic) drive?.brake ?: 0f else controls.brake, !automatic,
                 Modifier.weight(1f).fillMaxHeight(),
-            ) { v -> model.change { it.copy(brake = v) } }
+            ) { v -> model.change { if (it.brake == v) it else it.copy(brake = v) } }
         }
         if (driving && showShift && controls.driveSettings.manualShift) {
             val gear by remember(model) { derivedStateOf { model.status.drive?.gear ?: model.controls.startingGear } }
             ShiftPaddles(gear, model::shift, Modifier.width(72.dp).fillMaxHeight())
         }
         if (driving && showShift && !automatic && !controls.driveSettings.manualShift) {
-            Column(Modifier.width(64.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.width(64.dp).fillMaxHeight().shiftHousing()) {
                 for (neutral in listOf(true, false)) {
                     val selected = controls.settings.autoNeutral == neutral
                     val label = stringResource(if (neutral) R.string.gear_neutral else R.string.gear_drive)
                     Box(
-                        Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                            .background(if (selected) Lime else Panel)
+                        Modifier.weight(1f)
                             .selectable(selected, role = Role.RadioButton) {
                                 model.changeSettings { it.copy(autoNeutral = neutral) }
-                            }.semantics { contentDescription = label },
+                            }.semantics { contentDescription = label }.shiftKey(neutral, if (selected) 1f else 0f),
                         contentAlignment = Alignment.Center,
-                    ) { FitText(if (neutral) "N" else "D", 22, color = if (selected) Ink else Mist) }
+                    ) { FitText(if (neutral) "N" else "D", 24, color = if (selected) Lime else Mist) }
                 }
             }
         }
@@ -59,7 +60,7 @@ internal fun Pedals(model: EngineViewModel, modifier: Modifier, showShift: Boole
         Pedal(
             stringResource(R.string.pedal_gas), gas = true, if (automatic) drive?.pedal ?: 0f else controls.pedal, on && !automatic,
             Modifier.weight(1f).fillMaxHeight().alpha(if (on) 1f else .45f),
-        ) { v -> model.change { it.copy(pedal = v) } }
+        ) { v -> model.change { if (it.pedal == v) it else it.copy(pedal = v) } }
     }
 }
 
@@ -70,12 +71,12 @@ internal fun gearLabel(gear: Int) = if (gear == 0) "N" else gear.toString()
 private fun ShiftPaddles(gear: Int, onShift: (Int) -> Unit, modifier: Modifier) {
     BoxWithConstraints(modifier) {
         val showGear = maxHeight >= 122.dp
-        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-            ShiftPaddle("+", stringResource(R.string.shift_up), Modifier.weight(1f)) { onShift(1) }
+        Column(Modifier.fillMaxSize().shiftHousing(), horizontalAlignment = Alignment.CenterHorizontally) {
+            ShiftPaddle("+", stringResource(R.string.shift_up), Modifier.weight(1f), upper = true) { onShift(1) }
             if (showGear) {
                 FitText(gearLabel(gear), 18, Modifier.heightIn(max = 26.dp), Lime)
             }
-            ShiftPaddle(if (gear == 1) "− N" else "−", stringResource(R.string.shift_down), Modifier.weight(1f)) {
+            ShiftPaddle(if (gear == 1) "− N" else "−", stringResource(R.string.shift_down), Modifier.weight(1f), upper = false) {
                 onShift(-1)
             }
         }
@@ -84,12 +85,11 @@ private fun ShiftPaddles(gear: Int, onShift: (Int) -> Unit, modifier: Modifier) 
 
 /** Schaltet beim Berühren statt erst beim Loslassen. */
 @Composable
-private fun ShiftPaddle(symbol: String, description: String, modifier: Modifier, onShift: () -> Unit) {
+private fun ShiftPaddle(symbol: String, description: String, modifier: Modifier, upper: Boolean, onShift: () -> Unit) {
     val currentOnShift by rememberUpdatedState(onShift)
     var pressed by remember { mutableStateOf(false) }
-    val color = with(MaterialTheme.colorScheme) { if (pressed) primary else secondaryContainer }
     Box(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(color)
+        modifier
             .semantics(mergeDescendants = true) {
                 contentDescription = description
                 role = Role.Button
@@ -107,9 +107,9 @@ private fun ShiftPaddle(symbol: String, description: String, modifier: Modifier,
                         pressed = false
                     }
                 }
-            },
+            }.shiftKey(upper, if (pressed) 1f else 0f),
         contentAlignment = Alignment.Center,
-    ) { Text(symbol, color = if (pressed) Ink else Color.White, style = MaterialTheme.typography.headlineSmall) }
+    ) { FitText(symbol, 28, color = if (pressed) Lime else Color.White) }
 }
 
 private val pedalLabelHeight = 30.dp
@@ -124,6 +124,7 @@ private class PlateRange(areaHeight: Float, gas: Boolean) {
 }
 
 /** Je weiter oben der Finger liegt, desto stärker. Beim Loslassen geht das Pedal auf null. */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 private fun Pedal(
     label: String,
@@ -136,6 +137,7 @@ private fun Pedal(
     val shape = RoundedCornerShape(14.dp)
     val tapLabel = stringResource(R.string.pedal_tap)
     val accent = if (gas) Lime else Coral
+    val view = LocalView.current
     val current by rememberUpdatedState(onPedal)
     var pulse by remember { mutableIntStateOf(0) }
     LaunchedEffect(pulse, enabled) {
@@ -158,6 +160,12 @@ private fun Pedal(
                     role = Role.Button
                     onClick(tapLabel) { pulse++; true }
                 } else disabled()
+            }
+            .motionEventSpy { event ->
+                // Direkte Koordinaten statt einer bis zum nächsten Bild extrapolierten Pedalposition.
+                if (enabled && event.actionMasked == MotionEvent.ACTION_DOWN) {
+                    view.requestUnbufferedDispatch(event)
+                }
             }
             .pointerInput(enabled, gas) {
                 if (!enabled) return@pointerInput

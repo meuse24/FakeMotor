@@ -52,15 +52,20 @@ private fun Meter(label: String, value: String, signed: Boolean, read: () -> Flo
     Row(Modifier.fillMaxWidth().height(23.dp).padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FitText(label, 12, Modifier.widthIn(max = 96.dp), Mist)
+        val count = if (signed) 24 else 32
+        val start = if (signed) count / 2 else 0
+        // Nur neu zeichnen, wenn ein weiteres Segment aufleuchtet oder erlischt.
+        val end by remember(signed, read) {
+            derivedStateOf(structuralEqualityPolicy()) {
+                start + (read().coerceIn(-1f, 1f) * (count - start)).roundToInt()
+            }
+        }
         Canvas(Modifier.weight(1f).height(11.dp)) {
-            val level = read().coerceIn(-1f, 1f)
-            val count = if (signed) 24 else 32
             val step = size.width / count
-            val start = if (signed) count / 2 else 0
-            val end = start + (level * (count - start)).roundToInt()
+            val last = end
             for (i in 0 until count) {
                 val tint = when {
-                    i !in minOf(start, end) until maxOf(start, end) -> Steel
+                    i !in minOf(start, last) until maxOf(start, last) -> Steel
                     signed && i < start -> Coral
                     !signed && i >= 26 -> Amber
                     else -> Lime

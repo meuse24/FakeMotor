@@ -4,6 +4,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.background
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.heightIn
@@ -75,18 +79,53 @@ internal fun Value(label: String, value: String) {
 @Composable
 internal fun IgnitionButton(model: EngineViewModel, modifier: Modifier) {
     val running = model.controls.ignitionOn
+    val accent = if (running) Coral else Lime
     Button(
         onClick = { model.change { it.copy(ignitionOn = !it.ignitionOn, pedal = 0f, brake = 0f) } },
-        modifier = modifier.heightIn(min = 48.dp),
-        shape = RoundedCornerShape(12.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = if (running) Coral else Lime, contentColor = Ink),
-        contentPadding = PaddingValues(horizontal = 8.dp),
+        modifier = modifier.heightIn(min = 48.dp).shiftHousing().ignitionFace(accent),
+        shape = RoundedCornerShape(14.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = accent),
+        contentPadding = PaddingValues(horizontal = 44.dp),
     ) {
-        Canvas(Modifier.size(21.dp)) {
-            drawArc(Ink, -54f, 288f, false, style = Stroke(2.4.dp.toPx()))
-            drawLine(Ink, Offset(center.x, 0f), center, 2.4.dp.toPx())
+        Canvas(Modifier.size(30.dp)) {
+            val r = size.minDimension / 2
+            drawCircle(Ink, r)
+            drawCircle(accent, r * .89f)
+            drawArc(Ink, -52f, 284f, false, Offset(r * .52f, r * .55f), Size(r * .96f, r * .96f),
+                style = Stroke(r * .15f, cap = StrokeCap.Round))
+            drawLine(Ink, Offset(center.x, r * .4f), center, r * .15f, StrokeCap.Round)
         }
-        FitText(stringResource(if (running) R.string.engine_stop else R.string.engine_start), 18, Modifier.padding(start = 10.dp), Ink)
+        FitText(stringResource(if (running) R.string.engine_stop else R.string.engine_start), 18,
+            Modifier.padding(start = 10.dp), accent)
+    }
+}
+
+private fun Modifier.ignitionFace(accent: Color) = drawWithCache {
+    val unit = 1.dp.toPx()
+    val inset = 5 * unit
+    val origin = Offset(inset, inset)
+    val face = Size(size.width - 2 * inset, size.height - 2 * inset)
+    val radius = CornerRadius(9 * unit)
+    val metal = Brush.verticalGradient(
+        0f to Color(0xFF586572), .18f to Steel, .72f to Panel, 1f to Color(0xFF29323C),
+        startY = inset, endY = size.height - inset,
+    )
+    val light = Brush.horizontalGradient(
+        0f to accent.copy(.22f), .22f to Color.Transparent, .78f to Color.Transparent, 1f to accent.copy(.22f),
+    )
+    onDrawBehind {
+        drawRoundRect(metal, origin, face, radius)
+        drawRoundRect(light, origin, face, radius)
+        drawRoundRect(accent, origin, face, radius, style = Stroke(unit))
+        // Die schrägen Balken greifen das M24-Logo auf.
+        for (i in 0..2) {
+            val x = (16 + 8 * i) * unit
+            val tint = accent.copy(1f - .32f * i)
+            for (start in listOf(x, size.width - x)) {
+                drawLine(tint, Offset(start - 3 * unit, center.y + 9 * unit),
+                    Offset(start + 3 * unit, center.y - 9 * unit), 4 * unit)
+            }
+        }
     }
 }
 

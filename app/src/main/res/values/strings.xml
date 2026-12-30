@@ -254,13 +254,15 @@
     <string name="sensor_recorder_title">Trip recorder</string>
     <string name="sensor_recorder">If you switch it on, the app records all readings, plus magnetic field, air pressure and gravity where your phone measures them. Only when you share it does the selected app receive a copy of the data you choose.</string>
     <string name="guide_start_title">Setting off</string>
-    <string name="guide_start">Start the engine in the simulator, select D in automatic or + in manual and press the gas pedal. The higher your finger, the more gas. Letting go returns the pedal to zero.</string>
+    <string name="guide_start">Start the engine in the simulator. Select D in automatic or + in manual. On both the gas and brake pedals, the bottom edge of the metal plate gives 0 %, the middle 50 % and the top edge 100 %. Release the pedal to return to zero.</string>
+    <string name="guide_layout_title">Small windows</string>
+    <string name="guide_layout">In a short landscape window, look for the start button below the instruments on the left. If the bottom of the cockpit is out of view, swipe up on the instruments.</string>
     <string name="guide_engine_title">Engine and power</string>
     <string name="guide_engine">Tap the engine name at the top left to switch engines. The workshop shows stock power in grey and your selection in green. The times compare two simulated automatic runs. Use “Use stock” and “Restore tune” to compare them. Preview plays a gear change.</string>
     <string name="guide_trip_title">Sit back</string>
     <string name="guide_trip">Under “Trip”, pick a ready-made drive instead of “Drive yourself”, for example city traffic or highway.</string>
     <string name="guide_shift_title">Shift yourself</string>
-    <string name="guide_shift">Next to “Drive yourself”, switch from “Auto” to “Manual”. You start in neutral (N). Press + for first gear and − to return to neutral. Ready-made and real drives always shift automatically.</string>
+    <string name="guide_shift">Select “Manual” next to “Drive yourself”. Hold the gas and use a second finger to tap + between the pedals to shift up or − to shift down. From first gear, tap − to return to neutral (N). Ready-made and real drives always shift automatically.</string>
     <string name="guide_neutral_title">Neutral and dyno</string>
     <string name="guide_neutral">When driving yourself, the automatic starts in N. Select D between the pedals to drive. Select N to coast. In neutral (N), you can rev the engine without moving. “Dyno” sets engine speed and load to fixed values.</string>
     <string name="guide_sprint">Choose “🏁 Sprint” from the top-right menu. Before starting, tap the target speed to change it or use Setup → Sprint Challenge. Start the engine and rev in N. In Free start, press + to engage first gear and start the timer. Shift up before the rev limiter kicks in. At the finish, check your splits or tap “Again”. Tap × to return to the simulator with your previous gearbox setting.</string>
