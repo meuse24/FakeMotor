@@ -1,6 +1,8 @@
 package info.meuse24.fakemotor
 
 import android.app.Application
+import android.app.KeyguardManager
+import android.os.PowerManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -258,10 +260,12 @@ class EngineViewModel(private val application: Application) {
         val useObd = driving && obdConfig.enabled && obdConfig.address.isNotEmpty()
         obd.update(if (useObd) obdConfig else null)
         if (!useObd) obdReading = phone.inbox.obd
-        if (driving != serviceWanted || useObd != DriveService.obdWanted) {
+        val playing = controls.ignitionOn
+        if (playing != serviceWanted || driving != DriveService.locationWanted || useObd != DriveService.obdWanted) {
+            DriveService.locationWanted = driving
             DriveService.obdWanted = useObd
-            serviceWanted = driving
-            if (driving) DriveService.start(application) else DriveService.stop(application)
+            serviceWanted = playing
+            if (playing) DriveService.start(application) else DriveService.stop(application)
         }
         val active = real && (foreground || driving)
         phone.update(active, recording = active && recordDrives && controls.ignitionOn)
@@ -286,17 +290,21 @@ class EngineViewModel(private val application: Application) {
     fun enterForeground() {
         if (foreground) return
         foreground = true
+        backgroundWatch?.cancel()
         song.onForeground(engineSounding = audio.status.playing)
         updateSong()
         updatePhone()
         // Erst eine sichtbare App darf dem Dienst den Standort sichern, falls ihn das Auto gestartet hat.
-        if (serviceWanted) DriveService.start(application)
+        if (serviceWanted && (DriveService.locationWanted || !DriveService.isRunning)) DriveService.start(application)
     }
 
-    /** Nur eine echte Fahrt läuft weiter, wenn der Bildschirm ausgeht oder eine andere App kommt. */
+    /** Beim Sperren bleibt der Motor hörbar. Ein normaler App-Wechsel beendet weiterhin die Simulation. */
     fun leaveForeground() {
         foreground = false
-        if (!serviceWanted || !(DriveService.isRunning || belongsToCar)) {
+        if (controls.mode != DriveMode.REAL) temperatures.cancelRefresh()
+        val locked = !application.getSystemService(PowerManager::class.java).isInteractive ||
+            application.getSystemService(KeyguardManager::class.java).isKeyguardLocked
+        if (!serviceWanted || (!locked && controls.mode != DriveMode.REAL)) {
             stopEngine()
             temperatures.cancelRefresh()
             return
@@ -311,6 +319,11 @@ class EngineViewModel(private val application: Application) {
             while (!foreground && controls.ignitionOn) {
                 refreshStatus()
                 delay(1000)
+                // onStop kann unmittelbar nach dem Start noch vor onStartCommand eintreffen.
+                if (!foreground && !DriveService.isRunning && !belongsToCar) {
+                    stopEngine()
+                    break
+                }
             }
         }
     }

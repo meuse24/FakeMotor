@@ -55,7 +55,7 @@ Die App startet im Cockpit. Das Menü oben rechts enthält Simulator, Sprint, Li
 
 Die **Werkstatt** ist auch über die Motorauswahl erreichbar. Dort liegen die vier festen Abstimmungen und **Eigene Leistung** mit dem einzigen PS-Regler. Die Hörprobe nutzt die gewählte Stufe. Der Serienvergleich schaltet sofort um.
 
-**Setup → Klang** öffnet die Klangregler direkt unter der Motorauswahl. Zurück führt von dort ins Setup, von den aufgezeichneten Fahrten zur Diagnose und von den Hauptseiten ins Cockpit. Das gilt für die Zurück-Taste im Kopfbereich und die Android-Zurück-Geste.
+Das Setup hat die Bereiche „Motor und Ton“, „Fahren“ und „Allgemein“. Die Zeilen zeigen aktuelle Werte und lassen sich unabhängig aufklappen. **Setup → Klang** öffnet die Klangregler direkt unter der Motorauswahl. Musik, Lautstärke, Ausgabe und Tonverzögerung stehen zusammen unter „Tonausgabe und Musik“. Zurück führt von dort ins Setup, von den aufgezeichneten Fahrten zur Diagnose und von den Hauptseiten ins Cockpit. Das gilt für die Zurück-Taste im Kopfbereich und die Android-Zurück-Geste.
 
 | Modus | Zusätzliche Anzeigen bei ausreichender Höhe |
 |---|---|

@@ -1,6 +1,10 @@
 package info.meuse24.fakemotor
 
+import android.app.KeyguardManager
+import android.os.PowerManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assume.assumeFalse
 import info.meuse24.fakemotor.core.DriveMode
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -61,6 +65,57 @@ class MainActivityTest {
             model.refreshStatus()
             assertFalse("Motor aus", model.controls.ignitionOn)
             assertEquals("Drehzahlmesser steht auf null", 0f, model.status.rpm, 0f)
+        }
+    }
+
+    /** Nur auf einem Testgerät ohne PIN: Die Anzeige tatsächlich schlafen legen und wieder wecken. */
+    @Test
+    fun engineKeepsStreamingWithDisplayOff() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        assumeFalse(context.getSystemService(KeyguardManager::class.java).isDeviceSecure)
+        val power = context.getSystemService(PowerManager::class.java)
+        val audio = hidden(model, "audio").get(model)!!
+        val status = hidden(audio, "trackStatus")
+        fun shell(command: String) {
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(
+                instrumentation.uiAutomation.executeShellCommand(command),
+            ).use { it.readBytes() }
+        }
+        val original = model.controls
+        try {
+            for ((mode, sprint) in listOf(
+                DriveMode.DRIVE to false, DriveMode.DRIVE to true,
+                DriveMode.MANUAL to false, DriveMode.REAL to false,
+            )) {
+                onMain {
+                    model.change { it.copy(mode = mode, scenario = null, settings = it.settings.copy(sprintEnabled = sprint)) }
+                }
+                start()
+                await("Wiedergabedienst") { DriveService.isRunning }
+                try {
+                    shell("input keyevent KEYCODE_SLEEP")
+                    await("Bildschirm aus") { !power.isInteractive && !hidden(model, "foreground").getBoolean(model) }
+                    repeat(3) {
+                        val before = status.get(audio)
+                        Thread.sleep(1100)
+                        val current = status.get(audio) as AudioStatus
+                        assertFalse(power.isInteractive)
+                        assertTrue("Audioblöcke in $mode, Sprint=$sprint", current !== before && current.playing)
+                        assertTrue("Medienwiedergabe in $mode", songPlays() && DriveService.isRunning)
+                    }
+                } finally {
+                    shell("input keyevent KEYCODE_WAKEUP")
+                    shell("wm dismiss-keyguard")
+                }
+                await("Cockpit wieder aktiv") { hidden(model, "foreground").getBoolean(model) }
+                assertTrue(model.controls.ignitionOn)
+                onMain { model.stopEngine() }
+                awaitSilence()
+                await("Dienst beendet") { !DriveService.isRunning }
+            }
+        } finally {
+            onMain { model.change { original.copy(ignitionOn = false) } }
         }
     }
 

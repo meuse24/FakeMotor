@@ -15,7 +15,7 @@ import android.os.PowerManager
 import android.util.Log
 
 /**
- * Hält eine echte Fahrt am Leben, wenn der Bildschirm aus oder eine andere App offen ist. Motor und
+ * Hält den Motorton bei gesperrtem Bildschirm und in Live auch beim App-Wechsel aktiv. Motor und
  * Sensoren gehören weiter dem [EngineViewModel]; der Dienst liefert nur Benachrichtigung und Recht
  * auf Hintergrundbetrieb.
  */
@@ -61,7 +61,7 @@ class DriveService : Service() {
 
     private fun showNotification() {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.mode_real), NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, getString(R.string.motor_notification_title), NotificationManager.IMPORTANCE_LOW),
         )
         val open = PendingIntent.getActivity(
             this, 0,
@@ -71,10 +71,11 @@ class DriveService : Service() {
         val stop = PendingIntent.getService(
             this, 1, Intent(this, DriveService::class.java).setAction(ACTION_STOP_ENGINE), PendingIntent.FLAG_IMMUTABLE,
         )
+        val live = locationWanted
         val notification = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(getString(R.string.notification_title))
-            .setContentText(getString(R.string.notification_text))
+            .setContentTitle(getString(if (live) R.string.notification_title else R.string.motor_notification_title))
+            .setContentText(getString(if (live) R.string.notification_text else R.string.motor_notification_text))
             .setContentIntent(open)
             .setOngoing(true)
             .setCategory(Notification.CATEGORY_SERVICE)
@@ -89,9 +90,10 @@ class DriveService : Service() {
         }
         if (Build.VERSION.SDK_INT >= 29) {
             val media = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+            val location = if (live) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
             val bluetooth = if (obdWanted && canConnectObd()) ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE else 0
             try {
-                startForeground(NOTIFICATION, notification.build(), media or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION or bluetooth)
+                startForeground(NOTIFICATION, notification.build(), media or location or bluetooth)
             } catch (e: SecurityException) {
                 // Aus dem Auto gestartet, ohne dass die App offen ist: Der Ton läuft, GPS erst nach dem Öffnen.
                 Log.w("DriveService", "Kein Standort im Hintergrund", e)
@@ -103,6 +105,7 @@ class DriveService : Service() {
     }
 
     companion object {
+        var locationWanted = false
         var obdWanted = false
 
         /** Wahr, sobald die Fahrt auch ohne sichtbare App weiterlaufen darf. */

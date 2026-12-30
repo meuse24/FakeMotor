@@ -66,7 +66,6 @@ internal fun ObdSettings(model: EngineViewModel) {
         } else devices = context.obdDevices()
     }
 
-    Section(stringResource(R.string.obd_section))
     SwitchRow(stringResource(R.string.obd_switch), config.enabled) { on ->
         if (on && (config.address.isEmpty() || !context.canConnectObd())) choose()
         else model.changeObd(config.copy(enabled = on))
@@ -82,7 +81,6 @@ internal fun ObdSettings(model: EngineViewModel) {
         }
         Text(stringResource(if (config.elroq) R.string.obd_elroq else R.string.obd_standard),
             style = MaterialTheme.typography.bodySmall)
-        Text(obdLabel(model))
         if (model.obd.status == R.string.obd_idle) {
             key(config.address, config.elroq) { ObdTestPanel(model, config) }
         } else Text(stringResource(R.string.obd_stop_live), style = MaterialTheme.typography.bodySmall)

@@ -18,7 +18,7 @@ Günther Meusburger (MEUSE24). Fragen zum Datenschutz: über die Kontaktangabe d
 
 - **Ungefährer Standort für die Außentemperatur:** Ist er freigegeben, ruft die App bei jedem Motorstart, und wenn du die fehlende Temperaturanzeige antippst, die aktuelle Temperatur bei [Open-Meteo](https://open-meteo.com) ab. Übertragen werden der auf etwa 1 km gerundete Ort und, falls bekannt, die auf 50 m gerundete Höhe, verschlüsselt über HTTPS. Klappt der Abruf nicht, versucht die App es einige Male erneut. In „Live“ stammt der Ort vom GPS und wird vor dem Senden genauso gerundet.
 - **Genauer Standort für „Live“:** Tempo und Ort aus dem GPS steuern den Motorklang. Sie werden auf dem Handy verarbeitet und, außer gerundet für die Temperatur, nicht automatisch übertragen.
-- **Im Hintergrund:** Eine echte Fahrt läuft nach dem Motorstart weiter, auch bei ausgeschaltetem Bildschirm oder geöffneter Navigation. Das gilt auch, wenn du sie über Android Auto startest. Solange zeigt Android eine Benachrichtigung mit „Motor stoppen“. Außerhalb einer solchen Fahrt liest die App im Hintergrund keinen Standort.
+- **Im Hintergrund:** In allen Modi bleibt der laufende Motor bei gesperrtem Bildschirm hörbar. Eine echte Fahrt läuft auch bei geöffneter Navigation weiter. Das gilt auch, wenn du sie über Android Auto startest. Solange zeigt Android eine Benachrichtigung mit „Motor stoppen“. Außerhalb einer solchen Fahrt liest die App im Hintergrund keinen Standort.
 
 Rechtsgrundlage ist deine Einwilligung durch die Standortfreigabe. Du kannst sie jederzeit in den Android-Einstellungen entziehen. Ohne Freigabe funktionieren alle simulierten Fahrten weiter, nur ohne neue Außentemperatur.
 
@@ -87,7 +87,7 @@ Günther Meusburger (MEUSE24). For privacy questions, use the developer contact 
 
 - **Approximate location for the outside temperature:** If allowed, the app requests the current temperature from [Open-Meteo](https://open-meteo.com) at every engine start and when you tap the missing temperature display. It sends the location rounded to about 1 km and, if known, the altitude rounded to 50 m, encrypted via HTTPS. If a request fails, the app retries a few times. In “Live” the location comes from GPS and is rounded in the same way before sending.
 - **Precise location for “Live”:** Speed and position from GPS control the engine sound. They are processed on the phone and, apart from the rounded location for the temperature, are not transmitted automatically.
-- **In the background:** Once the engine is started, a real drive continues with the screen off or while a navigation app is open. This also applies if you start it from Android Auto. During that time Android shows a notification with “Stop engine”. Outside such a drive, the app does not read your location in the background.
+- **In the background:** Engine audio continues with the screen off in all modes. A real drive also continues while a navigation app is open. This also applies if you start it from Android Auto. During that time Android shows a notification with “Stop engine”. Outside such a drive, the app does not read your location in the background.
 
 The legal basis is your consent, given by allowing location access. You can withdraw it at any time in the Android settings. Without it, all simulated drives keep working, just without a new outside temperature.
 

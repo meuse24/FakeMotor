@@ -4,11 +4,19 @@
 
 Android-App, die künstlichen Motorklang in Echtzeit erzeugt: V8 klassisch, V8 Sport, Diesel-Pickup, V8 Grollen, V-Twin, Yamaha Tracer 9 GT+ und ein Raumschiff mit Gangschaltung, mit Schaltgeräuschen, einstellbarer Leistung und fertigen Fahrten. In „Live“ folgt der Motor dem eigenen Auto. Die App spricht Deutsch, wenn das Handy auf Deutsch eingestellt ist, sonst Englisch. Ein Wochenendprojekt im Vibe-Coding.
 
-<img src="docs/fahren.png" width="210" alt="Simulator mit Handschaltung"> <img src="docs/hauptmenue.png" width="210" alt="Hauptmenü im Cockpit"> <img src="docs/echte-fahrt.png" width="210" alt="Live vor der Standortfreigabe"> <img src="docs/pruefstand.png" width="210" alt="Drehzahl und Last während des Hochlaufs">
+<img src="docs/fahren.png" width="210" alt="Simulator mit Handschaltung"> <img src="docs/hauptmenue.png" width="210" alt="Hauptmenü im Cockpit"> <img src="docs/echte-fahrt.png" width="210" alt="Live mit simuliertem GPS-Signal"> <img src="docs/pruefstand.png" width="210" alt="Drehzahl und Last während des Hochlaufs">
 
 ## Cockpit
 
-Oben rechts wechselst du zwischen Simulator, Sprint, Live und Prüfstand. Dort findest du auch Werkstatt, Setup, Diagnose und Info. Die Klangregler öffnest du unter **Setup → Klang**.
+Oben rechts wechselst du zwischen Simulator, Sprint, Live und Prüfstand. Dort findest du auch Werkstatt, Setup, Diagnose und Info. Im **Setup** siehst du die aktuellen Werte schon in der Übersicht. Tippe auf eine Zeile, um die Optionen auf- und wieder zuzuklappen. **Klang** öffnet die Klangregler direkt.
+
+| Bereich | Einstellungen |
+|---|---|
+| Motor und Ton | Motor, Klang, Tonausgabe und Musik einschließlich Tonverzögerung |
+| Fahren | Getriebe und Reaktion, Sprint Challenge, OBD2-Livedaten |
+| Allgemein | Einheiten und simulierte Sensorfehler |
+
+**Bildschirm aus:** Ein laufender Motor bleibt beim Sperren in allen Modi hörbar. Beim Wechsel zu einer anderen App läuft nur Live weiter. Du kannst den Motor in der Benachrichtigung stoppen, sofern Benachrichtigungen erlaubt sind.
 
 - **Simulator** – Wähle **Selbst fahren** und **Auto** oder **Hand**. Die Automatik startet beim Selbstfahren in **N**. Zwischen den Pedalen wählst du **D** zum Fahren oder **N** zum freien Hochdrehen und Ausrollen. Bei Gas und Bremse entspricht die Unterkante der Metallplatte 0 %, die Mitte 50 % und die Oberkante 100 %. Beim Loslassen federt das Pedal zurück. Die Motorlast unter dem Tacho kann vom Pedaldruck abweichen.
   - Bei **Hand** kannst du Gas halten und mit dem zweiten Finger zwischen den Pedalen auf **+** oder **−** tippen. Aus dem ersten Gang schaltest du mit **−** in den Leerlauf.
@@ -18,7 +26,7 @@ Oben rechts wechselst du zwischen Simulator, Sprint, Live und Prüfstand. Dort f
 
 Auf kleinen Displays entfallen einzelne Zusatzanzeigen und Schnellwahltasten. Über **☰** erreichst du das Menü auch dann, wenn der Modusname keinen Platz hat. Mit dem Zurück-Pfeil oder der Android-Zurück-Geste kommst du von Klang ins Setup und von dort ins Cockpit.
 
-<img src="docs/setup.png" width="210" alt="Setup mit Klang unter der Motorauswahl"> <img src="docs/klang.png" width="210" alt="Klangregler und Pedale"> <img src="docs/info.png" width="210" alt="Info zu Version 0.9.4">
+<img src="docs/setup.png" width="210" alt="Setup mit aufklappbaren Bereichen und aktuellen Werten"> <img src="docs/klang.png" width="210" alt="Klangregler und Pedale"> <img src="docs/info.png" width="210" alt="Info zu Version 0.9.4">
 
 ## Werkstatt
 
@@ -51,7 +59,7 @@ Wie schnell schaffst du 0–150 km/h oder 0–100 mph? Öffne oben rechts das Me
 
 Die Auswahl hängt von Motor und Leistung ab. Beim Wechsel der Einheit lädt die App das zuletzt gewählte Ziel und die passenden Bestzeiten und Ghosts. Bestehende km/h-Rekorde bleiben erhalten.
 
-Beim Wechsel zu Sprint stoppt der Motor. **„Ich gegen mich“** läuft in Schleife, auf Englisch **„Me Versus Me“**. Beim Motorstart blendet der Song aus. Unter **Setup → Musik bei Motor aus** kannst du Sprint-Musik und Titelsong gemeinsam abschalten. [Songtexte und Audioformat](docs/sprint-song.md)
+Beim Wechsel zu Sprint stoppt der Motor. **„Ich gegen mich“** läuft in Schleife, auf Englisch **„Me Versus Me“**. Beim Motorstart blendet der Song aus. Unter **Setup → Tonausgabe und Musik → Musik bei Motor aus** kannst du Sprint-Musik und Titelsong gemeinsam abschalten. [Songtexte und Audioformat](docs/sprint-song.md)
 
 1. Starte den Motor im Simulator. Im Leerlauf **N** kannst du bereits Gas geben.
 2. Drücke **+** für den ersten Gang. Jetzt läuft die Uhr. Schalte vor dem Drehzahlbegrenzer hoch.

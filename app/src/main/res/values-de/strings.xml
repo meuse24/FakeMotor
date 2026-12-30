@@ -95,6 +95,8 @@
     <string name="recording_failed">Aufzeichnung fehlgeschlagen</string>
     <string name="grant_location">Genauen Standort freigeben</string>
     <string name="grant_location_settings">Genauen Standort in Einstellungen freigeben</string>
+    <string name="motor_notification_title">Motor läuft</string>
+    <string name="motor_notification_text">Der Motorton läuft auch bei ausgeschaltetem Bildschirm weiter.</string>
     <string name="notification_title">Live-Fahrt läuft</string>
     <string name="notification_text">Der Motor folgt GPS und Sensoren.</string>
 
@@ -141,10 +143,21 @@
     <string name="sound_real">Drehzahl und Last folgen der echten Fahrt. Zum Ausprobieren im Simulator „Selbst fahren“ und „Hand“ wählen.</string>
 
     <!-- Bildschirm „Setup“ -->
+    <string name="setup_engine_audio">Motor und Ton</string>
+    <string name="setup_sound_hint">Tonlage, Blubbern und mehr</string>
+    <string name="setup_audio">Tonausgabe und Musik</string>
+    <string name="setup_drive">Fahren</string>
+    <string name="setup_gears">Getriebe und Reaktion</string>
+    <string name="setup_no_lights">Ohne Ampel</string>
+    <string name="setup_obd_off">Aus · Bluetooth-Adapter</string>
+    <string name="setup_obd_standard">Ein · Standardprofil</string>
+    <string name="setup_general">Allgemein</string>
+    <string name="setup_sim_hint">GPS und Sensorrauschen</string>
+    <string name="setup_expanded">Ausgeklappt</string>
+    <string name="setup_collapsed">Eingeklappt</string>
     <string name="section_engine">Motor</string>
     <string name="theme_song">Musik bei Motor aus</string>
     <string name="section_units">Einheiten</string>
-    <string name="section_gearbox">Getriebe</string>
     <string name="manual_shift">Von Hand schalten</string>
     <string name="shift_strength">Schaltruck</string>
     <string name="shift_sound">Schaltgeräusche</string>
@@ -271,14 +284,14 @@
     <string name="guide_temperature_title">Temperaturen</string>
     <string name="guide_temperature">Die Motorliste zeigt die berechnete Temperatur jedes Motors. Blau bedeutet kalt, Weiß zeigt die Aufwärmphase, Grün den Betriebsbereich, Orange einen heißen Motor und Rot eine Überhitzung. Ein kalter Motor läuft unruhiger. Die Leistungseinstellung ändert die Restwärme nicht. Die App fragt beim Start die Außentemperatur über den ungefähren Standort ab. Tippe auf den Strich neben dem Drehzahlmesser, um es erneut zu versuchen. Wetterwerte gelten drei Stunden. Die Einheiten wählst du unter „Setup“.</string>
     <string name="guide_road_title">Unterwegs</string>
-    <string name="guide_road">Nach dem Motorstart darf der Bildschirm aus oder die Navigation offen sein. „Motor stoppen“ steht auch in der Benachrichtigung. Bei Ansagen wird der Motor leiser, bei Anrufen stumm.</string>
+    <string name="guide_road">Nach dem Motorstart kannst du in allen Modi den Bildschirm ausschalten. In Live läuft der Motor auch beim Wechsel zur Navigation weiter. „Motor stoppen“ steht auch in der Benachrichtigung. Bei Ansagen wird der Motor leiser, bei Anrufen stumm.</string>
     <string name="guide_car">In Android Auto erscheint FakeMotor bei den Medien-Apps. Vorher einmal am Handy „Live“ öffnen und den genauen Standort freigeben. Ein Tippen auf einen Motor startet „Live“, Pause stellt ihn ab, Vor und Zurück wechseln den Motor. Der Ton kommt aus der Autoanlage.</string>
     <string name="guide_record_title">Fahrt aufzeichnen</string>
     <string name="guide_record">„Weg und Sensoren aufzeichnen“ speichert die echte Fahrt samt gefahrenem Weg auf dem Handy. Ab Werk ist das aus.</string>
     <string name="guide_sound_title">Klang anpassen</string>
     <string name="guide_sound" formatted="false">Die zehn Regler unter „Setup → Klang“ verfeinern den Klang jeder Stufe. „Alles auf 100 %“ stellt den Klang der gewählten Abstimmung wieder her.</string>
     <string name="guide_song_title">Titel- und Sprint-Musik</string>
-    <string name="guide_song">Beim Wechsel zu „Sprint“ stoppt der Motor. „Ich gegen mich“ läuft in Schleife, bis du den Motor startest. Dann blendet die Musik aus. Außerhalb der Sprintansicht hörst du bei abgestelltem Motor „Null Zylinder, voll Karacho“. Unter „Setup“ schaltet „Musik bei Motor aus“ beide Songs ein oder aus. Bei Android Auto bleibt die Musik aus.</string>
+    <string name="guide_song">Beim Wechsel zu „Sprint“ stoppt der Motor. „Ich gegen mich“ läuft in Schleife, bis du den Motor startest. Dann blendet die Musik aus. Außerhalb der Sprintansicht hörst du bei abgestelltem Motor „Null Zylinder, voll Karacho“. Unter „Setup → Tonausgabe und Musik“ schaltet „Musik bei Motor aus“ beide Songs ein oder aus. Bei Android Auto bleibt die Musik aus.</string>
     <string name="info_safety">Vor der Fahrt einstellen, unterwegs nur als Beifahrer bedienen. Warnsignale müssen hörbar bleiben.</string>
     <string name="info_credits">Entwickelt im Vibe-Coding mit Claude Code (Anthropic) und Codex (OpenAI).</string>
     <string name="info_song_credit">„Null Zylinder, voll Karacho“ und „Ich gegen mich“ wurden mit Suno erstellt.</string>
