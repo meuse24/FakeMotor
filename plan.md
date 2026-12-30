@@ -107,8 +107,8 @@ Phase 1 lief **ohne echte Sensoren**, Phase 2 ergänzt sie (Abschnitt 9). In der
 - Bedienbare Einstellungen, die gespeichert bleiben
 - Seit Phase 2: echte Sensoren, Aufzeichnung und Hintergrundbetrieb
 
-- Optionale OBD2-Livedaten ab 0.9.4 (Beta). Bluetooth Classic, Profiltest, Übernahme und Diagnoseexport sind umgesetzt. Bei fehlenden Werten übernimmt die Handyberechnung.
-- [ ] Elroq 85 Modelljahr 2027 mit Vgate iCar Pro 2S prüfen. Zeiten, Nullpunkt, Drehmomentvorzeichen und Verbindung mit Android Auto vergleichen.
+- Optionale OBD2-Livedaten ab 0.9.4 (Beta). Bluetooth Classic, Profiltest, Übernahme und Diagnoseexport sind umgesetzt. Die Geräteauswahl blendet reine BLE-Geräte aus (am Gerät noch ungetestet). BLE erst ergänzen, wenn Classic am Adapter nachweislich scheitert. Bei fehlenden Werten übernimmt die Handyberechnung.
+- [ ] Elroq 85 Modelljahr 2027 mit Vgate iCar Pro 2S prüfen. Zeiten, Nullpunkt, Pedalverlauf und Verbindung mit Android Auto vergleichen.
 - [ ] Vor der Play-Veröffentlichung unter „App-Inhalte“ den Diensttyp `connectedDevice` für die laufende Bluetooth-Verbindung erklären. Im Video Adapterauswahl, Start in Live, Fahrt im Hintergrund und Stoppen über die Benachrichtigung zeigen. [Play-Console-Hilfe](https://support.google.com/googleplay/android-developer/answer/13392821?hl=de)
 
 ### Nicht im Umfang

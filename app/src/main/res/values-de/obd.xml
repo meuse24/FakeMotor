@@ -5,10 +5,10 @@
     <string name="obd_adapter">Adapter wechseln · %1$s</string>
     <string name="obd_choose">OBD2-Adapter auswählen</string>
     <string name="obd_refresh">Aktualisieren</string>
-    <string name="obd_pair">Bluetooth einschalten und den Adapter zuerst in Android koppeln. Nur den OBD2-Adapter auswählen, z. B. Android-Vlink (Bluetooth Classic).</string>
+    <string name="obd_pair">Bluetooth einschalten und den Adapter zuerst in Android koppeln. Nur den OBD2-Adapter auswählen, z. B. Android-Vlink (Bluetooth Classic). Reine BLE-Geräte erscheinen nicht in der Liste.</string>
     <string name="obd_hint">Live benötigt Standortzugriff für den Rückfall auf GPS. Der Sensortest funktioniert auch ohne Motorstart.</string>
-    <string name="obd_elroq">Experimentelle UDS-Abfragen für Tempo, Fahrpedal und Drehmoment. Am Elroq 85 Modelljahr 2027 noch ungeprüft.</string>
-    <string name="obd_standard">Automatische Erkennung von Tempo, Fahrpedal und Drehmoment. Die E-Motordrehzahl wird nur getestet.</string>
+    <string name="obd_elroq">Experimentelle UDS-Abfragen für Tempo und Fahrpedal. Am Elroq 85 Modelljahr 2027 noch ungeprüft.</string>
+    <string name="obd_standard">Der Test prüft Tempo sowie relative und absolute Fahrpedalstellung.</string>
     <string name="obd_idle">OBD2 bereit für Live</string>
     <string name="obd_connecting">OBD2 verbindet … · Handysensoren</string>
     <string name="obd_failed">OBD2 getrennt · Handysensoren</string>
@@ -17,12 +17,10 @@
     <string name="obd_speed">Fahrzeugtempo</string>
     <string name="obd_estimate">Last geschätzt</string>
     <string name="obd_pedal">Pedal %1$d %%</string>
-    <string name="obd_test">Alle Sensoren testen</string>
+    <string name="obd_test">Tempo und Fahrpedal testen</string>
     <string name="obd_stop_live">Für den Sensortest den virtuellen Motor in Live ausschalten.</string>
     <string name="obd_test_failed">Test fehlgeschlagen. Bluetooth, Freigabe und Adapter prüfen.</string>
     <string name="obd_accelerator">Fahrpedal</string>
-    <string name="obd_torque">Drehmoment A</string>
-    <string name="obd_rpm">Drehzahl A</string>
     <string name="obd_missing">Keine gültige Antwort</string>
     <string name="obd_park">Zum Test das Fahrzeug sicher abstellen und das Fahrpedal loslassen. Ein Häkchen markiert die bevorzugte gültige Antwort je Sensor.</string>
     <string name="obd_apply">Funktionierende Abfragen übernehmen</string>
@@ -31,5 +29,5 @@
     <string name="obd_export">Diagnose exportieren</string>
     <string name="obd_saved">Diagnose gespeichert</string>
     <string name="obd_export_failed">Diagnose konnte nicht gespeichert werden</string>
-    <string name="guide_obd">Ohne Adapter bleibt OBD2 ausgeschaltet. Live nutzt GPS und Handysensoren. Für Fahrzeugdaten den Adapter in Android per Bluetooth Classic koppeln und unter „Setup → OBD2-Livedaten“ auswählen. Bei Bedarf „Geräte in der Nähe“ erlauben. Für den Elroq das experimentelle Škoda-Profil wählen.\n\nIm Stand bei losgelassenem Fahrpedal und ausgeschaltetem virtuellem Motor „Alle Sensoren testen“. Prüfe die Messwerte und tippe auf „Funktionierende Abfragen übernehmen“. „Diagnose exportieren“ speichert die Testantworten als Text.\n\nStarte den Motor in Live. Tempo, Drehmoment und Pedalstellung ergänzen die Handysensoren. Fehlende Werte schätzt die App wieder selbst. Die echte Drehzahl dient nur dem Test.</string>
+    <string name="guide_obd">Ohne Adapter bleibt OBD2 ausgeschaltet. Live nutzt GPS und Handysensoren. Für Fahrzeugdaten den Adapter in Android per Bluetooth Classic koppeln und unter „Setup → OBD2-Livedaten“ auswählen. Bei Bedarf „Geräte in der Nähe“ erlauben. Für den Elroq das experimentelle Škoda-Profil wählen.\n\nIm Stand bei losgelassenem Fahrpedal und ausgeschaltetem virtuellem Motor „Tempo und Fahrpedal testen“. Prüfe die Messwerte und tippe auf „Funktionierende Abfragen übernehmen“. „Diagnose exportieren“ speichert die Testantworten als Text.\n\nStarte den Motor in Live. Tempo und Fahrpedalstellung ergänzen die Handysensoren. Fehlende Werte schätzt die App wieder selbst.</string>
 </resources>

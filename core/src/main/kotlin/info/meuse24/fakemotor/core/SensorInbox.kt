@@ -51,7 +51,7 @@ class SensorInbox : SensorSource, SensorListener {
             lastSpeedTime = vehicle.speedTime
             listener.onGps(lastSpeedTime, vehicle.speed!!)
         }
-        listener.onVehicleLoad(if (vehicle.hasLoad(nowNanos)) vehicle else null, nowNanos)
+        listener.onVehicleLoad(if (vehicle.hasPedal(nowNanos)) vehicle else null, nowNanos)
         val end = written
         // Bei stehendem Motor liest niemand; dann zählen nur die neuesten Werte.
         read = maxOf(read, end - SIZE / 2)

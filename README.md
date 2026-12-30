@@ -95,24 +95,22 @@ Für die APK von GitHub muss Android Auto unbekannte Quellen erlauben: in den Ei
 
 ### OBD2-Livedaten (Beta)
 
-**Ohne Adapter** bleibt die Option ausgeschaltet. Live funktioniert weiterhin mit GPS und den Bewegungssensoren des Handys. Über Bluetooth Classic kann FakeMotor zusätzlich Tempo, Fahrpedalstellung und Drehmoment auslesen. Die Standortfreigabe bleibt für Live erforderlich.
+**Ohne Adapter** bleibt die Option ausgeschaltet. Live funktioniert weiterhin mit GPS und den Bewegungssensoren des Handys. Über Bluetooth Classic kann FakeMotor zusätzlich Tempo und Fahrpedalstellung auslesen. Die Standortfreigabe bleibt für Live erforderlich.
 
 #### Erster Test am Fahrzeug
 
-1. Stelle das Auto sicher ab, aktiviere die Fahrzeugelektronik und lass das Fahrpedal los. Stoppe den virtuellen Motor. Kopple den Adapter in den Android-Bluetooth-Einstellungen. Beim Vgate iCar Pro 2S wähle „Android-Vlink“. Reine BLE-Adapter werden nicht unterstützt.
+1. Stelle das Auto sicher ab, aktiviere die Fahrzeugelektronik und lass das Fahrpedal los. Stoppe den virtuellen Motor. Kopple den Adapter in den Android-Bluetooth-Einstellungen. Beim Vgate iCar Pro 2S wähle „Android-Vlink“. Reine BLE-Adapter werden nicht unterstützt und erscheinen nicht in der Geräteauswahl.
 2. Schalte **Setup → OBD2-Livedaten** ein, erlaube bei Bedarf „Geräte in der Nähe“ und wähle den Adapter. Das Profil **OBD2** prüft Standardabfragen. Für den Elroq 85 wähle **Škoda Elroq**. Die Abfragen für das Modelljahr 2027 sind noch nicht am Fahrzeug bestätigt.
-3. Tippe auf **Alle Sensoren testen**. Der Test zeigt pro Adresse und Code den Messwert, die Dauer einschließlich möglicher Wiederholungen und die letzte Rohantwort. Ein Häkchen kennzeichnet die bevorzugte gültige Antwort je Sensor. Null ist im Stand ein möglicher Messwert. Eine gültige Antwort allein beweist noch nicht, dass die Zuordnung stimmt.
+3. Tippe auf **Tempo und Fahrpedal testen**. Der Test zeigt pro Adresse und Code den Messwert, die Dauer einschließlich möglicher Wiederholungen und die letzte Rohantwort. Ein Häkchen kennzeichnet die bevorzugte gültige Antwort je Sensor. Null ist im Stand ein möglicher Messwert. Eine gültige Antwort allein beweist noch nicht, dass die Zuordnung stimmt.
 4. Prüfe die Ergebnisse und tippe auf **Funktionierende Abfragen übernehmen**. Bei absoluter Pedalstellung dient der Messwert des losgelassenen Pedals als Nullpunkt. Der Wechsel von Adapter oder Profil löscht die Auswahl. **Diagnose exportieren** speichert eine Textdatei mit den Abfragen und Rohantworten, ohne GPS-Route oder Bluetooth-Adresse. Auch ein Test ohne Treffer ist für die Fehlersuche nützlich.
 5. Starte den Motor in **Live**. Die App verwendet die gewählten Abfragen. Ohne gespeicherte Auswahl nutzt sie die Vorgaben des Profils. Fehlen Daten länger als 0,9 Sekunden, übernimmt pro Messwert die Handyberechnung. Nach drei Fehlversuchen pausiert die Abfrage 30 Sekunden. Bei Verbindungsverlust versucht die App den Neuaufbau.
 
 | Messwert | Standard | Zusätzliche Testabfragen beim Elroq |
 |---|---|---|
 | Tempo | 010D | 22F40D |
-| Fahrpedal | 015A | 22F45A oder 22F449 (absolut) |
-| Drehmoment | 01CD | 22033B (hinten) oder 22F4CD |
-| Drehzahl (nur Test) | 01CC | 223DF8 oder 22F4CC |
+| Fahrpedal | 015A oder 0149 (absolut) | 22F45A oder 22F449 (absolut) |
 
-Die App nutzt Drehmoment als Hinweis auf die Last. 400 Nm entsprechen vorläufig Volllast. Negative Werte gelten als Gaswegnahme. Bei fehlendem Drehmoment hilft die Pedalstellung. Im Stand reagiert der Klang nur auf das Pedal, damit Haltemoment am Berg kein Gasgeben auslöst. Die virtuelle Drehzahl folgt dem simulierten Getriebe. Die App codiert keine Steuergeräte. Aufzeichnung und Replay enthalten nur die bisherigen Handydaten.
+Live fragt höchstens zwei Werte ab. Der Test bevorzugt die relative Fahrpedalstellung. Die absolute Variante wird erst nach Übernahme des Tests mit dem gemessenen Nullpunkt verwendet. Das Fahrpedal beeinflusst die Last während der Fahrt zu 65 %, die Bewegungsschätzung zu 35 %. Im Stand reagiert der Klang ab mehr als 5 % Pedalstellung. Die App erkennt Verzögerung aus der Bewegung und liest kein Bremspedal aus. Die virtuelle Drehzahl folgt dem simulierten Getriebe. Die App codiert keine Steuergeräte. Aufzeichnung und Replay enthalten nur die bisherigen Handydaten.
 
 Die Testabfragen orientieren sich an der [SAE-J1979-Parameterübersicht](https://pelican.clutch.engineering/cars/saej1979/parameters), [WiCAN, Elroq](https://github.com/meatpiHQ/wican-fw/blob/main/vehicle_profiles.json) und [OBDb, Škoda Enyaq](https://github.com/OBDb/Skoda-Enyaq/blob/main/signalsets/v3/default.json) (OBDb, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), für den Profiltest ausgewählte und angepasste Signaldaten).
 

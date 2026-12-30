@@ -26,7 +26,6 @@ class ObdTest {
             when (it.sensor) {
                 ObdSensor.SPEED -> if (++calls <= 3) "NO DATA" else "410D48"
                 ObdSensor.PEDAL -> "415A80"
-                else -> "NO DATA"
             }
         }
         repeat(3) { poll(it.toLong()) }
@@ -36,12 +35,12 @@ class ObdTest {
         assertEquals(4, calls)
     }
 
-    @Test fun elroqReadsDifferentAddressesAndSignedHalfRpm() {
+    @Test fun elroqReadsOnlySpeedAndPedal() {
         val sent = mutableListOf<String>()
         val adapter = ObdAdapter { sent.add(it); "OK" }
         adapter.initialize()
         val requests = Obd.candidates(true)
-        assertEquals(15, requests.size)
+        assertEquals(8, requests.size)
         fun checkQuery(code: String, raw: String, expected: Float, filter: String) {
             val request = requests.first { it.command == code }
             adapter.read(request)
@@ -50,8 +49,7 @@ class ObdTest {
             assertEquals(expected, request.decode(raw)!!, 0.001f)
         }
         checkQuery("22F40D", "62F40D48", 72f, "ATCRA17FE007B")
-        checkQuery("22033B", "62033BFF9C", -100f, "ATCRA17FE0076")
-        checkQuery("223DF8", "623DF8FFFF", -0.5f, "ATCRA17FE0076")
+        checkQuery("22F45A", "62F45A80", 128f, "ATCRA17FE007B")
         checkQuery("22F449", "62F44933", 51f, "ATCRA7B0")
         adapter.read(requests.first { it.bus == ObdBus.FUNCTIONAL })
         assertEquals(listOf("ATSP7", "ATCP18", "ATSHDB33F1", "ATCRA18DAF105", "22F40D"), sent.takeLast(5))
@@ -61,26 +59,25 @@ class ObdTest {
 
     @Test fun approvedRoutesExcludeUnselectedSensorsAndNormalizePedal() {
         val selected = Obd.select(true, Obd.candidates(true).filter {
-            it.sensor == ObdSensor.TORQUE || it.bus == ObdBus.ABSOLUTE
+            it.bus == ObdBus.ABSOLUTE
         })
-        assertEquals(2, selected.size)
+        assertEquals(1, selected.size)
         val session = ObdSession(true, selected, 51f)
         val result = session.poll({ 100L }) {
             when (it.command) {
-                "22033B" -> "62033B0190"
                 "22F449" -> "62F44999"
                 else -> error(it.command)
             }
         }
-        assertEquals(400, result.torqueNm)
+        assertNull(result.speed)
         assertEquals(0.5f, result.pedal!!, 0f)
     }
 
-    @Test fun launchRequiresPedalAndIgnoresHillHold() {
+    @Test fun launchRequiresPedal() {
         fun rpm(pedal: Float?): Float {
             val inbox = SensorInbox()
             val chain = DriveChain(EngineProfile.all.first(), inbox)
-            inbox.obd = ObdReading(pedal = pedal, torqueNm = 200)
+            inbox.obd = ObdReading(pedal = pedal)
             repeat(50) { chain.step(0.01f, it * 10_000_000L, DriveSettings()) }
             return chain.drivetrain.rpm
         }
@@ -88,33 +85,31 @@ class ObdTest {
         assertTrue(rpm(0.8f) > rpm(0f))
     }
 
-    @Test fun motorAUsesSupportFlagAndSignedValues() {
-        assertEquals(-100, ObdSensor.TORQUE.decode("013\r0:41CD01FF9C00\r1:00000000000000", false))
-        assertEquals(400, ObdSensor.TORQUE.decode("62 F4 CD 01 01 90", true))
-        assertEquals(3000, ObdSensor.RPM.decode("41CC010BB8", false))
-        assertNull(ObdSensor.TORQUE.decode("41CD020190", false))
-        assertNull(ObdSensor.TORQUE.decode("41CD01FF", false))
-        assertNull(ObdSensor.TORQUE.decode("7F0112", false))
-    }
-
-    @Test fun standardSessionRecoversAfterTemporaryMiss() {
-        val session = ObdSession(false)
-        val replies = mutableMapOf("010D" to "410D48", "015A" to "415AFF", "01CD" to "41CD0100C8")
-        fun poll(t: Long) = session.poll({ t }) { replies.getValue(it.command) }
-        assertEquals(200, poll(0).torqueNm)
-        replies["01CD"] = "NO DATA"
-        val stale = poll(1_000_000_000L)
-        assertFalse(stale.hasTorque(1_000_000_000L))
-        assertTrue(stale.hasPedal(1_000_000_000L))
-        replies["01CD"] = "41CD01FF9C"
-        assertEquals(-100, poll(2_000_000_000L).torqueNm)
+    @Test fun standardPrefersRelativePedalAndCalibratesAbsoluteFallback() {
+        val all = Obd.candidates(false)
+        assertEquals(listOf("010D", "015A", "0149"), all.map { it.command })
+        assertEquals(all.size, all.distinctBy { it.storageKey }.size)
+        assertEquals(listOf("010D", "015A"), Obd.select(false, all).map { it.command })
+        val session = ObdSession(false, all.filter { it.command != "015A" }, 51f)
+        fun poll(t: Long, pedal: String) = session.poll({ t }) {
+            when (it.command) {
+                "010D" -> "410D48"
+                "0149" -> pedal
+                else -> error(it.command)
+            }
+        }
+        assertEquals(0f, poll(0, "414933").pedal!!, 0f)
+        val stale = poll(1_000_000_000L, "NO DATA")
+        assertFalse(stale.hasPedal(1_000_000_000L))
+        assertTrue(stale.hasSpeed(1_000_000_000L))
+        assertEquals(0.5f, poll(2_000_000_000L, "414999").pedal!!, 0f)
     }
 
     @Test fun separateTimeoutsAndDelayedGps() {
         val inbox = SensorInbox()
         val motion = MotionEstimator()
         val t = 2_000_000_000L
-        inbox.obd = ObdReading(20f, t, 0.6f, loadTime = t - 800_000_000)
+        inbox.obd = ObdReading(20f, t, 0.6f, pedalTime = t - 800_000_000)
         inbox.onGps(t - 1, 15f)
         inbox.poll(t, motion)
         assertEquals(20f, motion.gpsSpeed, 0f)
@@ -129,24 +124,13 @@ class ObdTest {
         assertEquals(16f, motion.gpsSpeed, 0f)
     }
 
-    @Test fun freshTorqueTakesPriorityAndExpiresIndependently() {
-        val motion = MotionEstimator()
-        val reading = ObdReading(pedal = 1f, loadTime = 500_000_000, torqueNm = 200, torqueTime = 0)
-        motion.onVehicleLoad(reading, 500_000_000)
-        assertEquals(0.5f, motion.loadHint, 0f)
-        motion.onVehicleLoad(reading.copy(torqueNm = -40), 500_000_000)
-        assertEquals(0f, motion.loadHint, 0f)
-        motion.onVehicleLoad(reading, 1_000_000_000)
-        assertEquals(1f, motion.loadHint, 0f)
-    }
-
     @Test fun pedalRaisesLoadAndFadesOnDisconnect() {
         val inbox = SensorInbox()
         val chain = DriveChain(EngineProfile.all.first(), inbox)
         val settings = DriveSettings()
         val start = 1_000_000_000L
         inbox.onGps(start, 15f)
-        inbox.obd = ObdReading(pedal = 1f, loadTime = start)
+        inbox.obd = ObdReading(pedal = 1f, pedalTime = start)
         repeat(70) { chain.step(0.01f, start + it * 10_000_000L, settings) }
         assertTrue(chain.drivetrain.load > 0.55f)
         inbox.obd = ObdReading()

@@ -69,7 +69,7 @@ class SettingsStore(private val context: Context, private val filePrefix: String
     fun loadObd(): ObdConfig {
         val elroq = prefs.getBoolean("obdElroq", false)
         val saved = prefs.getStringSet("obdRequests", emptySet()).orEmpty()
-        val requests = Obd.candidates(elroq).filter { "${it.bus}.${it.sensor}" in saved }
+        val requests = Obd.candidates(elroq).filter { it.storageKey in saved }
         return ObdConfig(
             prefs.getString("obdAddress", null).orEmpty(), elroq, prefs.getBoolean("obdEnabled", false),
             Obd.select(elroq, requests), prefs.getFloat("obdZero", 0f),
@@ -79,7 +79,7 @@ class SettingsStore(private val context: Context, private val filePrefix: String
     fun saveObd(config: ObdConfig) = prefs.edit()
         .putString("obdAddress", config.address)
         .putBoolean("obdElroq", config.elroq)
-        .putStringSet("obdRequests", config.selected.map { "${it.bus}.${it.sensor}" }.toSet())
+        .putStringSet("obdRequests", config.selected.map { it.storageKey }.toSet())
         .putFloat("obdZero", config.pedalZero)
         .putBoolean("obdEnabled", config.enabled).apply()
 

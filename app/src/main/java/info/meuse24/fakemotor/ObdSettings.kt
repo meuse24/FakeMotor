@@ -17,7 +17,6 @@ import androidx.compose.ui.res.stringResource
 import kotlin.math.roundToInt
 import info.meuse24.fakemotor.core.ObdSensor
 import info.meuse24.fakemotor.core.Obd
-import info.meuse24.fakemotor.core.ObdBus
 import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -33,16 +32,15 @@ internal fun obdLabel(model: EngineViewModel): String {
     val now by produceState(SystemClock.elapsedRealtimeNanos(), reading) {
         do {
             value = SystemClock.elapsedRealtimeNanos()
-            val next = listOf(reading.speedTime, reading.loadTime, reading.torqueTime)
+            val next = listOf(reading.speedTime, reading.pedalTime)
                 .map { it + 900_000_001L }.filter { it > value }.minOrNull() ?: break
             delay((next - value) / 1_000_000L + 1)
         } while (true)
     }
-    if (!reading.hasSpeed(now) && !reading.hasLoad(now)) return stringResource(R.string.obd_no_data)
+    if (!reading.hasSpeed(now) && !reading.hasPedal(now)) return stringResource(R.string.obd_no_data)
     val speed = if (reading.hasSpeed(now)) stringResource(R.string.obd_speed) else "GPS"
     val pedal = reading.pedal
     val load = when {
-        reading.hasTorque(now) -> "${reading.torqueNm} Nm"
         pedal != null && reading.hasPedal(now) -> stringResource(R.string.obd_pedal, (pedal * 100).roundToInt())
         else -> stringResource(R.string.obd_estimate)
     }
@@ -162,8 +160,8 @@ private fun ObdTestPanel(model: EngineViewModel, config: ObdConfig) {
     if (failed) Text(stringResource(R.string.obd_test_failed))
     val selected = Obd.select(config.elroq, results.filter { it.value != null }.map { it.request })
     if (!running && results.isNotEmpty()) {
-        if (!failed && results.size == Obd.candidates(config.elroq).size && selected.any { it.sensor != ObdSensor.RPM }) {
-            val zero = results.firstOrNull { it.request.bus == ObdBus.ABSOLUTE }?.value ?: 0f
+        if (!failed && results.size == Obd.candidates(config.elroq).size && selected.isNotEmpty()) {
+            val zero = results.firstOrNull { it.request in selected && it.request.absolutePedal }?.value ?: 0f
             Button(onClick = { model.changeObd(config.copy(selected = selected, pedalZero = zero)) },
                 modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.obd_apply)) }
         }
@@ -185,15 +183,11 @@ private fun ObdTestPanel(model: EngineViewModel, config: ObdConfig) {
         val label = stringResource(when (request.sensor) {
             ObdSensor.SPEED -> R.string.obd_speed
             ObdSensor.PEDAL -> R.string.obd_accelerator
-            ObdSensor.TORQUE -> R.string.obd_torque
-            ObdSensor.RPM -> R.string.obd_rpm
         })
         val value = result.value?.let {
             when (request.sensor) {
                 ObdSensor.SPEED -> "$it km/h"
                 ObdSensor.PEDAL -> "${(it * 100f / 255).roundToInt()} %"
-                ObdSensor.TORQUE -> "$it Nm"
-                ObdSensor.RPM -> "$it rpm"
             }
         } ?: stringResource(R.string.obd_missing)
         Text((if (request in selected) "✓ " else "") + "$label · $value")

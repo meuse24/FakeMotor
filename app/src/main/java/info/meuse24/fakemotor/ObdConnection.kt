@@ -2,6 +2,7 @@ package info.meuse24.fakemotor
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothSocket
 import android.content.Context
@@ -35,11 +36,12 @@ data class ObdConfig(
 fun Context.canConnectObd() = Build.VERSION.SDK_INT < 31 ||
     checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
 
-/** Nur bereits gekoppelte Geräte. Die Auswahl erfolgt ausdrücklich im Setup. */
+/** Nur bereits gekoppelte Geräte, ohne reine BLE-Geräte (kein RFCOMM). Die Auswahl erfolgt ausdrücklich im Setup. */
 @SuppressLint("MissingPermission")
 fun Context.obdDevices(): List<Pair<String, String>> = try {
     if (!canConnectObd()) emptyList() else getSystemService(BluetoothManager::class.java)
-        ?.adapter?.bondedDevices.orEmpty().map { it.address to (it.name ?: it.address) }.sortedBy { it.second }
+        ?.adapter?.bondedDevices.orEmpty().filter { it.type != BluetoothDevice.DEVICE_TYPE_LE }
+        .map { it.address to (it.name ?: it.address) }.sortedBy { it.second }
 } catch (_: SecurityException) {
     emptyList()
 }
@@ -67,7 +69,7 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
                         while (isActive) {
                             val reading = session.poll(SystemClock::elapsedRealtimeNanos, query)
                             val now = SystemClock.elapsedRealtimeNanos()
-                            val valid = reading.hasSpeed(now) || reading.hasLoad(now)
+                            val valid = reading.hasSpeed(now) || reading.hasPedal(now)
                             withContext(Dispatchers.Main) {
                                 inbox.obd = reading
                                 status = if (valid) R.string.obd_active else R.string.obd_no_data

@@ -28,7 +28,7 @@ Wie bei jedem Internetabruf sieht der Dienst auch deine IP-Adresse. Nach eigenen
 
 ### Optionaler Bluetooth-Adapter (OBD2)
 
-Nur auf Wunsch zeigt die App gekoppelte Geräte zur Auswahl an. Sie speichert die Bluetooth-Adresse des gewählten Adapters, das Profil und den Schalter lokal. Bei laufendem Motor in „Live“ liest sie nach Verfügbarkeit Tempo, relative Fahrpedalstellung und Drehmoment. Der manuelle Sensortest fragt auch die Drehzahl ab und zeigt die Antworten des Adapters an. Die Fahrtdatei enthält keine OBD2-Werte. Bei Übernahme der Testergebnisse speichert die App die ausgewählten Abfragen und gegebenenfalls den Pedalnullpunkt lokal. Nur auf Wunsch speichert „Diagnose exportieren“ die Testabfragen und Rohantworten als Text am gewählten Ort. „Setup“ → „Auf Standard zurücksetzen“ löscht die Auswahl zusammen mit den übrigen Einstellungen.
+Nur auf Wunsch zeigt die App gekoppelte Geräte zur Auswahl an. Sie speichert die Bluetooth-Adresse des gewählten Adapters, das Profil und den Schalter lokal. Bei laufendem Motor in „Live“ liest sie nach Verfügbarkeit Tempo und Fahrpedalstellung. Der manuelle Sensortest zeigt die Antworten des Adapters an. Die Fahrtdatei enthält keine OBD2-Werte. Bei Übernahme der Testergebnisse speichert die App die ausgewählten Abfragen und gegebenenfalls den Pedalnullpunkt lokal. Nur auf Wunsch speichert „Diagnose exportieren“ die Testabfragen und Rohantworten als Text am gewählten Ort. „Setup“ → „Auf Standard zurücksetzen“ löscht die Auswahl zusammen mit den übrigen Einstellungen.
 
 ### Bewegungssensoren
 
@@ -97,7 +97,7 @@ As with any internet request, the service also sees your IP address. According t
 
 ### Optional Bluetooth adapter (OBD2)
 
-On request the app lists paired devices and stores the selected Bluetooth address, profile and switch setting locally. While the engine runs in Live, it reads speed, relative accelerator position and torque where available. The manual sensor test also reads motor speed and displays adapter responses. Drive recordings exclude OBD2 values. Applying test results stores the selected queries and, where applicable, the pedal zero point locally. Export diagnostics saves test queries and raw responses to a text file at a location you choose only on request. Resetting settings clears the selection along with other preferences.
+On request the app lists paired devices and stores the selected Bluetooth address, profile and switch setting locally. While the engine runs in Live, it reads speed and accelerator position where available. The manual sensor test displays adapter responses. Drive recordings exclude OBD2 values. Applying test results stores the selected queries and, where applicable, the pedal zero point locally. Export diagnostics saves test queries and raw responses to a text file at a location you choose only on request. Resetting settings clears the selection along with other preferences.
 
 ### Motion sensors
 

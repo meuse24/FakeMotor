@@ -119,13 +119,8 @@ class Drivetrain(private val profile: EngineProfile, initialSpeed: Float = 0f) {
         val roadLoad = roadLoad(speed, motion.acceleration + motion.slope, state, settings.power(profile))
         val estimated = if (engineBraking && roadLoad < 0.2f) 0f else roadLoad
         // Bei aktivem Tempomat kann das Pedal ruhen, deshalb bleibt die Schätzung beteiligt.
-        // Im Stand darf nur ein bewusst betätigtes Pedal Gas geben, kein Haltemoment am Berg.
-        val launching = speed < 0.5f && motion.launchPedal > 0.05f
-        val hint = when {
-            launching -> motion.launchPedal
-            speed < 0.5f -> Float.NaN
-            else -> motion.loadHint
-        }
+        val launching = speed < 0.5f && motion.loadHint > 0.05f
+        val hint = if (speed < 0.5f && !launching) Float.NaN else motion.loadHint
         val adjustment = if (hint.isNaN()) 0f else (hint - estimated) * 0.65f
         val blend = if (hint.isNaN()) 0.3f else 0.08f
         loadAdjustment += (adjustment - loadAdjustment) * (1f - exp(-seconds / blend))

@@ -5,10 +5,10 @@
     <string name="obd_adapter">Change adapter · %1$s</string>
     <string name="obd_choose">Select OBD2 adapter</string>
     <string name="obd_refresh">Refresh</string>
-    <string name="obd_pair">Enable Bluetooth and pair in Android first. Only select your OBD2 adapter, e.g. Android-Vlink (Bluetooth Classic).</string>
+    <string name="obd_pair">Enable Bluetooth and pair in Android first. Only select your OBD2 adapter, e.g. Android-Vlink (Bluetooth Classic). BLE-only devices are not listed.</string>
     <string name="obd_hint">Live needs location permission for GPS fallback. The sensor test also works with the engine off.</string>
-    <string name="obd_elroq">Experimental UDS queries for speed, accelerator and torque. Untested on the 2027 Elroq 85.</string>
-    <string name="obd_standard">Automatically detects speed, accelerator and torque. Electric motor speed is measured only during the test.</string>
+    <string name="obd_elroq">Experimental UDS queries for speed and accelerator position. Untested on the 2027 Elroq 85.</string>
+    <string name="obd_standard">The test checks speed and both relative and absolute accelerator position.</string>
     <string name="obd_idle">OBD2 ready for Live</string>
     <string name="obd_connecting">Connecting OBD2 … · Phone sensors</string>
     <string name="obd_failed">OBD2 disconnected · Phone sensors</string>
@@ -17,12 +17,10 @@
     <string name="obd_speed">Vehicle speed</string>
     <string name="obd_estimate">Estimated load</string>
     <string name="obd_pedal">Pedal %1$d %%</string>
-    <string name="obd_test">Test all sensors</string>
+    <string name="obd_test">Test speed and accelerator</string>
     <string name="obd_stop_live">Stop the virtual engine in Live to test sensors.</string>
     <string name="obd_test_failed">Test failed. Check Bluetooth, permissions and adapter.</string>
     <string name="obd_accelerator">Accelerator</string>
-    <string name="obd_torque">Motor A torque</string>
-    <string name="obd_rpm">Motor A speed</string>
     <string name="obd_missing">No valid response</string>
     <string name="obd_park">Park safely and release the accelerator before testing. A check mark indicates the preferred valid response for each sensor.</string>
     <string name="obd_apply">Apply working queries</string>
@@ -31,5 +29,5 @@
     <string name="obd_export">Export diagnostics</string>
     <string name="obd_saved">Diagnostics saved</string>
     <string name="obd_export_failed">Could not save diagnostics</string>
-    <string name="guide_obd">Without an adapter leave OBD2 off. Live uses GPS and phone sensors. For vehicle data, pair the adapter in Android via Bluetooth Classic and select it under Setup → OBD2 live data. Allow nearby devices if prompted. For Elroq, select the experimental Škoda profile.\n\nPark safely, release the accelerator and stop the virtual engine. Tap Test all sensors. Check the readings and choose Apply working queries. Export diagnostics saves the responses as text.\n\nStart the engine in Live. Speed, torque and pedal position supplement the phone sensors. Missing values are estimated automatically. Actual motor speed is for testing only.</string>
+    <string name="guide_obd">Without an adapter leave OBD2 off. Live uses GPS and phone sensors. For vehicle data, pair the adapter in Android via Bluetooth Classic and select it under Setup → OBD2 live data. Allow nearby devices if prompted. For Elroq, select the experimental Škoda profile.\n\nPark safely, release the accelerator and stop the virtual engine. Tap Test speed and accelerator. Check the readings and choose Apply working queries. Export diagnostics saves the responses as text.\n\nStart the engine in Live. Speed and accelerator position supplement the phone sensors. Missing values are estimated automatically.</string>
 </resources>
