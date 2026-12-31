@@ -287,7 +287,7 @@
     <string name="guide_road">Nach dem Motorstart kannst du in allen Modi den Bildschirm ausschalten. In Live läuft der Motor auch beim Wechsel zur Navigation weiter. „Motor stoppen“ steht auch in der Benachrichtigung. Bei Ansagen wird der Motor leiser, bei Anrufen stumm.</string>
     <string name="guide_car">In Android Auto erscheint FakeMotor bei den Medien-Apps. Vorher einmal am Handy „Live“ öffnen und den genauen Standort freigeben. Ein Tippen auf einen Motor startet „Live“, Pause stellt ihn ab, Vor und Zurück wechseln den Motor. Der Ton kommt aus der Autoanlage.</string>
     <string name="guide_record_title">Fahrt aufzeichnen</string>
-    <string name="guide_record">„Weg und Sensoren aufzeichnen“ speichert die echte Fahrt samt gefahrenem Weg auf dem Handy. Ab Werk ist das aus.</string>
+    <string name="guide_record">„Weg und Sensoren aufzeichnen“ speichert die echte Fahrt samt gefahrenem Weg auf dem Handy. Mit OBD2 werden Fahrzeugmesswerte und Antwortzeiten mitgespeichert. Beim Elroq zuerst den Fahrzeugtest übernehmen. Ab Werk ist das aus.</string>
     <string name="guide_sound_title">Klang anpassen</string>
     <string name="guide_sound" formatted="false">Die zehn Regler unter „Setup → Klang“ verfeinern den Klang jeder Stufe. „Alles auf 100 %“ stellt den Klang der gewählten Abstimmung wieder her.</string>
     <string name="guide_song_title">Titel- und Sprint-Musik</string>
@@ -397,5 +397,5 @@
     <string name="field_altitude">Höhe</string>
     <string name="field_date">Datum und Uhrzeit</string>
     <string name="field_device">Handymodell und Android-Version</string>
-    <string name="guide_drives">Öffne unter „Diagnose“ die aufgezeichneten Fahrten. Tippe auf eine oder mehrere beendete Fahrten, um sie dauerhaft zu löschen oder als ZIP zu teilen. „Diagnose“ teilt Tempo, Beschleunigung, Gyroskop und relative Zeiten. „Komplett“ enthält auch den Weg, Zeitstempel und Gerätedaten. Passe die Auswahl bei Bedarf an und wähle nach „ZIP teilen“ eine App aus. Die CSV-Dateien im ZIP haben auf Deutsch ein Semikolon als Trennzeichen, sonst ein Komma. Die Originale bleiben unverändert.</string>
+    <string name="guide_drives">Öffne unter „Diagnose“ die aufgezeichneten Fahrten. Tippe auf eine oder mehrere beendete Fahrten, um sie dauerhaft zu löschen oder als ZIP zu teilen. „Diagnose“ teilt Tempo, Beschleunigung, Gyroskop, vorhandene OBD2-Werte und relative Zeiten. „Komplett“ enthält auch den Weg, Zeitstempel und Gerätedaten. Passe die Auswahl bei Bedarf an und wähle nach „ZIP teilen“ eine App aus. Die CSV-Dateien im ZIP haben auf Deutsch ein Semikolon als Trennzeichen, sonst ein Komma. Die Originale bleiben unverändert.</string>
 </resources>

@@ -289,7 +289,7 @@
     <string name="guide_road">With the engine running, you can turn off the screen in any mode. In Live, the engine also keeps running when you switch to navigation. “Stop engine” is also in the notification. The engine gets quieter for spoken directions and goes silent for calls.</string>
     <string name="guide_car">In Android Auto, FakeMotor appears among the media apps. First open “Live” on the phone once and allow precise location. Tapping an engine starts “Live”, pause stops it, next and previous change the engine. The sound comes from the car speakers.</string>
     <string name="guide_record_title">Record a drive</string>
-    <string name="guide_record">“Record route and sensors” saves the real drive, including the route driven, on the phone. It is off by default.</string>
+    <string name="guide_record">“Record route and sensors” saves the real drive, including the route driven, on the phone. OBD2 adds vehicle readings and response times. For Elroq, apply the vehicle test results first. It is off by default.</string>
     <string name="guide_sound_title">Adjust the sound</string>
     <string name="guide_sound" formatted="false">The ten sliders under “Setup → Sound” refine the sound of each stage. “All to 100 %” restores the sound of the selected setup.</string>
     <string name="guide_song_title">Theme and Sprint music</string>
@@ -399,5 +399,5 @@
     <string name="field_altitude">Altitude</string>
     <string name="field_date">Date and time</string>
     <string name="field_device">Phone model and Android version</string>
-    <string name="guide_drives">Go to Diagnostics → Recorded drives. Tap one or more completed drives to delete them permanently or share a ZIP. Diagnostics includes speed, acceleration, gyroscope and relative times. Full includes your route, timestamps and device details too. Adjust the selection as needed, tap Share ZIP and choose an app. CSV files in the ZIP use commas, or semicolons when the app is in German. Sharing leaves the original files unchanged.</string>
+    <string name="guide_drives">Go to Diagnostics → Recorded drives. Tap one or more completed drives to delete them permanently or share a ZIP. Diagnostics includes speed, acceleration, gyroscope, available OBD2 samples and relative times. Full includes your route, timestamps and device details too. Adjust the selection as needed, tap Share ZIP and choose an app. CSV files in the ZIP use commas, or semicolons when the app is in German. Sharing leaves the original files unchanged.</string>
 </resources>

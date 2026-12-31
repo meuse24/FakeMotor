@@ -111,7 +111,11 @@ Phase 1 lief **ohne echte Sensoren**, Phase 2 ergänzt sie (Abschnitt 9). In der
 - [x] Sensortest vor dem ersten Einsatz am Auto erweitert: drei Verbindungsversuche (zuletzt ungesichert), `ATTP` statt `ATSP`, 600 ms Wartezeit, teilbare Analyse mit Bewertung und Befehlsprotokoll.
 - [x] Erster Test am Elroq 85 am 31.12.2026 im Stand: Bluetooth Classic verbindet beim ersten Versuch, BLE ist nicht nötig. Tempo über 22F40D (17FC007B), Pedal über 22F449 (746), losgelassen 37/255. Profil OBD2 und 22F45A liefern nichts. Eine Runde dauerte rund 1,5 s, weil der Adapter nach jeder Antwort die volle Wartezeit abwartete. Danach Anzahl der Antworten an die Abfrage angehängt (`22F40D1`).
 - [x] Vollgas-Abgleich (`pedalFull`): 10 s Messung, der zweithöchste Rohwert gilt als 100 %.
-- [ ] Damit am Elroq erneut messen, Vollgas abgleichen und eine Fahrt testen.
+- [x] Zweiter Standtest am 31.12.2026 um 12:03 Uhr. Erwartete Runde 365 ms, 70 Antworten ohne Fehler, Pedalbereich 37–201. Standtest auf die bestätigten Abfragen und den unvollständigen Batteriestrom gekürzt. OBD2-Zeilen in Fahrtaufzeichnung und Diagnoseexport ergänzt.
+- [x] Zwei Fahrten am 31.12.2026 ausgewertet. Bei der zweiten Fahrt 424 gültige Werte für Tempo und ebenso viele für Pedal. Drehmoment und Drehzahl blieben bis zum Ende verfügbar. Drehzahl, Lenkung und Spannung bleiben im Standtest, während der Fahrt liegt der Schwerpunkt auf Pedal, Tempo und Drehmoment.
+- [x] 0.9.6 schnellerer Bremsbeginn mit und ohne Adapter. Vergleich der Aufnahme vom 31.12.2026 um 13:50 Uhr mit Classic V8 und Standardeinstellungen. Bei gleicher Schaltzahl im Median 240 ms früher heruntergeschaltet, nur mit Handysensoren 230 ms. Negatives Drehmoment ist nur ein zusätzlicher Hinweis.
+- [x] 0.9.7 nach der Testfahrt um 14:08 Uhr wieder mit Brems- und Schaltlogik von 0.9.5. Drehmoment nur zur Aufzeichnung. OBD2 bleibt optional.
+- [ ] Fahren bei GPS-Ausfall am Fahrzeug und Flusssteuerung im Stand prüfen.
 - [ ] Elroq 85 Modelljahr 2027 mit Vgate iCar Pro 2S prüfen. Zeiten, Nullpunkt, Pedalverlauf und Verbindung mit Android Auto vergleichen.
 - [ ] Vor der Play-Veröffentlichung unter „App-Inhalte“ den Diensttyp `connectedDevice` für die laufende Bluetooth-Verbindung erklären. Im Video Adapterauswahl, Start in Live, Fahrt im Hintergrund und Stoppen über die Benachrichtigung zeigen. [Play-Console-Hilfe](https://support.google.com/googleplay/android-developer/answer/13392821?hl=de)
 

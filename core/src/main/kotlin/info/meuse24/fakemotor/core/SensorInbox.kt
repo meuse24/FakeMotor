@@ -12,6 +12,8 @@ fun interface SensorClock {
 class SensorInbox : SensorSource, SensorListener {
     @Volatile var obd = ObdReading()
     private var lastSpeedTime = -1L
+    private var backupTime = -1L
+    private var backupSpeed = 0f
     private val times = LongArray(SIZE)
     private val speeds = FloatArray(SIZE)
     @Volatile private var written = 0
@@ -52,12 +54,20 @@ class SensorInbox : SensorSource, SensorListener {
             listener.onGps(lastSpeedTime, vehicle.speed!!)
         }
         listener.onVehicleLoad(if (vehicle.hasPedal(nowNanos)) vehicle else null, nowNanos)
+        // Preserve a newer phone fix received while OBD still had priority.
+        if (!useSpeed && backupTime > lastSpeedTime && nowNanos - backupTime in 0L until MAX_AGE_NANOS) {
+            lastSpeedTime = backupTime
+            listener.onGps(backupTime, backupSpeed)
+        }
         val end = written
         // Bei stehendem Motor liest niemand; dann zählen nur die neuesten Werte.
         read = maxOf(read, end - SIZE / 2)
         while (read < end) {
             val slot = read++ % SIZE
-            if (!useSpeed && times[slot] > lastSpeedTime && nowNanos - times[slot] < MAX_AGE_NANOS) {
+            if (useSpeed && times[slot] > lastSpeedTime && times[slot] > backupTime) {
+                backupTime = times[slot]
+                backupSpeed = speeds[slot]
+            } else if (!useSpeed && times[slot] > lastSpeedTime && nowNanos - times[slot] < MAX_AGE_NANOS) {
                 lastSpeedTime = times[slot]
                 listener.onGps(lastSpeedTime, speeds[slot])
             }

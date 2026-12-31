@@ -30,7 +30,7 @@ class EngineViewModel(private val application: Application) {
     private val phone = PhoneSensors(application)
     private val audio = EngineAudio(application, phone.inbox)
     private val store = SettingsStore(application)
-    val obd = ObdConnection(application, phone.inbox, scope)
+    val obd = ObdConnection(application, phone, scope)
     var obdConfig by mutableStateOf(store.loadObd())
         private set
     var obdReading by mutableStateOf(info.meuse24.fakemotor.core.ObdReading())

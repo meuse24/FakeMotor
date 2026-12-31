@@ -6,6 +6,7 @@ import android.hardware.SensorEvent
 import android.location.Location
 import android.os.Build
 import android.os.SystemClock
+import info.meuse24.fakemotor.core.ObdSample
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
@@ -32,6 +33,7 @@ class DriveRecording private constructor(private val file: File, private val sep
         line.append("# gps,Nanosekunden,empfangen,Tempo,Tempofehler,Richtung,Richtungsfehler,")
         line.append("Breite,Länge,Höhe,Fehler,Höhenfehler,UTC-Millisekunden (fehlende Werte leer)\n")
         line.append("# ${SENSORS.values.joinToString(" ")},Nanosekunden,Werte in Handyachsen\n")
+        line.append(ObdSample.HEADER).append('\n')
         line.append("start,${SystemClock.elapsedRealtimeNanos()},${System.currentTimeMillis()}\n")
         writeLine()
     }
@@ -50,6 +52,11 @@ class DriveRecording private constructor(private val file: File, private val sep
         writeLine()
         // Einmal pro Sekunde sichern, damit ein Absturz höchstens die letzten Werte kostet
         out.flush()
+    }
+
+    fun obd(sample: ObdSample) {
+        line.append(sample.row()).append('\n')
+        writeLine()
     }
 
     fun sensor(event: SensorEvent) {

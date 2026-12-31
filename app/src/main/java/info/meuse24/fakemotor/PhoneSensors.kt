@@ -17,6 +17,7 @@ import android.os.HandlerThread
 import android.os.SystemClock
 import android.util.Log
 import info.meuse24.fakemotor.core.PhoneMount
+import info.meuse24.fakemotor.core.ObdSample
 import info.meuse24.fakemotor.core.SensorInbox
 import info.meuse24.fakemotor.core.SpeedFilter
 import java.io.IOException
@@ -40,6 +41,7 @@ data class PhoneStatus(
     val aligned: Boolean = false,
     /** Dateiname der laufenden Aufzeichnung. */
     val recording: String? = null,
+    val obdRows: Long = 0,
     val recordedKilobytes: Long = 0,
     val recordingError: String? = null,
 )
@@ -108,6 +110,15 @@ class PhoneSensors(private val context: Context) {
         status = status.copy(fix = null, position = null, aligned = false)
     }
 
+    fun recordObd(file: String, sample: ObdSample) {
+        handler.post {
+            if (recording?.name == file) record {
+                obd(sample)
+                status = status.copy(obdRows = status.obdRows + 1, recordedKilobytes = kilobytes)
+            }
+        }
+    }
+
     private fun startRecording() {
         val started = try {
             DriveRecording.start(context)
@@ -116,7 +127,7 @@ class PhoneSensors(private val context: Context) {
             return
         }
         recording = started
-        status = status.copy(recording = started.name, recordedKilobytes = 0, recordingError = null)
+        status = status.copy(recording = started.name, obdRows = 0, recordedKilobytes = 0, recordingError = null)
         DriveRecording.SENSORS.keys.forEach { register(recordListener, it) }
     }
 

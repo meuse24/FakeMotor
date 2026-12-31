@@ -2,6 +2,7 @@ package info.meuse24.fakemotor
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import info.meuse24.fakemotor.core.Obd
 import info.meuse24.fakemotor.core.DriveSettings
 import info.meuse24.fakemotor.core.DriveStyle
@@ -24,6 +25,13 @@ class SettingsStore(private val context: Context, private val filePrefix: String
 
     init {
         EngineProfile.all.forEach(::migrateWorkshop)
+        // Only undo the 0.9.6 default on devices that ran its migration.
+        if (prefs.getBoolean("brakeDefault096", false)) {
+            prefs.edit {
+                remove("brakeDefault096")
+                if (prefs.getFloat("brakeThreshold", Float.NaN) == -1.2f) remove("brakeThreshold")
+            }
+        }
     }
 
     fun loadOutput() = prefs.enum("output", OutputChoice.SPEAKER)

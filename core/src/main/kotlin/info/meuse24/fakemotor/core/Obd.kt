@@ -25,7 +25,8 @@ enum class ObdSensor(val pid: String) {
 /** Ausschließlich feste Leseabfragen. AUTO ist für das generische Profil reserviert. */
 enum class ObdBus(val header: String, val response: String) {
     AUTO("AUTO", ""), CAN("7DF", ""), MEB("17FC007B", "17FE007B"),
-    ABSOLUTE("746", "7B0"), FUNCTIONAL("18DB33F1", "18DAF105")
+    ABSOLUTE("746", "7B0"), FUNCTIONAL("18DB33F1", "18DAF105"),
+    DRIVE("17FC0076", "17FE0076")
 }
 
 data class ObdRequest(
@@ -69,6 +70,11 @@ object Obd {
         values.sortedDescending().getOrNull(1)?.takeIf { it - zero >= MIN_PEDAL_TRAVEL }
 
     private const val MIN_PEDAL_TRAVEL = 60f
+
+    // Retain legacy routes for saved configurations, but test only confirmed Elroq requests.
+    fun testRequests(elroq: Boolean) = if (elroq) listOf(
+        ObdRequest(ObdSensor.SPEED, ObdBus.MEB), ObdRequest(ObdSensor.PEDAL, ObdBus.ABSOLUTE),
+    ) else candidates(false)
 
     fun candidates(elroq: Boolean): List<ObdRequest> = buildList {
         val standard = if (elroq) ObdBus.CAN else ObdBus.AUTO
@@ -189,8 +195,14 @@ class ObdAdapter(private val send: (String) -> String) {
     /** Auskunft des Adapters, etwa Version oder Bordspannung. */
     fun info(command: String): String = send(command).oneLine()
 
-    fun read(request: ObdRequest): String {
-        val bus = request.bus
+    fun read(request: ObdRequest) = query(request.bus, request.command, single = true)
+
+    internal fun identificationReply(id: Identification) =
+        query(if (id == Identification.STANDARD) ObdBus.AUTO else ObdBus.DRIVE, id.command, single = false)
+
+    fun probe(signal: MebSignal) = query(signal.bus, signal.command, single = signal != MebSignal.CURRENT)
+
+    private fun query(bus: ObdBus, command: String, single: Boolean): String {
         if (current != bus) {
             val previous = current
             current = null
@@ -206,14 +218,21 @@ class ObdAdapter(private val send: (String) -> String) {
             }
             current = bus
         }
+        // Multi-frame MEB replies need a flow-control frame on the physical request ID.
+        if (!single && (bus == ObdBus.DRIVE || bus == ObdBus.MEB) &&
+            accepts("ATFCSH" + bus.header) && accepts("ATFCSD300000") && accepts("ATFCSM1")) {
+            val reply = send(command)
+            configure("ATFCSM0")
+            return reply
+        }
         // Mit Empfangsfilter antwortet nur ein Steuergerät. Die angehängte 1 nennt die Zahl der Antworten,
         // sonst wartet der Adapter danach noch die volle Wartezeit ab (am Elroq rund 640 ms).
-        if (countReplies && bus.response.isNotEmpty()) {
-            val reply = send(request.command + "1")
+        if (single && countReplies && bus.response.isNotEmpty()) {
+            val reply = send(command + "1")
             if (reply.trim() != "?") return reply
             countReplies = false
         }
-        return send(request.command)
+        return send(command)
     }
 }
 
@@ -222,11 +241,27 @@ class ObdSession(
     private val pedalZero: Float = 0f, private val pedalFull: Float = 255f,
 ) {
     private class Channel(val request: ObdRequest, var failures: Int = 0, var retryAt: Long = 0)
-    private val channels = Obd.select(elroq, selected.ifEmpty { Obd.candidates(elroq) })
+    private val channels = Obd.select(elroq, selected.ifEmpty {
+        // Absolute pedal needs a measured rest position before it can drive sound.
+        Obd.testRequests(elroq).filterNot { it.absolutePedal }
+    })
         .sortedBy { it.bus }.map { Channel(it) }
     private var reading = ObdReading()
 
-    fun poll(now: () -> Long, query: (ObdRequest) -> String): ObdReading {
+    /** Optional second read without changing addresses. Never refresh the speed timestamp. */
+    fun refreshPedal(now: () -> Long, publish: (ObdReading) -> Unit, query: (ObdRequest) -> String) {
+        val pedal = channels.lastOrNull() ?: return
+        if (pedal.request.bus != ObdBus.ABSOLUTE || pedal.failures != 0 || !reading.hasPedal(now())) return
+        val raw = pedal.request.decode(query(pedal.request)) ?: return
+        reading = reading.copy(pedal = Obd.pedalShare(raw, pedalZero, pedalFull), pedalTime = now())
+        publish(reading)
+    }
+
+    fun poll(
+        now: () -> Long,
+        publish: (ObdReading) -> Unit = {},
+        query: (ObdRequest) -> String,
+    ): ObdReading {
         for (channel in channels) {
             if (now() < channel.retryAt) continue
             val request = channel.request
@@ -244,6 +279,7 @@ class ObdSession(
                     reading.copy(pedal = Obd.pedalShare(value, zero, pedalFull), pedalTime = time)
                 }
             }
+            publish(reading)
         }
         return reading
     }

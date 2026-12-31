@@ -8,11 +8,11 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 enum class DriveField(val sensor: String? = null) {
-    SPEED, ACCELERATION("beschleunigung"), GYROSCOPE("gyroskop"), GRAVITY("schwerkraft"),
+    SPEED, ACCELERATION("beschleunigung"), GYROSCOPE("gyroskop"), OBD("obd"), GRAVITY("schwerkraft"),
     MAGNETIC("magnetfeld"), PRESSURE("luftdruck"), POSITION, BEARING, ALTITUDE, DATE, DEVICE;
 
     companion object {
-        val diagnostic = setOf(SPEED, ACCELERATION, GYROSCOPE)
+        val diagnostic = setOf(SPEED, ACCELERATION, GYROSCOPE, OBD)
         val all = entries.toSet()
     }
 }
@@ -110,6 +110,7 @@ class DriveExport(private val fields: Set<DriveField>, private val separator: Ch
                     if (!line.startsWith("# FakeMotor-Fahrt 1$separator")) throw IOException("Unknown recording format")
                     out.appendLine(if (DriveField.DEVICE in fields) line else "# FakeMotor-Fahrt 1")
                     out.appendLine("# Relative ns / UTC ms (optional)")
+                    if (DriveField.OBD in fields) out.appendLine(ObdSample.HEADER.replace(',', separator))
                     if (includeGps) out.appendLine("# gps,ns,received,speed,accuracy,bearing,accuracy,lat,lon,alt,accuracy,altAccuracy,UTC".replace(',', separator))
                 }
                 type == "start" -> {

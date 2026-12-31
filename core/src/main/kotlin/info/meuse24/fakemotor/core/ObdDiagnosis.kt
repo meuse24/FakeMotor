@@ -1,7 +1,7 @@
 package info.meuse24.fakemotor.core
 
 /** Schritte des Sensortests. Bei einem Fehler zeigt der letzte, woran es lag. */
-enum class ObdStage { PERMISSION, BLUETOOTH, PAIRING, CONNECT, INIT, QUERIES, BENCHMARK, DONE }
+enum class ObdStage { PERMISSION, BLUETOOTH, PAIRING, CONNECT, INIT, IDENTIFY, QUERIES, BENCHMARK, EXTRA, DONE }
 
 enum class ObdFinding {
     CANCELLED, NO_PERMISSION, BLUETOOTH_OFF, NOT_PAIRED, CONNECT_FAILED, ADAPTER_SILENT, CONNECTION_LOST,
@@ -32,8 +32,13 @@ fun Obd.explain(raw: String): String = raw.lineSequence().map { it.trim() }.filt
 /** Mitschrift eines Sensortests. Der Test schreibt, die Oberfläche liest. */
 class ObdLog(private val millis: () -> Long) {
     private val start = millis()
+    private val signals = linkedMapOf<MebSignal, Boolean>()
+    fun probes() = synchronized(this) { signals.toMap() }
+    fun probe(signal: MebSignal, found: Boolean) = synchronized(this) { signals[signal] = found }
+
     private val lines = mutableListOf<String>()
     private val notes = linkedMapOf<String, String>()
+    @Volatile var vehicle: ObdVehicle? = null
     @Volatile var stage = ObdStage.PERMISSION
     @Volatile var error: String? = null
     @Volatile var cancelled = false
@@ -51,6 +56,7 @@ class ObdLog(private val millis: () -> Long) {
 
     /** Schreibt Befehl, Dauer und Antwort mit. Fehler immer, auch im Messlauf. */
     fun trace(command: String, send: () -> String): String {
+        if (Identification.entries.any { it.command == command }) return send()
         val before = millis()
         try {
             val reply = send()
@@ -70,7 +76,7 @@ class ObdLog(private val millis: () -> Long) {
             ObdStage.PAIRING -> add(ObdFinding.NOT_PAIRED)
             ObdStage.CONNECT -> add(ObdFinding.CONNECT_FAILED)
             ObdStage.INIT -> add(ObdFinding.ADAPTER_SILENT)
-            ObdStage.QUERIES, ObdStage.BENCHMARK -> add(ObdFinding.CONNECTION_LOST)
+            ObdStage.IDENTIFY, ObdStage.QUERIES, ObdStage.BENCHMARK, ObdStage.EXTRA -> add(ObdFinding.CONNECTION_LOST)
             ObdStage.DONE -> if (benchmark?.lost == true) add(ObdFinding.CONNECTION_LOST)
         }
         val valid = results.filter { it.value != null }

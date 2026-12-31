@@ -12,6 +12,7 @@ import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import info.meuse24.fakemotor.core.ObdAdapter
+import info.meuse24.fakemotor.core.ObdCapture
 import info.meuse24.fakemotor.core.ObdBenchmark
 import info.meuse24.fakemotor.core.ObdLog
 import info.meuse24.fakemotor.core.ObdRequest
@@ -19,6 +20,8 @@ import info.meuse24.fakemotor.core.ObdResult
 import info.meuse24.fakemotor.core.ObdSensor
 import info.meuse24.fakemotor.core.ObdSession
 import info.meuse24.fakemotor.core.ObdStage
+import info.meuse24.fakemotor.core.MebSignal
+import info.meuse24.fakemotor.core.identify
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import androidx.compose.runtime.setValue
@@ -56,7 +59,8 @@ fun Context.obdDevices(): List<Pair<String, String>> = try {
     emptyList()
 }
 
-class ObdConnection(private val context: Context, private val inbox: SensorInbox, private val scope: CoroutineScope) {
+class ObdConnection(private val context: Context, private val phone: PhoneSensors, private val scope: CoroutineScope) {
+    private val inbox: SensorInbox get() = phone.inbox
     private var current: ObdConfig? = null
     private var job: Job? = null
     private val socketLock = Mutex()
@@ -64,6 +68,13 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
     var status by mutableIntStateOf(R.string.obd_idle)
         private set
 
+    // Serialize publication with reset so a cancelled socket cannot restore stale data.
+    @Synchronized
+    private fun publish(owner: Job, reading: ObdReading) {
+        if (owner.isActive) inbox.obd = reading
+    }
+
+    @Synchronized
     fun update(next: ObdConfig?) {
         if (next == current) return
         current = next
@@ -81,15 +92,35 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
                     withAdapter(next, null, listOf(insecure)) { adapter ->
                         failures = 0
                         val session = ObdSession(next.elroq, next.selected, next.pedalZero, next.pedalFull)
+                        val owner = currentCoroutineContext().job
+                        var recording: String? = null
+                        var capture: ObdCapture? = null
+                        fun read(request: ObdRequest) =
+                            capture?.primary(request, next.pedalZero, next.pedalFull) { adapter.read(request) }
+                                ?: adapter.read(request)
+                        val sendReading = { reading: ObdReading -> publish(owner, reading) }
                         while (isActive) {
-                            val reading = session.poll(SystemClock::elapsedRealtimeNanos, adapter::read)
+                            val file = phone.status.recording
+                            if (recording != file) {
+                                recording = file
+                                capture = file?.let { name ->
+                                    ObdCapture(SystemClock::elapsedRealtimeNanos) { phone.recordObd(name, it) }
+                                }
+                            }
+                            val start = SystemClock.elapsedRealtimeNanos()
+                            val reading = session.poll(SystemClock::elapsedRealtimeNanos, sendReading, ::read)
                             val now = SystemClock.elapsedRealtimeNanos()
                             val valid = reading.hasSpeed(now) || reading.hasPedal(now)
                             withContext(Dispatchers.Main) {
-                                inbox.obd = reading
                                 status = if (valid) R.string.obd_active else R.string.obd_no_data
                             }
-                            delay(Obd.LIVE_PAUSE_MILLIS)
+                            val pause = SystemClock.elapsedRealtime()
+                            if (next.elroq && file != null && phone.status.recording == file) {
+                                capture?.extra(start, reading, {
+                                    session.refreshPedal(SystemClock::elapsedRealtimeNanos, sendReading, ::read)
+                                }, adapter::probe)
+                            }
+                            delay((Obd.LIVE_PAUSE_MILLIS - (SystemClock.elapsedRealtime() - pause)).coerceAtLeast(0))
                         }
                     }
                 } catch (e: CancellationException) {
@@ -106,9 +137,9 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
     }
 
     /** Prüft alle Abfragen des Profils. [log] enthält danach auch bei einem Fehler Schritt, Ursache und Mitschrift. */
-    suspend fun test(config: ObdConfig, log: ObdLog, report: (ObdResult) -> Unit, benchmark: (ObdBenchmark) -> Unit) {
+    suspend fun test(config: ObdConfig, log: ObdLog, extended: Boolean, report: (ObdResult) -> Unit, benchmark: (ObdBenchmark) -> Unit) {
         try {
-            withAdapter(config, log, listOf(false, false, true)) { adapter -> measure(config, log, adapter, report, benchmark) }
+            withAdapter(config, log, listOf(false, false, true)) { adapter -> measure(config, log, adapter, extended, report, benchmark) }
         } catch (e: Exception) {
             if (!currentCoroutineContext().isActive) log.cancelled = true
             else if (log.error == null) log.error = "${e.javaClass.simpleName}: ${e.message}"
@@ -132,12 +163,14 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
     }
 
     private suspend fun measure(
-        config: ObdConfig, log: ObdLog, adapter: ObdAdapter, report: (ObdResult) -> Unit, benchmark: (ObdBenchmark) -> Unit,
+        config: ObdConfig, log: ObdLog, adapter: ObdAdapter, extended: Boolean, report: (ObdResult) -> Unit, benchmark: (ObdBenchmark) -> Unit,
     ) {
         for (command in listOf("ATI", "AT@1", "ATRV")) log.note(command, adapter.info(command))
+        log.stage = ObdStage.IDENTIFY
+        log.vehicle = adapter.identify(config.elroq)
         log.stage = ObdStage.QUERIES
         val working = mutableListOf<ObdRequest>()
-        for (request in Obd.candidates(config.elroq)) {
+        for (request in Obd.testRequests(config.elroq)) {
             val start = SystemClock.elapsedRealtime()
             var raw = ""
             var value: Float? = null
@@ -167,7 +200,21 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
             // Nach einem Abbruch schließt der Wächter den Socket. Das ist kein Verbindungsverlust.
             currentCoroutineContext().ensureActive()
             withContext(Dispatchers.Main) { benchmark(measured) }
-            if (!measured.lost) log.note("ATRV", adapter.info("ATRV"))
+            if (measured.lost) return
+            log.note("ATRV", adapter.info("ATRV"))
+        }
+        if (extended && config.elroq) {
+            log.stage = ObdStage.EXTRA
+            for (signal in MebSignal.entries) {
+                currentCoroutineContext().ensureActive()
+                val found = try {
+                    signal.matches(adapter.probe(signal))
+                } catch (e: IllegalStateException) {
+                    if (e is CancellationException) throw e
+                    false
+                }
+                log.probe(signal, found)
+            }
         }
         log.stage = ObdStage.DONE
     }
@@ -252,11 +299,11 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
             var searching = !config.elroq
             val commands = ObdAdapter { command ->
                 ensureActive()
-                val search = searching && command.startsWith("01")
+                val search = searching && (command.startsWith("01") || command == "0902")
                 deadline.set(SystemClock.elapsedRealtime() + if (search) 30000 else 10000)
                 try {
                     val reply = if (log == null) socket.command(command) else log.trace(command) { socket.command(command) }
-                    if (search && reply.lineSequence().any { it.trim().startsWith("41") }) searching = false
+                    if (search && reply.lineSequence().any { it.trim().startsWith("41") || it.contains("4902") }) searching = false
                     reply
                 } finally {
                     deadline.set(Long.MAX_VALUE)
@@ -279,7 +326,7 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
             // Der ELM327 streut laut Datenblatt gelegentlich Nullbytes ein.
             if (byte != 0) response.append(byte.toChar())
         }
-        throw IOException("ELM327: no prompt after $response".take(200))
+        throw IOException("ELM327: no prompt for $command")
     }
 
     private companion object {

@@ -6,6 +6,182 @@ import java.io.IOException
 import java.util.concurrent.CancellationException
 
 class ObdTest {
+    @Test fun vehicleIdentificationReadsFramesWithoutLoggingIdentifiers() {
+        val log = ObdLog { 0L }
+        val vin = "TMBNH9NY0VA123456"
+        val hex = vin.map { it.code.toString(16) }.joinToString("")
+        fun frame(prefix: String): String {
+            val data = prefix + hex
+            return "014\r0:${data.take(12)}\r1:${data.substring(12, 26)}\r2:${data.drop(26)}\r"
+        }
+        val adapter = ObdAdapter { command ->
+            log.trace(command) {
+                when (command) {
+                    "0902" -> frame("490201")
+                    "22F802" -> "7F2231"
+                    "22F190" -> frame("62F190")
+                    "22F197" -> "62F197" + hex
+                    "22F187" -> "62F187314142"
+                    "22F189" -> "62F18930313233"
+                    else -> "OK"
+                }
+            }
+        }
+        val car = adapter.identify(true)
+        assertEquals(VehicleType("TMB", "NY", 2027, true), car.type)
+        assertEquals("1AB", car.part)
+        assertEquals("0123", car.software)
+        assertNull(car.system)
+        assertEquals(car.type, adapter.identify(false).type)
+        assertTrue(log.lines().none { "544D42" in it || "123456" in it || "30313233" in it })
+        assertNull(Identification.VIN.decode(frame("62F190").substringBefore("2:")))
+        assertEquals(vin, Identification.MEB.decode("62F80201" + hex))
+        assertFalse(vehicleType("TMBGE7NY0SA123456")!!.likelyElroq)
+        assertNull(vehicleType("TMBNH9NY"))
+        assertNull(ObdAdapter { "NO DATA" }.identify(true).type)
+    }
+
+    @Test fun focusedChecksAndPhysicalFlowControl() {
+        assertEquals(listOf("22F40D", "22F449"), Obd.testRequests(true).map { it.command })
+        assertEquals(Obd.candidates(false), Obd.testRequests(false))
+        val sent = mutableListOf<String>()
+        val adapter = ObdAdapter { sent.add(it); "OK" }
+        MebSignal.entries.forEach { adapter.probe(it) }
+        assertEquals(listOf("22033B1", "223DF81", "2203461", "221E3B1", "221E3D"), sent.filter { it.startsWith("22") })
+        assertEquals(listOf("ATFCSH17FC007B", "ATFCSD300000", "ATFCSM1", "221E3D", "ATFCSM0"), sent.takeLast(5))
+        assertTrue(MebSignal.TORQUE.matches("7F2278\r62 03 3b 00 00\r"))
+        for (invalid in listOf("7F2231", "NO DATA", "6215D10000", "62033B00", "62033B-100")) {
+            assertFalse(MebSignal.TORQUE.matches(invalid))
+        }
+        val truncated = "008\r0:621E3D000247\r"
+        assertFalse(MebSignal.CURRENT.matches(truncated))
+        assertFalse(MebSignal.CURRENT.matches(truncated + "2:1234"))
+        assertFalse(MebSignal.CURRENT.matches(truncated + "1:12"))
+        assertEquals(0x0002471234L, MebSignal.CURRENT.raw(truncated + "1:1234"))
+        assertTrue(MebSignal.CURRENT.matches("621E3D000249F0"))
+    }
+
+    @Test fun captureKeepsRawValuesAndProtectsPrimaryQueries() {
+        var time = 1L
+        val rows = mutableListOf<ObdSample>()
+        val capture = ObdCapture({ time }, rows::add)
+        val session = ObdSession(true, Obd.testRequests(true), pedalZero = 37f, pedalFull = 201f)
+        val reading = session.poll({ time }) { request ->
+            capture.primary(request, 37f, 201f) {
+                time += 100_000_000L
+                if (request.sensor == ObdSensor.SPEED) "62F40D32" else "62F44977"
+            }
+        }
+        assertEquals(listOf(50f, 50f), rows.map { it.value })
+        assertEquals(0.5f, reading.pedal!!, 0f)
+        capture.extra(1, reading) { "62033BFFF6" }
+        assertEquals(-10f, rows.last().value!!, 0f)
+        capture.extra(1, reading) { throw AssertionError("extra too soon") }
+        time += 1_000_000_000L
+        capture.extra(time, reading) { throw AssertionError("stale primary") }
+        capture.extra(time, reading.copy(speedTime = time, pedalTime = time)) { "623DF8FFFE" }
+        assertNull(rows.last().value)
+        // An old RPM reply must never be treated as a valid torque sample.
+        assertEquals("22033B", rows.last().command)
+        assertNull(rows.last().raw)
+        assertEquals(65534L, MebSignal.RPM.raw("623DF8FFFE"))
+    }
+
+    @Test fun recordingOnlyAddsTorqueAndSameAddressPedalWithIndependentBackoff() {
+        var time = 0L
+        val rows = mutableListOf<ObdSample>()
+        val capture = ObdCapture({ time }, rows::add)
+        var pedals = 0
+        fun tick(ms: Long, cost: Long = 30, reply: String = "62033BFFFA") {
+            time = ms * 1_000_000L
+            capture.extra(time, ObdReading(1f, time, 0f, time), { pedals++ }) {
+                assertEquals(MebSignal.TORQUE, it)
+                time += cost * 1_000_000L
+                reply
+            }
+        }
+        tick(0)
+        tick(250)
+        assertEquals(1, pedals)
+        tick(500, 302)
+        tick(5700)
+        assertEquals(2, rows.size)
+        tick(5900)
+        tick(6500, reply = "NO DATA")
+        tick(21000)
+        assertEquals(4, rows.size)
+        tick(22000)
+        assertEquals(5, rows.size)
+        assertEquals(-6f, rows.last().value!!, 0f)
+        assertTrue(rows.all { it.command == "22033B" })
+    }
+
+    @Test fun repeatedPedalLeavesSpeedAgeAndCalibrationIntact() {
+        val session = ObdSession(true, Obd.testRequests(true), 37f, 201f)
+        session.poll({ 1L }) { if (it.sensor == ObdSensor.SPEED) "62F40D32" else "62F44925" }
+        val updates = mutableListOf<ObdReading>()
+        session.refreshPedal({ 50_000_001L }, updates::add) {
+            assertEquals("22F449", it.command)
+            "62F44977"
+        }
+        assertEquals(1L, updates.single().speedTime)
+        assertEquals(50_000_001L, updates.single().pedalTime)
+        assertEquals(0.5f, updates.single().pedal!!, 0f)
+        session.refreshPedal({ 60_000_001L }, updates::add) { "NO DATA" }
+        assertEquals(1, updates.size)
+    }
+
+    @Test fun phoneRemainsAvailableAcrossTunnelDropoutAndReconnection() {
+        val inbox = SensorInbox()
+        val motion = MotionEstimator()
+        val t = 10_000_000_000L
+        inbox.onGps(t, 12f)
+        inbox.poll(t, motion)
+        assertEquals(12f, motion.gpsSpeed, 0f)
+        assertTrue(motion.loadHint.isNaN())
+        // One minute without GPS but with fresh vehicle speed and pedal.
+        for (i in 1..150) {
+            val now = t + i * 400_000_000L
+            inbox.obd = ObdReading(18f, now, 0.4f, now)
+            inbox.poll(now, motion)
+            motion.advance(now)
+            assertEquals(18f, motion.gpsSpeed, 0f)
+            assertEquals(0.4f, motion.loadHint, 0f)
+        }
+        val exit = t + 60_000_000_000L
+        inbox.onGps(exit + 100_000_000L, 17f)
+        inbox.poll(exit + 200_000_000L, motion)
+        assertEquals(18f, motion.gpsSpeed, 0f)
+        inbox.obd = ObdReading()
+        inbox.poll(exit + 300_000_000L, motion)
+        assertEquals(17f, motion.gpsSpeed, 0f)
+        assertTrue(motion.loadHint.isNaN())
+        inbox.obd = ObdReading(16f, exit + 400_000_000L, 0.2f, exit + 400_000_000L)
+        inbox.poll(exit + 400_000_000L, motion)
+        assertEquals(16f, motion.gpsSpeed, 0f)
+        assertEquals(0.2f, motion.loadHint, 0f)
+        inbox.onGps(exit + 600_000_000L, 15f)
+        inbox.poll(exit + 700_000_000L, motion)
+        inbox.obd = inbox.obd.copy(pedalTime = exit + 1_400_000_000L)
+        inbox.poll(exit + 1_400_000_000L, motion)
+        assertEquals(15f, motion.gpsSpeed, 0f)
+        assertEquals(0.2f, motion.loadHint, 0f)
+    }
+
+    @Test fun speedIsPublishedBeforePedalQuery() {
+        val session = ObdSession(true, Obd.testRequests(true))
+        val updates = mutableListOf<ObdReading>()
+        session.poll({ 1L }, updates::add) {
+            if (it.sensor == ObdSensor.SPEED) "62F40D48" else {
+                assertEquals(20f, updates.single().speed!!, 0.001f)
+                assertNull(updates.single().pedal)
+                "62F44925"
+            }
+        }
+        assertNotNull(updates.last().pedal)
+        assertEquals(2, updates.size)
+    }
+
     @Test fun standardFrames() {
         assertEquals(20f, Obd.speed("010D\rSEARCHING...\r41 0D 48\r", false)!!, 0.001f)
         assertEquals(1f, Obd.pedal("415AFF")!!, 0f)

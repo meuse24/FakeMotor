@@ -120,6 +120,9 @@ internal fun Recordings(model: EngineViewModel, modifier: Modifier, diagnostics:
                             }
                             if (!drive.active) Checkbox(checked, onCheckedChange = null)
                         }
+                        if (!drive.active && (drive.file == available.firstOrNull() || (checked && chosen.size == 1))) {
+                            DriveQuality(drive, checked && chosen.size == 1)
+                        }
                     }
                 }
             }
@@ -238,6 +241,7 @@ private fun ShareOptions(count: Int, close: () -> Unit, share: (Set<DriveField>)
 }
 
 private fun DriveField.label() = when (this) {
+    DriveField.OBD -> R.string.field_obd
     DriveField.SPEED -> R.string.field_speed
     DriveField.ACCELERATION -> R.string.field_acceleration
     DriveField.GYROSCOPE -> R.string.field_gyroscope

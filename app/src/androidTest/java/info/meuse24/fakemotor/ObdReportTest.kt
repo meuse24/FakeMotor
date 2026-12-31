@@ -41,20 +41,29 @@ class ObdReportTest {
         }
         adapter.initialize()
         log.note("ATRV", adapter.info("ATRV"))
-        val results = Obd.candidates(true).map { request ->
+        val results = Obd.testRequests(true).map { request ->
             val raw = adapter.read(request)
             ObdResult(request, request.decode(raw), 40, raw.trim())
         }
         val selected = Obd.select(true, results.filter { it.value != null }.map { it.request })
         log.muted = true
         val benchmark = ObdBenchmark.run(selected, 2_000_000_000L, { t * 1_000_000 }, adapter::read)
+        log.muted = false
+        log.vehicle = ObdAdapter { cmd ->
+            log.trace(cmd) { if (cmd == "22F802") "62F80201544D424E48394E59305641313233343536" else "OK" }
+        }.identify(true)
+        log.probe(MebSignal.TORQUE, true)
+        log.probe(MebSignal.CURRENT, false)
         log.stage = ObdStage.DONE
         val config = ObdConfig("00:11:22:33:44:55", true, true)
         for ((language, title) in listOf("de" to "ERGEBNIS", "en" to "RESULT")) {
             val report = localized(language).obdReport(config, time, log, results, benchmark)
             report.lines().forEach { Log.i("ObdReport", it) }
             assertTrue(title in report)
-            assertTrue("requestOutOfRange" in report)
+            assertTrue("2027" in report && "NY" in report && "Škoda" in report)
+            assertFalse("544D42" in report || "123456" in report)
+            assertTrue("22033B" in report && "221E3D" in report)
+            assertFalse("222430" in report || "2215D1" in report)
             assertTrue("12.9V" in report)
             assertFalse("33:44:55" in report)
             assertFalse("%%" in report)

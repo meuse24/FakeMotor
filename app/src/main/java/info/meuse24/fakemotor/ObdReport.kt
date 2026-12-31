@@ -6,6 +6,8 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.content.FileProvider
 import info.meuse24.fakemotor.core.Obd
+import info.meuse24.fakemotor.core.ObdVehicle
+import info.meuse24.fakemotor.core.MebSignal
 import info.meuse24.fakemotor.core.ObdBenchmark
 import info.meuse24.fakemotor.core.ObdFinding
 import info.meuse24.fakemotor.core.ObdLog
@@ -47,6 +49,44 @@ internal fun Context.obdValue(sensor: ObdSensor, value: Float?): String = when {
     else -> "${(value * 100f / 255).roundToInt()} % (${value.roundToInt()}/255)"
 }
 
+internal fun Context.vehicleLines(vehicle: ObdVehicle): List<String> = buildList {
+    val type = vehicle.type
+    add(when {
+        type == null -> getString(R.string.obd_diag_unknown)
+        type.likelyElroq -> getString(R.string.obd_diag_likely)
+        type.manufacturerCode == "TMB" -> "Škoda"
+        else -> "WMI · ${type.manufacturerCode}"
+    })
+    listOfNotNull(
+        type?.typeCode?.let { getString(R.string.obd_diag_type, it) },
+        type?.year?.let { getString(R.string.obd_diag_year, it) },
+    ).joinToString(" · ").takeIf { it.isNotEmpty() }?.let { add(it) }
+    fun detail(label: Int, value: String?) {
+        if (value != null) add("${getString(label)} · $value")
+    }
+    detail(R.string.obd_diag_system, vehicle.system)
+    detail(R.string.obd_diag_part, vehicle.part)
+    detail(R.string.obd_diag_software, vehicle.software)
+}
+
+internal fun Context.probeSummary(log: ObdLog): String = buildString {
+    val probes = log.probes()
+    if (probes.isEmpty()) return@buildString
+    append(getString(R.string.obd_probe_extra_info))
+    for ((signal, found) in probes) {
+        val label = when (signal) {
+            MebSignal.STEERING -> R.string.obd_probe_steering
+            MebSignal.TORQUE -> R.string.obd_probe_torque
+            MebSignal.RPM -> R.string.obd_probe_rpm
+            MebSignal.VOLTAGE -> R.string.obd_probe_voltage
+            MebSignal.CURRENT -> R.string.obd_probe_current
+        }
+        appendLine()
+        append(if (found) "✓ " else "– ")
+        append("${getString(label)} · ${signal.command}")
+    }
+}
+
 /** Vollständiger Testbericht. Enthält weder Bluetooth-Adresse noch Standort. */
 internal fun Context.obdReport(
     config: ObdConfig, time: LocalDateTime, log: ObdLog, results: List<ObdResult>, benchmark: ObdBenchmark?,
@@ -61,6 +101,10 @@ internal fun Context.obdReport(
 
     if (config.pedalRequest != null) appendLine(getString(R.string.obd_full_range, config.pedalZero, config.pedalFull))
 
+    log.vehicle?.let {
+        section(R.string.obd_diag_vehicle)
+        vehicleLines(it).forEach(::appendLine)
+    }
     section(R.string.obd_r_summary)
     log.findings(results, benchmark).forEach { appendLine("• " + getString(it.text())) }
     appendLine(getString(R.string.obd_r_stage, log.stage.name))
@@ -95,6 +139,10 @@ internal fun Context.obdReport(
         }
     }
 
+    probeSummary(log).takeIf { it.isNotEmpty() }?.let {
+        section(R.string.obd_probe_extended)
+        appendLine(it)
+    }
     section(R.string.obd_r_log)
     log.lines().forEach(::appendLine)
 }

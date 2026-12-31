@@ -97,23 +97,26 @@ Für die APK von GitHub muss Android Auto unbekannte Quellen erlauben: in den Ei
 
 **Ohne Adapter** bleibt die Option ausgeschaltet. Live funktioniert weiterhin mit GPS und den Bewegungssensoren des Handys. Über Bluetooth Classic kann FakeMotor zusätzlich Tempo und Fahrpedalstellung auslesen. Die Standortfreigabe bleibt für Live erforderlich.
 
+[Technische Dokumentation zur OBD2-Integration](docs/obd2.md) · [Abfragen und Adressen](docs/obd2.md#abfragen) · [Fehlersuche](docs/obd2.md#fehlersuche)
+
 #### Erster Test am Fahrzeug
 
-1. Stelle das Auto sicher ab, schalte es fahrbereit und lass das Fahrpedal los. Stoppe den virtuellen Motor und beende andere OBD-Apps. Kopple den Adapter in den Android-Bluetooth-Einstellungen. Beim Vgate iCar Pro 2S wähle „Android-Vlink“ mit dem Kopplungscode 1234. „IOS-Vlink“ ist die BLE-Verbindung für iPhones. Reine BLE-Adapter werden nicht unterstützt und erscheinen nicht in der Geräteauswahl.
-2. Schalte **Setup → OBD2-Livedaten** ein, erlaube bei Bedarf „Geräte in der Nähe“ und wähle den Adapter. Das Profil **OBD2** prüft Standardabfragen. Für den Elroq 85 wähle **Škoda Elroq**. Am Modelljahr 2027 antworteten im Stand 22F40D (Tempo) und 22F449 (absolutes Pedal), auf die Standardabfragen kam keine Antwort. Eine Fahrt steht noch aus.
-3. Tippe auf **Tempo und Fahrpedal testen**. Die App versucht bis zu dreimal, den Adapter zu erreichen, zuletzt über eine ungesicherte Bluetooth-Verbindung. Der Test zeigt pro Adresse und Code den Messwert, die Dauer einschließlich möglicher Wiederholungen und die letzte Rohantwort. Ein Häkchen kennzeichnet die bevorzugte gültige Antwort je Sensor. Null ist im Stand ein möglicher Messwert. Eine gültige Antwort allein beweist noch nicht, dass die Zuordnung stimmt. Gibt es gültige Antworten, folgt ein Messlauf von etwa 10 Sekunden. Er fragt die bevorzugten Werte ohne Pause ab. Danach zeigt die App eine Bewertung im Klartext sowie mittlere und maximale Antwortzeit, gültige Messwerte pro Sekunde und Fehler. In Live kommt nach jeder Runde eine Pause von 75 ms dazu.
-4. Prüfe die Ergebnisse und tippe auf **Funktionierende Abfragen übernehmen**. Bei absoluter Pedalstellung dient der Messwert des losgelassenen Pedals als Nullpunkt. Der Wechsel von Adapter oder Profil löscht die Auswahl. **Analyse als Textdatei teilen** erzeugt einen Bericht mit Bewertung, Adapterdaten (Name, Version, Bordspannung), Abfragen, Antwortzeiten, erwarteter Rate in Live und Befehlsprotokoll. Vom Messlauf enthält es nur Fehler, die Auswertung steht im Bericht. **Analyse als Datei speichern** legt ihn auf dem Handy ab. Der Bericht nennt Handymodell und Android-Version, aber weder Standort noch Bluetooth-Adresse. Es gibt ihn auch nach einem Fehlversuch, dann mit dem fehlgeschlagenen Schritt und der Fehlermeldung.
-5. Tippe auf **Vollgas abgleichen**, nur im Stand in P mit angezogener Parkbremse. Tritt das Pedal langsam ganz durch und halte es. Die App liest es zehn Sekunden lang und speichert den Höchstwert. Ohne Abgleich gilt 255 als Vollgas, das erreichen manche Autos nie.
-6. Starte den Motor in **Live**. Die App verwendet die gewählten Abfragen. Ohne gespeicherte Auswahl nutzt sie die Vorgaben des Profils. Fehlen Daten länger als 0,9 Sekunden, übernimmt pro Messwert die Handyberechnung. Nach drei Fehlversuchen pausiert die Abfrage 30 Sekunden. Bei Verbindungsverlust versucht die App den Neuaufbau, bei jedem dritten Versuch ungesichert.
+1. Stelle das Auto sicher ab, lass das Fahrpedal los und stoppe den virtuellen Motor. Beende andere OBD-Apps. Kopple den Adapter in den Android-Bluetooth-Einstellungen. Beim getesteten Vgate iCar Pro 2S heißt der Classic-Eintrag **Android-Vlink** (Kopplungscode 1234). Reine BLE-Adapter werden nicht unterstützt.
+2. Aktiviere **Setup → OBD2-Livedaten**, erlaube bei Bedarf „Geräte in der Nähe“ und wähle den Adapter. **OBD2** prüft Standardabfragen. Für den Elroq 85 wähle **Škoda Elroq**. Am getesteten Modelljahr 2027 lieferten \`22F40D\` und \`22F449\` auch während der Fahrt Tempo und Fahrpedalstellung. Die Standardabfragen blieben erfolglos.
+3. Tippe auf **Fahrzeugtest starten**. Die App versucht zunächst, Fahrzeugdaten zu lesen. Die vollständige FIN wird lokal ausgewertet und verworfen. Auch ohne erkannte Modellbezeichnung läuft der Sensortest weiter. Auf gültige Antworten folgt ein Messlauf von etwa zehn Sekunden. **Weitere Fahrzeugdaten prüfen** ist beim Elroq vorausgewählt und ergänzt danach fünf Einzelabfragen.
+4. Prüfe die Ergebnisse und tippe bei weiterhin losgelassenem Pedal auf **Funktionierende Abfragen übernehmen**. Ein absoluter Pedalwert über 0 % kann im Stand normal sein. Die App speichert ihn als Nullpunkt. Ohne Übernahme nutzt das Elroq-Profil nur das Tempo. Ein Wechsel von Adapter oder Profil löscht Auswahl und Abgleich.
+5. Optional lässt sich mit **Vollgas abgleichen** die obere Pedalgrenze bestimmen. Den Abgleich nur im Stand in P mit angezogener Parkbremse verwenden. Die App verwendet den zweithöchsten Wert einer zehnsekündigen Messung. Ohne gültigen Abgleich gilt 255 als Obergrenze.
+6. Bei Problemen kannst du den Standbericht über **Analyse als Textdatei teilen** oder **Analyse als Datei speichern** weitergeben. Er enthält Adapter- und Gerätedaten, Abfragen und Antwortzeiten. Die FIN, der Standort und die Bluetooth-Adresse sind ausgenommen.
 
-| Messwert | Standard | Zusätzliche Testabfragen beim Elroq |
-|---|---|---|
-| Tempo | 010D | 22F40D |
-| Fahrpedal | 015A oder 0149 (absolut) | 22F45A oder 22F449 (absolut) |
+#### Live und Testfahrt
 
-Live fragt höchstens zwei Werte ab. Der Test bevorzugt die relative Fahrpedalstellung. Die absolute Variante wird erst nach Übernahme des Tests mit dem gemessenen Nullpunkt verwendet. Das Fahrpedal beeinflusst die Last während der Fahrt zu 65 %, die Bewegungsschätzung zu 35 %. Im Stand reagiert der Klang ab mehr als 5 % Pedalstellung. Die App erkennt Verzögerung aus der Bewegung und liest kein Bremspedal aus. Die virtuelle Drehzahl folgt dem simulierten Getriebe. Die App codiert keine Steuergeräte. Aufzeichnung und Replay enthalten nur die bisherigen Handydaten.
+Starte den virtuellen Motor in **Live**. Der Adapter ergänzt die Handyberechnung. Nach 900 ms ohne frischen Wert übernimmt das Handy für Tempo und Pedal getrennt. Bei GPS-Ausfall kann frisches Fahrzeugtempo die Geschwindigkeitsschätzung weiter korrigieren. Ohne beide Tempoquellen ist die Schätzung nur vorübergehend verlässlich.
 
-Die Testabfragen orientieren sich an der [SAE-J1979-Parameterübersicht](https://pelican.clutch.engineering/cars/saej1979/parameters), [WiCAN, Elroq](https://github.com/meatpiHQ/wican-fw/blob/main/vehicle_profiles.json) und [OBDb, Škoda Enyaq](https://github.com/OBDb/Skoda-Enyaq/blob/main/signalsets/v3/default.json) (OBDb, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), für den Profiltest ausgewählte und angepasste Signaldaten).
+Für eine Testfahrt aktiviere vor dem Start **Weg, Sensoren und OBD2 aufzeichnen** und prüfe im Stand, ob der OBD2-Zähler steigt. Die Aufnahme speichert Tempo und Pedal sowie beim Elroq zusätzlich Drehmoment. In Version 0.9.7 dient das Drehmoment ausschließlich der Aufzeichnung. Bremsreaktion und Gangwahl entsprechen wieder Version 0.9.5.
+
+Nach dem Anhalten den virtuellen Motor stoppen. Unter **Diagnose → Aufgezeichnete Fahrten** siehst du die OBD2-Analyse der neuesten abgeschlossenen Fahrt. Für eine ältere Fahrt wähle sie einzeln aus. Die Analyse zeigt gültige Werte, Aktualisierungsrate und Lücken über 900 ms je Hauptsensor. Ein Hinweis erscheint, wenn ein erfasstes Signal in den letzten 30 Sekunden keinen gültigen Wert mehr lieferte.
+
+Zum Weitergeben der Fahrt wähle **Teilen → Diagnose → ZIP teilen**. Die lokale Aufnahme enthält die GPS-Route. Der Diagnoseexport lässt die Koordinaten weg. Mehr zu [CSV-Format, Export und Auswertung](docs/obd2.md#aufzeichnung-und-analyse).
 
 **Datenschutz:** Nur in dieser Betriebsart liest die App den genauen Standort und die Sensoren. „Weg und Sensoren aufzeichnen“ ist ab Werk aus. Für die Außentemperatur genügt der ungefähre Standort. Ist er freigegeben, schickt die App in jeder Betriebsart bei jedem Motorstart den auf etwa 1 km gerundeten Ort samt grober Höhe an [Open-Meteo](https://open-meteo.com). Alles andere bleibt auf dem Handy. Ausführlich in der [Datenschutzerklärung](PRIVACY.md).
 
@@ -130,7 +133,7 @@ Die Testabfragen orientieren sich an der [SAE-J1979-Parameterübersicht](https:/
 |---|---|
 | `core` | Reines Kotlin ohne Android: Simulation, Lageerkennung, Getriebe, Motor, Klangerzeugung |
 | `app` | Oberfläche (Jetpack Compose), Tonausgabe, Handysensoren, Hintergrundbetrieb, Android Auto, Titelsong, Einstellungen |
-| `docs` | [Leitfaden für die Oberfläche](docs/oberflaeche.md), [Aufbau des Motorklangs](docs/motorklang.md), [Vorlagen für den Titelsong](docs/titelsong.md), Bildschirmfotos |
+| `docs` | [OBD2-Integration](docs/obd2.md), [Leitfaden für die Oberfläche](docs/oberflaeche.md), [Aufbau des Motorklangs](docs/motorklang.md), [Vorlagen für den Titelsong](docs/titelsong.md), Bildschirmfotos |
 | [`plan.md`](plan.md) | Stand, Entscheidungen, Messwerte, offene Punkte |
 | `ablage` | Nur lokal: weitergegebene APKs, Hörproben, Entwürfe, aufgezeichnete Fahrten |
 
@@ -177,13 +180,13 @@ Weitere Prüfschritte für Split-Screen und große Schrift stehen im [Leitfaden 
 
 ## Aufgezeichnete Fahrten verwalten
 
-Aktiviere im Modus **Live** die Option **Weg und Sensoren aufzeichnen** und starte den Motor. Unter **Diagnose → Aufgezeichnete Fahrten** siehst du die neuesten Fahrten zuerst, mit Startzeit, Dauer und Dateigröße. Oben steht der gesamte Speicherbedarf. Eine laufende Aufzeichnung ist gesperrt. Beende sie vor dem Teilen oder Löschen.
+Aktiviere im Modus **Live** die Option **Weg und Sensoren aufzeichnen** (mit Adapter **Weg, Sensoren und OBD2 aufzeichnen**) und starte den Motor. Unter **Diagnose → Aufgezeichnete Fahrten** siehst du die neuesten Fahrten zuerst, mit Startzeit, Dauer und Dateigröße. Oben steht der gesamte Speicherbedarf. Eine laufende Aufzeichnung ist gesperrt. Beende sie vor dem Teilen oder Löschen.
 
 Tippe auf einzelne Fahrten oder auf **Alle auswählen**. **Löschen** entfernt nach Bestätigung die ausgewählten Originale dauerhaft. **Teilen** erstellt eine ZIP-Datei mit einer CSV pro Fahrt. Wähle den Datenumfang und dann **ZIP teilen**, um die Ziel-App festzulegen.
 
 | Auswahl | Inhalt |
 |---|---|
-| Diagnose (Standard) | GPS-Tempo mit Genauigkeit, Beschleunigung, Gyroskop und relative Zeiten. Für die Motorberechnung am PC geeignet. |
+| Diagnose (Standard) | GPS-Tempo mit Genauigkeit, Beschleunigung, Gyroskop, verfügbare OBD2-Messdaten und relative Zeiten. Für die Motorberechnung am PC geeignet. |
 | Komplett | Alle aufgezeichneten Daten einschließlich GPS-Route, Zeitstempeln und Gerätedaten. |
 | Individuell | Passe die Häkchen an. Du kannst z. B. das Tempo ohne GPS-Koordinaten teilen. |
 

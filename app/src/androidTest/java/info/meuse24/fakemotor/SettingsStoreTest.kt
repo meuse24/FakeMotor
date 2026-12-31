@@ -39,6 +39,16 @@ class SettingsStoreTest {
         }
     }
 
+    @Test fun oldBrakeResponseReturnsOnceAfter096Only() {
+        val prefs = context.getSharedPreferences(PREFIX + "settings", Context.MODE_PRIVATE)
+        prefs.edit().putBoolean("brakeDefault096", true).putFloat("brakeThreshold", -1.2f).commit()
+        assertEquals(-1.5f, store().loadControls().settings.brakeThreshold, 0f)
+        prefs.edit().putFloat("brakeThreshold", -1.2f).commit()
+        assertEquals(-1.2f, store().loadControls().settings.brakeThreshold, 0f)
+        prefs.edit().putBoolean("brakeDefault096", true).putFloat("brakeThreshold", -2f).commit()
+        assertEquals(-2f, store().loadControls().settings.brakeThreshold, 0f)
+    }
+
     @Test
     fun legacyHeatOnlyGoesToLastProfile() {
         val prefs = context.getSharedPreferences(PREFIX + "settings", Context.MODE_PRIVATE)

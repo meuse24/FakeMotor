@@ -70,8 +70,10 @@ private fun LiveControls(model: EngineViewModel) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val text = phone.recordingError
-            ?: phone.recording?.let { stringResource(R.string.recording_running, phone.recordedKilobytes) }
-            ?: stringResource(R.string.record_drives)
+            ?: phone.recording?.let {
+                if (model.obdConfig.enabled) stringResource(R.string.record_obd_running, phone.recordedKilobytes, phone.obdRows)
+                else stringResource(R.string.recording_running, phone.recordedKilobytes)
+            } ?: stringResource(if (model.obdConfig.enabled) R.string.record_obd else R.string.record_drives)
         FitText(text, 14, Modifier.weight(1f), if (phone.recordingError != null) Coral else Mist)
         Switch(model.recordDrives, onCheckedChange = null, Modifier.padding(start = 8.dp))
     }

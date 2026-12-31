@@ -37,6 +37,52 @@ class DriveExportTest {
         return ZipFile(zip).use { it.getInputStream(it.getEntry("drive-1.csv")).bufferedReader().readText() }
     }
 
+    @Test fun obdRowsUseRelativeTimeAndRespectExportChoice() {
+        val file = drive()
+        file.appendText("\n" + ObdSample(9_200_000_000L, "223DF8", 101, 50.5f, "rpm", 47).row())
+        val data = export(file, DriveField.diagnostic, ';')
+        assertTrue("obd;4200000000;223DF8;101;50,5;rpm;47" in data)
+        assertFalse("48.123" in data || "1799999999999" in data)
+        assertFalse("223DF8" in export(file, setOf(DriveField.SPEED)))
+    }
+
+    @Test fun driveAnalysisDetectsEarlyStopAndEvenMedian() {
+        val file = drive()
+        file.appendText("\nobd,10000000000,22033B,1,1.0,Nm,65\n" +
+            "obd,11000000000,22033B,1,1.0,Nm,65\nobd,13000000000,22033B,2,2.0,Nm,72\n" +
+            "gyroskop,54000000000,1,2,3")
+        val result = DriveAnalysis.read(file)
+        val torque = result.signals.single()
+        assertEquals(1500L, torque.medianMs)
+        assertEquals(41.0, result.silentSeconds(torque)!!, 0.01)
+        assertEquals(0, result.gaps)
+    }
+
+    @Test fun driveAnalysisCountsOnlyGapsBetweenValidPrimaryValues() {
+        val input = drive()
+        input.appendText("""
+            |
+            |obd,5100000000,22F40D,0,0.0,km/h,35
+            |obd,5200000000,223DF8,65534,,rpm,42
+            |obd,5300000000,22033B,65526,-10.0,Nm,302
+            |obd,6000000000,22F40D,2,2.0,km/h,35
+            |obd,6400000000,22F40D,,,km/h,300
+            |obd,6900000001,22F40D,5,5.0,km/h,40
+            |obd,9000000000,22033B,20,20.0,Nm,72
+        """.trimMargin())
+        val result = DriveAnalysis.read(input)
+        assertEquals(1, result.gaps)
+        assertEquals(1, result.missing)
+        assertEquals(3, result.primary.single().valid)
+        assertEquals(0.75, result.primary.single().rate, 0.001)
+        assertEquals(0, result.signals.first { it.signal == DriveSignal.RPM }.valid)
+        assertEquals(-10.0, result.signals.first { it.signal == DriveSignal.TORQUE }.minimum!!, 0.01)
+        val filtered = folder.newFile().apply { writeText(export(input, DriveField.diagnostic, ';')) }
+        assertEquals(result, DriveAnalysis.read(filtered))
+        val old = folder.newFile().apply { writeText(raw) }
+        assertTrue(DriveAnalysis.read(old).signals.isEmpty())
+    }
+
     @Test fun diagnosticsExcludeIdentifiersAndKeepReplayColumns() {
         val input = drive()
         assertEquals(4L, driveDuration(input))
