@@ -1,6 +1,8 @@
 package info.meuse24.fakemotor
 
 import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -14,11 +16,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import java.util.Locale
+import java.io.IOException
+import java.time.LocalDateTime
 import kotlin.math.roundToInt
 import info.meuse24.fakemotor.core.ObdSensor
 import info.meuse24.fakemotor.core.Obd
 import info.meuse24.fakemotor.core.ObdBenchmark
+import info.meuse24.fakemotor.core.ObdLog
+import info.meuse24.fakemotor.core.ObdResult
 import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -130,17 +135,21 @@ private fun ObdTestPanel(model: EngineViewModel, config: ObdConfig) {
     }
     var running by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
-    val results = remember { mutableStateListOf<ObdConnection.Result>() }
+    val results = remember { mutableStateListOf<ObdResult>() }
     var benchmark by remember { mutableStateOf<ObdBenchmark?>(null) }
-    if (running) LaunchedEffect(Unit) {
+    var log by remember { mutableStateOf<ObdLog?>(null) }
+    var time by remember { mutableStateOf(LocalDateTime.now()) }
+    val current = log
+    if (running && current != null) LaunchedEffect(current) {
         try {
-            model.obd.test(config, { results.add(it) }, { benchmark = it })
+            model.obd.test(config, current, { if (log === current) results.add(it) }, { if (log === current) benchmark = it })
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
             failed = true
         } finally {
-            running = false
+            // Nach Abbruch und sofortigem Neustart läuft schon der nächste Test.
+            if (log === current) running = false
         }
     }
     Text(stringResource(R.string.obd_park), style = MaterialTheme.typography.bodySmall)
@@ -156,7 +165,9 @@ private fun ObdTestPanel(model: EngineViewModel, config: ObdConfig) {
             results.clear()
             benchmark = null
             failed = false
-        }
+            time = LocalDateTime.now()
+            log = ObdLog(SystemClock::elapsedRealtime)
+        } else log?.cancelled = true
         running = !running
     }, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(if (running) android.R.string.cancel else R.string.obd_test))
@@ -166,28 +177,31 @@ private fun ObdTestPanel(model: EngineViewModel, config: ObdConfig) {
     if (running && results.size == Obd.candidates(config.elroq).size && selected.isNotEmpty()) {
         Text(stringResource(R.string.obd_measuring))
     }
-    if (!running && results.isNotEmpty()) {
+    if (!running && current != null) {
+        for (finding in current.findings(results, benchmark)) {
+            Text("• " + stringResource(finding.text()), style = MaterialTheme.typography.bodyMedium)
+        }
         if (!failed && results.size == Obd.candidates(config.elroq).size && selected.isNotEmpty()) {
             val zero = results.firstOrNull { it.request in selected && it.request.absolutePedal }?.value ?: 0f
             Button(onClick = { model.changeObd(config.copy(selected = selected, pedalZero = zero)) },
                 modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.obd_apply)) }
         }
-        OutlinedButton(onClick = {
-            report = buildString {
-                appendLine("FakeMotor OBD2 · " + if (config.elroq) "Elroq" else "Standard")
-                for (r in results) {
-                    val q = r.request
-                    appendLine("${q.sensor} ${q.bus.header} / ${q.bus.response} ${q.command} · ${r.millis} ms")
-                    appendLine(r.raw)
-                }
-                benchmark?.let { b ->
-                    appendLine(String.format(Locale.ROOT, "Benchmark %.1f s%s", b.seconds, if (b.lost) " · connection lost" else ""))
-                    for (t in b.timings) appendLine(String.format(Locale.ROOT,
-                        "%s %s %s · mean %.1f ms · max %.1f ms · %.1f/s · errors %d/%d", t.request.sensor, t.request.bus.header,
-                        t.request.command, t.meanMillis, t.maxMillis, b.rate(t), t.count - t.valid, t.count))
+        Button(onClick = {
+            val text = context.obdReport(config, time, current, results, benchmark)
+            scope.launch {
+                exportStatus = try {
+                    context.startActivity(Intent.createChooser(context.shareObdReport(obdReportName(time), text), null))
+                    0
+                } catch (_: IOException) {
+                    R.string.obd_export_failed
+                } catch (_: ActivityNotFoundException) {
+                    R.string.obd_export_failed
                 }
             }
-            export.launch("FakeMotor-OBD2.txt")
+        }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.obd_share)) }
+        OutlinedButton(onClick = {
+            report = context.obdReport(config, time, current, results, benchmark)
+            export.launch(obdReportName(time))
         }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.obd_export)) }
         if (exportStatus != 0) Text(stringResource(exportStatus))
     }
@@ -206,12 +220,7 @@ private fun ObdTestPanel(model: EngineViewModel, config: ObdConfig) {
             ObdSensor.SPEED -> R.string.obd_speed
             ObdSensor.PEDAL -> R.string.obd_accelerator
         })
-        val value = result.value?.let {
-            when (request.sensor) {
-                ObdSensor.SPEED -> "$it km/h"
-                ObdSensor.PEDAL -> "${(it * 100f / 255).roundToInt()} %"
-            }
-        } ?: stringResource(R.string.obd_missing)
+        val value = context.obdValue(request.sensor, result.value)
         Text((if (request in selected) "✓ " else "") + "$label · $value")
         Text("${request.bus.header} · ${request.command} · ${result.millis} ms · ${result.raw}",
             style = MaterialTheme.typography.bodySmall)

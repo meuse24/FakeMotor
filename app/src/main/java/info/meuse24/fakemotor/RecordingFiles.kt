@@ -43,7 +43,7 @@ internal class RecordingFiles(private val context: Context) {
 
     fun cleanExports() {
         val expired = System.currentTimeMillis() - 24 * 60 * 60 * 1000L
-        cache.listFiles()?.filter { it.extension == "zip" && it.lastModified() < expired }?.forEach { it.delete() }
+        cache.listFiles()?.filter { it.extension in setOf("zip", "txt") && it.lastModified() < expired }?.forEach { it.delete() }
     }
 
     suspend fun list() = withContext(Dispatchers.IO) {

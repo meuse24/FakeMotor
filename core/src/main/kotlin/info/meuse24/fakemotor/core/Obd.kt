@@ -2,6 +2,7 @@ package info.meuse24.fakemotor.core
 
 import java.io.IOException
 import java.util.concurrent.CancellationException
+import kotlin.math.roundToInt
 
 /** Unabhängige Zeitstempel: Ein intakter Kanal darf den anderen nicht frisch halten. */
 data class ObdReading(
@@ -53,6 +54,9 @@ data class ObdRequest(
 }
 
 object Obd {
+    /** Pause nach jeder Abfragerunde in Live. */
+    const val LIVE_PAUSE_MILLIS = 75L
+
     fun candidates(elroq: Boolean): List<ObdRequest> = buildList {
         val standard = if (elroq) ObdBus.CAN else ObdBus.AUTO
         if (elroq) {
@@ -73,10 +77,19 @@ object Obd {
 }
 
 /** Antwortzeiten einer Abfrage im Messlauf, einschließlich nötiger Adresswechsel. */
-data class ObdTiming(val request: ObdRequest, val count: Int, val valid: Int, val meanMillis: Float, val maxMillis: Float)
+data class ObdTiming(
+    val request: ObdRequest, val count: Int, val valid: Int, val meanMillis: Float, val maxMillis: Float,
+    val minMillis: Float = 0f, val medianMillis: Float = 0f, val p95Millis: Float = 0f,
+    val lowest: Float? = null, val highest: Float? = null,
+    /** Ungültige Antworten und ihre Häufigkeit. */
+    val errors: Map<String, Int> = emptyMap(),
+)
 
 data class ObdBenchmark(val timings: List<ObdTiming>, val seconds: Float, val lost: Boolean) {
     fun rate(timing: ObdTiming) = if (seconds > 0f) timing.valid / seconds else 0f
+
+    /** Geschätzte Dauer einer Runde in Live, einschließlich der Pause. */
+    val livePeriodMillis get() = timings.sumOf { it.meanMillis.toDouble() }.toFloat() + Obd.LIVE_PAUSE_MILLIS
 
     companion object {
         /** Fragt reihum ohne Pause ab. Bricht die Verbindung ab, bleiben die bisherigen Messwerte erhalten. */
@@ -86,14 +99,18 @@ data class ObdBenchmark(val timings: List<ObdTiming>, val seconds: Float, val lo
             now: () -> Long,
             query: (ObdRequest) -> String,
         ): ObdBenchmark {
-            class Tally(val request: ObdRequest, var count: Int = 0, var valid: Int = 0, var sum: Long = 0, var max: Long = 0)
+            class Tally(val request: ObdRequest) {
+                val times = mutableListOf<Long>()
+                val values = mutableListOf<Float>()
+                val errors = linkedMapOf<String, Int>()
+            }
             // Reihenfolge wie in ObdSession, damit gleich viele Adresswechsel anfallen.
             val tallies = requests.sortedBy { it.bus }.map { Tally(it) }
-            fun ask(request: ObdRequest): Boolean = try {
-                request.decode(query(request)) != null
+            fun ask(request: ObdRequest): String = try {
+                query(request)
             } catch (e: IllegalStateException) {
                 if (e is CancellationException) throw e
-                false // Adapter lehnt einen Einstellbefehl ab
+                "ELM: ${e.message}" // Adapter lehnt einen Einstellbefehl ab
             }
             var start = now()
             var end = start
@@ -106,12 +123,12 @@ data class ObdBenchmark(val timings: List<ObdTiming>, val seconds: Float, val lo
                 while (tallies.isNotEmpty() && end - start < durationNanos) {
                     for (tally in tallies) {
                         val before = now()
-                        val valid = ask(tally.request)
+                        val reply = ask(tally.request)
                         end = now()
-                        tally.count++
-                        if (valid) tally.valid++
-                        tally.sum += end - before
-                        tally.max = maxOf(tally.max, end - before)
+                        tally.times.add(end - before)
+                        val value = tally.request.decode(reply)
+                        if (value != null) tally.values.add(value)
+                        else tally.errors.merge(reply.oneLine().take(64), 1, Int::plus)
                     }
                 }
             } catch (_: IOException) {
@@ -119,7 +136,12 @@ data class ObdBenchmark(val timings: List<ObdTiming>, val seconds: Float, val lo
                 end = now()
             }
             return ObdBenchmark(tallies.map {
-                ObdTiming(it.request, it.count, it.valid, if (it.count == 0) 0f else it.sum / 1e6f / it.count, it.max / 1e6f)
+                val sorted = it.times.sorted()
+                fun at(share: Float) = if (sorted.isEmpty()) 0f else sorted[((sorted.size - 1) * share).roundToInt()] / 1e6f
+                ObdTiming(
+                    it.request, sorted.size, it.values.size, if (sorted.isEmpty()) 0f else sorted.sum() / 1e6f / sorted.size,
+                    at(1f), at(0f), at(0.5f), at(0.95f), it.values.minOrNull(), it.values.maxOrNull(), it.errors,
+                )
             }, (end - start) / 1e9f, lost)
         }
     }
@@ -128,15 +150,30 @@ data class ObdBenchmark(val timings: List<ObdTiming>, val seconds: Float, val lo
 class ObdAdapter(private val send: (String) -> String) {
     private var current: ObdBus? = null
 
-    private fun configure(command: String) {
-        check(send(command).lineSequence().any { it.trim() == "OK" }) { command }
+    private var tryProtocol = true
+
+    private fun accepts(command: String) = send(command).lineSequence().any { it.trim() == "OK" }
+
+    private fun configure(command: String) = check(accepts(command)) { command }
+
+    /** ATTP speichert das Protokoll im Gegensatz zu ATSP nicht dauerhaft. Live wechselt es womöglich in jeder Runde. */
+    private fun protocol(number: Int) {
+        if (tryProtocol && accepts("ATTP$number")) return
+        configure("ATSP$number")
+        tryProtocol = false
     }
 
     fun initialize() {
         send("ATZ")
         current = null
         listOf("ATE0", "ATL0", "ATH0", "ATS0").forEach(::configure)
+        // Bis zu 600 ms auf langsame Steuergeräte warten. Ältere Nachbauten dürfen das ablehnen.
+        accepts("ATAT1")
+        accepts("ATST96")
     }
+
+    /** Auskunft des Adapters, etwa Version oder Bordspannung. */
+    fun info(command: String): String = send(command).oneLine()
 
     fun read(request: ObdRequest): String {
         val bus = request.bus
@@ -146,11 +183,12 @@ class ObdAdapter(private val send: (String) -> String) {
             if (bus == ObdBus.AUTO) configure("ATSP0") else {
                 val extended = bus.header.length == 8
                 if (previous == null || previous.header.length != bus.header.length) {
-                    configure(if (extended) "ATSP7" else "ATSP6")
+                    protocol(if (extended) 7 else 6)
                 }
                 if (extended) configure("ATCP" + bus.header.take(2))
                 configure("ATSH" + bus.header.takeLast(6))
-                configure("ATCRA" + bus.response)
+                // ATCRA ohne Adresse hebt den Filter auf, kennt aber nicht jeder Nachbau.
+                if (!accepts("ATCRA" + bus.response)) configure(if (bus.response.isEmpty()) "ATAR" else "ATCRA" + bus.response)
             }
             current = bus
         }

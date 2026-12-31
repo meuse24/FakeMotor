@@ -54,9 +54,9 @@ class ObdTest {
         checkQuery("22F45A", "62F45A80", 128f, "ATCRA17FE007B")
         checkQuery("22F449", "62F44933", 51f, "ATCRA7B0")
         adapter.read(requests.first { it.bus == ObdBus.FUNCTIONAL })
-        assertEquals(listOf("ATSP7", "ATCP18", "ATSHDB33F1", "ATCRA18DAF105", "22F40D"), sent.takeLast(5))
+        assertEquals(listOf("ATTP7", "ATCP18", "ATSHDB33F1", "ATCRA18DAF105", "22F40D"), sent.takeLast(5))
         adapter.read(requests.first { it.bus == ObdBus.CAN })
-        assertEquals(listOf("ATSP6", "ATSH7DF", "ATCRA", "010D"), sent.takeLast(4))
+        assertEquals(listOf("ATTP6", "ATSH7DF", "ATCRA", "010D"), sent.takeLast(4))
     }
 
     @Test fun approvedRoutesExcludeUnselectedSensorsAndNormalizePedal() {
@@ -181,5 +181,81 @@ class ObdTest {
         inbox.obd = ObdReading()
         repeat(150) { chain.step(0.01f, start + (70 + it) * 10_000_000L, settings) }
         assertTrue(chain.drivetrain.load < 0.4f)
+    }
+
+    @Test fun fallsBackWhenAdapterRejectsNewerCommands() {
+        val sent = mutableListOf<String>()
+        val adapter = ObdAdapter {
+            sent.add(it)
+            if (it.startsWith("ATTP") || it.startsWith("ATST") || it == "ATCRA") "?" else "OK"
+        }
+        adapter.initialize()
+        sent.clear()
+        val all = Obd.candidates(true)
+        adapter.read(all.first { it.bus == ObdBus.CAN })
+        assertEquals(listOf("ATTP6", "ATSP6", "ATSH7DF", "ATCRA", "ATAR", "010D"), sent)
+        sent.clear()
+        adapter.read(all.first { it.bus == ObdBus.MEB })
+        assertEquals("ATSP7", sent.first())
+    }
+
+    private fun result(request: ObdRequest, raw: String) = ObdResult(request, request.decode(raw), 10, raw)
+
+    @Test fun findingsNameTheFailedStep() {
+        fun at(stage: ObdStage) = ObdLog { 0 }.also { it.stage = stage }.findings(emptyList(), null)
+        assertEquals(listOf(ObdFinding.NO_PERMISSION), at(ObdStage.PERMISSION))
+        assertEquals(listOf(ObdFinding.CONNECT_FAILED), at(ObdStage.CONNECT))
+        assertEquals(listOf(ObdFinding.ADAPTER_SILENT), at(ObdStage.INIT))
+        assertEquals(listOf(ObdFinding.CONNECTION_LOST), at(ObdStage.QUERIES))
+        val cancelled = ObdLog { 0 }.also { it.stage = ObdStage.CONNECT; it.cancelled = true }
+        assertEquals(listOf(ObdFinding.CANCELLED), cancelled.findings(emptyList(), null))
+    }
+
+    @Test fun findingsJudgeReplies() {
+        val log = ObdLog { 0 }.also { it.stage = ObdStage.DONE }
+        val all = Obd.candidates(true)
+        assertEquals(listOf(ObdFinding.NO_VEHICLE), log.findings(all.map { result(it, "NO DATA") }, null))
+        assertEquals(listOf(ObdFinding.REFUSED), log.findings(all.map { result(it, "7F2231") }, null))
+        val mixed = all.map {
+            result(it, when {
+                it.bus == ObdBus.MEB && it.sensor == ObdSensor.SPEED -> "62F40D00"
+                it.bus == ObdBus.ABSOLUTE -> "62F44926"
+                else -> "NO DATA"
+            })
+        }
+        log.note("ATRV", "11.2V")
+        assertEquals(
+            listOf(ObdFinding.SPEED_OK, ObdFinding.PEDAL_OK, ObdFinding.MIXED_BUS, ObdFinding.LOW_VOLTAGE),
+            log.findings(mixed, null),
+        )
+        val moving = listOf(result(all.first(), "62F40D05"))
+        assertTrue(ObdFinding.SPEED_NOT_ZERO in log.findings(moving, null))
+        assertTrue(ObdFinding.PEDAL_MISSING in log.findings(moving, null))
+        assertEquals("7F2231 (requestOutOfRange)", Obd.explain("7F2231"))
+    }
+
+    @Test fun logKeepsRepliesAndErrors() {
+        var t = 0L
+        val log = ObdLog { t }
+        assertEquals("a\rb", log.trace("ATI") { t += 5; "a\rb" })
+        assertThrows(IOException::class.java) { log.trace("010D") { throw IOException("closed") } }
+        log.muted = true
+        log.trace("010D") { "410D00" }
+        assertEquals(2, log.lines().size)
+        assertTrue(log.lines()[0].contains("a | b"))
+        assertTrue(log.lines()[1].contains("closed"))
+    }
+
+    @Test fun benchmarkCollectsSpreadAndErrorReplies() {
+        var t = 0L
+        var calls = 0
+        val request = Obd.candidates(false).take(1)
+        val timing = ObdBenchmark.run(request, 100_000_000L, { t }) {
+            t += 10_000_000L
+            if (++calls % 2 == 0) "NO DATA\r" else "410D05"
+        }.timings.single()
+        assertEquals(10f, timing.medianMillis, 0.001f)
+        assertEquals(mapOf("NO DATA" to 5), timing.errors)
+        assertEquals(5f, timing.highest!!, 0f)
     }
 }

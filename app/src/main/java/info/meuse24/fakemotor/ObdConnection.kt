@@ -13,8 +13,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import info.meuse24.fakemotor.core.ObdAdapter
 import info.meuse24.fakemotor.core.ObdBenchmark
+import info.meuse24.fakemotor.core.ObdLog
 import info.meuse24.fakemotor.core.ObdRequest
+import info.meuse24.fakemotor.core.ObdResult
 import info.meuse24.fakemotor.core.ObdSession
+import info.meuse24.fakemotor.core.ObdStage
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import androidx.compose.runtime.setValue
@@ -24,6 +27,7 @@ import info.meuse24.fakemotor.core.SensorInbox
 import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.*
 
 data class ObdConfig(
@@ -51,6 +55,7 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
     private var current: ObdConfig? = null
     private var job: Job? = null
     private val socketLock = Mutex()
+    @Volatile private var insecureWorked = false
     var status by mutableIntStateOf(R.string.obd_idle)
         private set
 
@@ -62,26 +67,31 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
         status = R.string.obd_idle
         if (next == null) return
         job = scope.launch {
+            var failures = 0
             while (isActive) {
                 status = R.string.obd_connecting
                 try {
-                    withAdapter(next) { query ->
+                    // Jeder dritte Versuch ohne gesicherte Verbindung, manche Adapter brauchen das.
+                    val insecure = insecureWorked != (failures % 3 == 2)
+                    withAdapter(next, null, listOf(insecure)) { adapter ->
+                        failures = 0
                         val session = ObdSession(next.elroq, next.selected, next.pedalZero)
                         while (isActive) {
-                            val reading = session.poll(SystemClock::elapsedRealtimeNanos, query)
+                            val reading = session.poll(SystemClock::elapsedRealtimeNanos, adapter::read)
                             val now = SystemClock.elapsedRealtimeNanos()
                             val valid = reading.hasSpeed(now) || reading.hasPedal(now)
                             withContext(Dispatchers.Main) {
                                 inbox.obd = reading
                                 status = if (valid) R.string.obd_active else R.string.obd_no_data
                             }
-                            delay(75)
+                            delay(Obd.LIVE_PAUSE_MILLIS)
                         }
                     }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
                     ensureActive()
+                    failures++
                     status = if (context.canConnectObd()) R.string.obd_failed else R.string.obd_permission
                 }
                 inbox.obd = ObdReading()
@@ -90,75 +100,150 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
         }
     }
 
-    data class Result(val request: ObdRequest, val value: Float?, val millis: Long, val raw: String)
+    /** Prüft alle Abfragen des Profils. [log] enthält danach auch bei einem Fehler Schritt, Ursache und Mitschrift. */
+    suspend fun test(config: ObdConfig, log: ObdLog, report: (ObdResult) -> Unit, benchmark: (ObdBenchmark) -> Unit) {
+        try {
+            withAdapter(config, log, listOf(false, false, true)) { adapter -> measure(config, log, adapter, report, benchmark) }
+        } catch (e: Exception) {
+            if (!currentCoroutineContext().isActive) log.cancelled = true
+            else if (log.error == null) log.error = "${e.javaClass.simpleName}: ${e.message}"
+            throw e
+        }
+    }
 
-    suspend fun test(config: ObdConfig, report: (Result) -> Unit, benchmark: (ObdBenchmark) -> Unit) {
-        withAdapter(config) { query ->
-            val working = mutableListOf<ObdRequest>()
-            for (request in Obd.candidates(config.elroq)) {
-                val start = SystemClock.elapsedRealtime()
-                var raw = ""
-                var value: Float? = null
-                for (attempt in 1..3) {
-                    raw = try {
-                        query(request)
-                    } catch (e: IllegalStateException) {
-                        if (e is CancellationException) throw e
-                        "ELM: ${e.message}"
-                    }
-                    value = request.decode(raw)
-                    if (value != null) break
-                    delay(100)
+    private suspend fun measure(
+        config: ObdConfig, log: ObdLog, adapter: ObdAdapter, report: (ObdResult) -> Unit, benchmark: (ObdBenchmark) -> Unit,
+    ) {
+        for (command in listOf("ATI", "AT@1", "ATRV")) log.note(command, adapter.info(command))
+        log.stage = ObdStage.QUERIES
+        val working = mutableListOf<ObdRequest>()
+        for (request in Obd.candidates(config.elroq)) {
+            val start = SystemClock.elapsedRealtime()
+            var raw = ""
+            var value: Float? = null
+            for (attempt in 1..3) {
+                raw = try {
+                    adapter.read(request)
+                } catch (e: IllegalStateException) {
+                    if (e is CancellationException) throw e
+                    "ELM: ${e.message}"
                 }
-                if (value != null) working.add(request)
-                val result = Result(request, value, SystemClock.elapsedRealtime() - start, raw.trim().take(128))
-                withContext(Dispatchers.Main) { report(result) }
+                value = request.decode(raw)
+                // Eine erfolglose Protokollsuche dauert lange und wird durch Wiederholen nicht besser.
+                if (value != null || raw.contains("UNABLE")) break
+                delay(100)
             }
-            val selected = Obd.select(config.elroq, working)
-            if (selected.isNotEmpty()) {
-                val measured = ObdBenchmark.run(selected, 10_000_000_000L, SystemClock::elapsedRealtimeNanos, query)
-                // Nach einem Abbruch schließt der Wächter den Socket. Das ist kein Verbindungsverlust.
-                currentCoroutineContext().ensureActive()
-                withContext(Dispatchers.Main) { benchmark(measured) }
-            }
+            if (value != null) working.add(request)
+            val result = ObdResult(request, value, SystemClock.elapsedRealtime() - start, raw.trim().take(128))
+            withContext(Dispatchers.Main) { report(result) }
         }
+        log.note("ATDPN", adapter.info("ATDPN"))
+        val selected = Obd.select(config.elroq, working)
+        if (selected.isNotEmpty()) {
+            log.stage = ObdStage.BENCHMARK
+            log.muted = true
+            val measured = ObdBenchmark.run(selected, 10_000_000_000L, SystemClock::elapsedRealtimeNanos, adapter::read)
+            log.muted = false
+            // Nach einem Abbruch schließt der Wächter den Socket. Das ist kein Verbindungsverlust.
+            currentCoroutineContext().ensureActive()
+            withContext(Dispatchers.Main) { benchmark(measured) }
+            if (!measured.lost) log.note("ATRV", adapter.info("ATRV"))
+        }
+        log.stage = ObdStage.DONE
     }
 
-    private suspend fun withAdapter(config: ObdConfig, run: suspend ((ObdRequest) -> String) -> Unit) {
+    private suspend fun withAdapter(
+        config: ObdConfig, log: ObdLog?, variants: List<Boolean>, run: suspend (ObdAdapter) -> Unit,
+    ) {
         socketLock.withLock {
-            withContext(Dispatchers.IO) { connect(config, run) }
+            withContext(Dispatchers.IO) { connect(config, log, variants, run) }
         }
     }
 
+    /** [variants]: Verbindungsversuche der Reihe nach, true ohne gesicherte Verbindung. */
     @SuppressLint("MissingPermission")
-    private suspend fun connect(config: ObdConfig, run: suspend ((ObdRequest) -> String) -> Unit) = coroutineScope {
-        check(context.canConnectObd())
-        val adapter = checkNotNull(context.getSystemService(BluetoothManager::class.java)?.adapter)
-        check(adapter.isEnabled)
-        val device = adapter.bondedDevices.first { it.address == config.address }
-        val spp = UUID.fromString("00001101-0000-1000-8000-00805f9b34fb")
-        val socket = device.createRfcommSocketToServiceRecord(spp)
+    private suspend fun connect(
+        config: ObdConfig, log: ObdLog?, variants: List<Boolean>, run: suspend (ObdAdapter) -> Unit,
+    ) = coroutineScope {
+        log?.stage = ObdStage.PERMISSION
+        check(context.canConnectObd()) { "BLUETOOTH_CONNECT" }
+        log?.stage = ObdStage.BLUETOOTH
+        val adapter = checkNotNull(context.getSystemService(BluetoothManager::class.java)?.adapter) { "No Bluetooth" }
+        check(adapter.isEnabled) { "Bluetooth off" }
+        log?.stage = ObdStage.PAIRING
+        val device = adapter.bondedDevices.firstOrNull { it.address == config.address }
+        checkNotNull(device) { "Not paired" }
+        log?.note("Bluetooth", "${device.name} · " + when (device.type) {
+            BluetoothDevice.DEVICE_TYPE_CLASSIC -> "Classic"
+            BluetoothDevice.DEVICE_TYPE_DUAL -> "Classic + BLE"
+            BluetoothDevice.DEVICE_TYPE_LE -> "BLE"
+            else -> "?"
+        })
+        log?.note("SPP", device.uuids?.let { list -> if (list.any { it.uuid == SPP }) "yes" else "no" } ?: "?")
+        log?.stage = ObdStage.CONNECT
+
         // connect/read blockieren auch nach Coroutine-Abbruch. close() weckt beide auf.
-        val deadline = AtomicLong(SystemClock.elapsedRealtime() + 15000)
+        val open = AtomicReference<BluetoothSocket?>()
+        val deadline = AtomicLong(Long.MAX_VALUE)
         val guard = launch(start = CoroutineStart.UNDISPATCHED) {
             try {
-                while (SystemClock.elapsedRealtime() < deadline.get()) delay(250)
+                while (true) {
+                    val limit = deadline.get()
+                    if (SystemClock.elapsedRealtime() >= limit && deadline.compareAndSet(limit, Long.MAX_VALUE)) {
+                        log?.add("Timeout")
+                        runCatching { open.get()?.close() }
+                    }
+                    delay(250)
+                }
             } finally {
-                runCatching { socket.close() }
+                runCatching { open.get()?.close() }
             }
         }
         try {
-            socket.connect()
+            var connected: BluetoothSocket? = null
+            for ((index, insecure) in variants.withIndex()) {
+                if (index > 0) delay(500)
+                ensureActive()
+                val socket = if (insecure) device.createInsecureRfcommSocketToServiceRecord(SPP)
+                else device.createRfcommSocketToServiceRecord(SPP)
+                open.set(socket)
+                // Ein Abbruch vor dem Eintragen hätte diesen Socket nicht mehr geschlossen.
+                if (!isActive) runCatching { socket.close() }
+                ensureActive()
+                deadline.set(SystemClock.elapsedRealtime() + 15000)
+                val name = "RFCOMM ${index + 1}/${variants.size} " + if (insecure) "insecure" else "secure"
+                try {
+                    if (log == null) socket.connect() else log.trace(name) { socket.connect(); "OK" }
+                    connected = socket
+                    insecureWorked = insecure
+                    log?.note("RFCOMM", name)
+                    break
+                } catch (e: IOException) {
+                    runCatching { socket.close() }
+                    ensureActive()
+                    if (index == variants.lastIndex) throw e
+                } finally {
+                    deadline.set(Long.MAX_VALUE)
+                }
+            }
+            val socket = checkNotNull(connected)
+            log?.stage = ObdStage.INIT
+            // Bis zur ersten Antwort des Autos kann jede Standardabfrage die Protokollsuche auslösen.
             var searching = !config.elroq
-            val adapterCommands = ObdAdapter { command ->
+            val commands = ObdAdapter { command ->
                 ensureActive()
                 val search = searching && command.startsWith("01")
-                if (search) searching = false
                 deadline.set(SystemClock.elapsedRealtime() + if (search) 30000 else 10000)
-                socket.command(command).also { deadline.set(Long.MAX_VALUE) }
+                try {
+                    val reply = if (log == null) socket.command(command) else log.trace(command) { socket.command(command) }
+                    if (search && reply.lineSequence().any { it.trim().startsWith("41") }) searching = false
+                    reply
+                } finally {
+                    deadline.set(Long.MAX_VALUE)
+                }
             }
-            adapterCommands.initialize()
-            run(adapterCommands::read)
+            commands.initialize()
+            run(commands)
         } finally {
             guard.cancel()
         }
@@ -171,8 +256,13 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
             val byte = inputStream.read()
             if (byte < 0) throw IOException("EOF")
             if (byte == '>'.code) return response.toString()
-            response.append(byte.toChar())
+            // Der ELM327 streut laut Datenblatt gelegentlich Nullbytes ein.
+            if (byte != 0) response.append(byte.toChar())
         }
-        throw IOException("ELM327")
+        throw IOException("ELM327: no prompt after $response".take(200))
+    }
+
+    private companion object {
+        val SPP: UUID = UUID.fromString("00001101-0000-1000-8000-00805f9b34fb")
     }
 }
