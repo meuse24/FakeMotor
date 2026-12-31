@@ -16,6 +16,7 @@ import info.meuse24.fakemotor.core.ObdBenchmark
 import info.meuse24.fakemotor.core.ObdLog
 import info.meuse24.fakemotor.core.ObdRequest
 import info.meuse24.fakemotor.core.ObdResult
+import info.meuse24.fakemotor.core.ObdSensor
 import info.meuse24.fakemotor.core.ObdSession
 import info.meuse24.fakemotor.core.ObdStage
 import kotlinx.coroutines.sync.Mutex
@@ -36,7 +37,11 @@ data class ObdConfig(
     val enabled: Boolean = false,
     val selected: List<ObdRequest> = emptyList(),
     val pedalZero: Float = 0f,
-)
+    /** Rohwert bei Vollgas, 255 ohne Abgleich. */
+    val pedalFull: Float = 255f,
+) {
+    val pedalRequest get() = selected.firstOrNull { it.sensor == ObdSensor.PEDAL }
+}
 
 fun Context.canConnectObd() = Build.VERSION.SDK_INT < 31 ||
     checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
@@ -75,7 +80,7 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
                     val insecure = insecureWorked != (failures % 3 == 2)
                     withAdapter(next, null, listOf(insecure)) { adapter ->
                         failures = 0
-                        val session = ObdSession(next.elroq, next.selected, next.pedalZero)
+                        val session = ObdSession(next.elroq, next.selected, next.pedalZero, next.pedalFull)
                         while (isActive) {
                             val reading = session.poll(SystemClock::elapsedRealtimeNanos, adapter::read)
                             val now = SystemClock.elapsedRealtimeNanos()
@@ -109,6 +114,21 @@ class ObdConnection(private val context: Context, private val inbox: SensorInbox
             else if (log.error == null) log.error = "${e.javaClass.simpleName}: ${e.message}"
             throw e
         }
+    }
+
+    /** Liest zehn Sekunden lang das Fahrpedal und liefert den Rohwert bei Vollgas, null bei zu wenig Pedalweg. */
+    suspend fun measurePedal(config: ObdConfig, report: (Float) -> Unit): Float? {
+        val request = checkNotNull(config.pedalRequest)
+        val values = mutableListOf<Float>()
+        withAdapter(config, null, listOf(false, false, true)) { adapter ->
+            val end = SystemClock.elapsedRealtime() + 10_000
+            while (SystemClock.elapsedRealtime() < end) {
+                val value = request.decode(adapter.read(request)) ?: continue
+                values.add(value)
+                withContext(Dispatchers.Main) { report(value) }
+            }
+        }
+        return Obd.pedalFull(values, config.pedalZero)
     }
 
     private suspend fun measure(

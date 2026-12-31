@@ -59,6 +59,8 @@ internal fun Context.obdReport(
     appendLine("FakeMotor $version · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL}")
     appendLine(getString(R.string.obd_r_profile, if (config.elroq) "Škoda Elroq" else "OBD2"))
 
+    if (config.pedalRequest != null) appendLine(getString(R.string.obd_full_range, config.pedalZero, config.pedalFull))
+
     section(R.string.obd_r_summary)
     log.findings(results, benchmark).forEach { appendLine("• " + getString(it.text())) }
     appendLine(getString(R.string.obd_r_stage, log.stage.name))

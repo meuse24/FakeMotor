@@ -38,7 +38,7 @@ class EngineViewModel(private val application: Application) {
 
     fun changeObd(config: ObdConfig) {
         obdConfig = if (config.address != obdConfig.address || config.elroq != obdConfig.elroq) {
-            config.copy(selected = emptyList(), pedalZero = 0f)
+            config.copy(selected = emptyList(), pedalZero = 0f, pedalFull = 255f)
         } else config
         store.saveObd(obdConfig)
         updatePhone()

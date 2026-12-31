@@ -31,9 +31,9 @@ class ObdReportTest {
             log.trace(command) {
                 t += 40
                 when (command) {
-                    "22F40D" -> "62F40D00\r"
-                    "22F449" -> "62F44926\r"
-                    "22F45A" -> "7F2231\r"
+                    "22F40D1" -> "62F40D00\r"
+                    "22F4491" -> "62F44926\r"
+                    "22F45A1" -> "7F2231\r"
                     "ATRV" -> "12.9V\r"
                     else -> "OK\r"
                 }

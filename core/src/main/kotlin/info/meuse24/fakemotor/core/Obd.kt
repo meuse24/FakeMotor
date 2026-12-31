@@ -57,6 +57,19 @@ object Obd {
     /** Pause nach jeder Abfragerunde in Live. */
     const val LIVE_PAUSE_MILLIS = 75L
 
+    /** Fahrpedal von 0 bis 1 zwischen losgelassen und Vollgas. Ein unbrauchbar kleiner Pedalweg zählt nicht als Abgleich. */
+    fun pedalShare(value: Float, zero: Float, full: Float): Float {
+        val from = zero.coerceIn(0f, 254f)
+        val to = if (full - from >= MIN_PEDAL_TRAVEL) full else 255f
+        return ((value - from) / (to - from)).coerceIn(0f, 1f)
+    }
+
+    /** Rohwert bei Vollgas. Der zweithöchste Wert, damit ein einzelner Ausreißer nicht zählt; null bei zu wenig Weg. */
+    fun pedalFull(values: List<Float>, zero: Float): Float? =
+        values.sortedDescending().getOrNull(1)?.takeIf { it - zero >= MIN_PEDAL_TRAVEL }
+
+    private const val MIN_PEDAL_TRAVEL = 60f
+
     fun candidates(elroq: Boolean): List<ObdRequest> = buildList {
         val standard = if (elroq) ObdBus.CAN else ObdBus.AUTO
         if (elroq) {
@@ -151,6 +164,7 @@ class ObdAdapter(private val send: (String) -> String) {
     private var current: ObdBus? = null
 
     private var tryProtocol = true
+    private var countReplies = true
 
     private fun accepts(command: String) = send(command).lineSequence().any { it.trim() == "OK" }
 
@@ -192,11 +206,21 @@ class ObdAdapter(private val send: (String) -> String) {
             }
             current = bus
         }
+        // Mit Empfangsfilter antwortet nur ein Steuergerät. Die angehängte 1 nennt die Zahl der Antworten,
+        // sonst wartet der Adapter danach noch die volle Wartezeit ab (am Elroq rund 640 ms).
+        if (countReplies && bus.response.isNotEmpty()) {
+            val reply = send(request.command + "1")
+            if (reply.trim() != "?") return reply
+            countReplies = false
+        }
         return send(request.command)
     }
 }
 
-class ObdSession(elroq: Boolean, selected: List<ObdRequest> = emptyList(), private val pedalZero: Float = 0f) {
+class ObdSession(
+    elroq: Boolean, selected: List<ObdRequest> = emptyList(),
+    private val pedalZero: Float = 0f, private val pedalFull: Float = 255f,
+) {
     private class Channel(val request: ObdRequest, var failures: Int = 0, var retryAt: Long = 0)
     private val channels = Obd.select(elroq, selected.ifEmpty { Obd.candidates(elroq) })
         .sortedBy { it.bus }.map { Channel(it) }
@@ -216,8 +240,8 @@ class ObdSession(elroq: Boolean, selected: List<ObdRequest> = emptyList(), priva
             reading = when (request.sensor) {
                 ObdSensor.SPEED -> reading.copy(speed = value / 3.6f, speedTime = time)
                 ObdSensor.PEDAL -> {
-                    val zero = if (request.absolutePedal) pedalZero.coerceIn(0f, 254f) else 0f
-                    reading.copy(pedal = ((value - zero) / (255f - zero)).coerceIn(0f, 1f), pedalTime = time)
+                    val zero = if (request.absolutePedal) pedalZero else 0f
+                    reading.copy(pedal = Obd.pedalShare(value, zero, pedalFull), pedalTime = time)
                 }
             }
         }

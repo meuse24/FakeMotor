@@ -47,14 +47,14 @@ class ObdTest {
             val request = requests.first { it.command == code }
             adapter.read(request)
             assertEquals(filter, sent.last { it.startsWith("ATCRA") })
-            assertEquals(code, sent.last())
+            assertEquals(code + "1", sent.last())
             assertEquals(expected, request.decode(raw)!!, 0.001f)
         }
         checkQuery("22F40D", "62F40D48", 72f, "ATCRA17FE007B")
         checkQuery("22F45A", "62F45A80", 128f, "ATCRA17FE007B")
         checkQuery("22F449", "62F44933", 51f, "ATCRA7B0")
         adapter.read(requests.first { it.bus == ObdBus.FUNCTIONAL })
-        assertEquals(listOf("ATTP7", "ATCP18", "ATSHDB33F1", "ATCRA18DAF105", "22F40D"), sent.takeLast(5))
+        assertEquals(listOf("ATTP7", "ATCP18", "ATSHDB33F1", "ATCRA18DAF105", "22F40D1"), sent.takeLast(5))
         adapter.read(requests.first { it.bus == ObdBus.CAN })
         assertEquals(listOf("ATTP6", "ATSH7DF", "ATCRA", "010D"), sent.takeLast(4))
     }
@@ -197,6 +197,33 @@ class ObdTest {
         sent.clear()
         adapter.read(all.first { it.bus == ObdBus.MEB })
         assertEquals("ATSP7", sent.first())
+    }
+
+    @Test fun fallsBackWhenAdapterRejectsReplyCount() {
+        val sent = mutableListOf<String>()
+        val adapter = ObdAdapter {
+            sent.add(it)
+            when (it) { "22F40D1" -> "?\r"; "22F40D" -> "62F40D00\r"; else -> "OK" }
+        }
+        val request = Obd.candidates(true).first()
+        assertEquals(0f, request.decode(adapter.read(request))!!, 0f)
+        adapter.read(request)
+        assertEquals(listOf("22F40D1", "22F40D", "22F40D"), sent.takeLast(3))
+    }
+
+    @Test fun calibratedPedalReachesFullThrottle() {
+        val pedal = Obd.candidates(true).filter { it.bus == ObdBus.ABSOLUTE }
+        fun share(raw: String, full: Float) = ObdSession(true, pedal, 37f, full).poll({ 0L }) { "62F449$raw" }.pedal!!
+        assertEquals(0.839f, share("DC", 255f), 0.001f)
+        assertEquals(1f, share("DC", 220f), 0f)
+        assertEquals(1f, share("FF", 220f), 0f)
+        assertEquals(0f, share("25", 220f), 0f)
+        assertEquals(0.5f, Obd.pedalShare(128.5f, 37f, 220f), 0.001f)
+        // Ein unbrauchbarer Abgleich gilt als nicht vorhanden.
+        assertEquals(0.839f, share("DC", 40f), 0.001f)
+        assertEquals(220f, Obd.pedalFull(listOf(37f, 220f, 254f, 220f, 90f), 37f)!!, 0f)
+        assertNull(Obd.pedalFull(listOf(37f, 60f, 60f), 37f))
+        assertNull(Obd.pedalFull(emptyList(), 37f))
     }
 
     private fun result(request: ObdRequest, raw: String) = ObdResult(request, request.decode(raw), 10, raw)

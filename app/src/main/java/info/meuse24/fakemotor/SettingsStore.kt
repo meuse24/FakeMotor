@@ -72,7 +72,7 @@ class SettingsStore(private val context: Context, private val filePrefix: String
         val requests = Obd.candidates(elroq).filter { it.storageKey in saved }
         return ObdConfig(
             prefs.getString("obdAddress", null).orEmpty(), elroq, prefs.getBoolean("obdEnabled", false),
-            Obd.select(elroq, requests), prefs.getFloat("obdZero", 0f),
+            Obd.select(elroq, requests), prefs.getFloat("obdZero", 0f), prefs.getFloat("obdFull", 255f),
         )
     }
 
@@ -81,6 +81,7 @@ class SettingsStore(private val context: Context, private val filePrefix: String
         .putBoolean("obdElroq", config.elroq)
         .putStringSet("obdRequests", config.selected.map { it.storageKey }.toSet())
         .putFloat("obdZero", config.pedalZero)
+        .putFloat("obdFull", config.pedalFull)
         .putBoolean("obdEnabled", config.enabled).apply()
 
     /** Ab Werk aus, weil die Aufzeichnung den gefahrenen Weg enthält. */

@@ -7,7 +7,7 @@
     <string name="obd_refresh">Refresh</string>
     <string name="obd_pair">Enable Bluetooth and pair in Android first. Only select your OBD2 adapter, e.g. Android-Vlink (Bluetooth Classic, pairing code often 1234). BLE-only devices are not listed.</string>
     <string name="obd_hint">Live needs location permission for GPS fallback. The sensor test also works with the engine off.</string>
-    <string name="obd_elroq">Experimental UDS queries for speed and accelerator position. Untested on the 2027 Elroq 85.</string>
+    <string name="obd_elroq">Experimental UDS queries for speed and accelerator position. Confirmed on a parked 2027 Elroq 85, not yet tested while driving.</string>
     <string name="obd_standard">The test checks speed and both relative and absolute accelerator position.</string>
     <string name="obd_idle">OBD2 ready for Live</string>
     <string name="obd_connecting">Connecting OBD2 … · Phone sensors</string>
@@ -33,7 +33,7 @@
     <string name="obd_timing">%1$s · avg %2$.0f ms · max %3$.0f ms · %4$.1f/s · errors %5$d of %6$d</string>
     <string name="obd_saved">Diagnostics saved</string>
     <string name="obd_export_failed">Could not save diagnostics</string>
-    <string name="guide_obd">Without an adapter leave OBD2 off. Live uses GPS and phone sensors. For vehicle data, pair the adapter in Android via Bluetooth Classic (Vgate iCar Pro 2S: “Android-Vlink”, code 1234) and select it under Setup → OBD2 live data. Allow nearby devices if prompted. For Elroq, select the experimental Škoda profile.\n\nPark safely with the car ready to drive, release the accelerator, stop the virtual engine and close other OBD apps. Tap “Test speed and accelerator”. The app tries up to three times to reach the adapter. It then measures response times for about 10 seconds. After the test you see a plain-language result. Check the readings and tap “Apply working queries”. “Share analysis as text file” passes on the result, readings and command log, even after a failed test. It includes the phone model and adapter name, but not your location or the Bluetooth address.\n\nStart the engine in Live. Speed and accelerator position supplement the phone sensors. Missing values are estimated automatically.</string>
+    <string name="guide_obd">Without an adapter leave OBD2 off. Live uses GPS and phone sensors. For vehicle data, pair the adapter in Android via Bluetooth Classic (Vgate iCar Pro 2S: “Android-Vlink”, code 1234) and select it under Setup → OBD2 live data. Allow nearby devices if prompted. For Elroq, select the experimental Škoda profile.\n\nPark safely with the car ready to drive, release the accelerator, stop the virtual engine and close other OBD apps. Tap “Test speed and accelerator”. The app tries up to three times to reach the adapter. It then measures response times for about 10 seconds. After the test you see a plain-language result. Check the readings and tap “Apply working queries”. “Share analysis as text file” passes on the result, readings and command log, even after a failed test. It includes the phone model and adapter name, but not your location or the Bluetooth address.\n\nThen tap “Calibrate full throttle”, only while parked in P with the parking brake on, and press the accelerator all the way down once. The display then reaches 100 %.\n\nStart the engine in Live. Speed and accelerator position supplement the phone sensors. Missing values are estimated automatically.</string>
     <string name="obd_share">Share analysis as text file</string>
     <string name="obd_f_cancelled">Test cancelled. The analysis is incomplete.</string>
     <string name="obd_f_bluetooth_off">Bluetooth is off or unavailable.</string>
@@ -67,4 +67,12 @@
     <string name="obd_r_range">Values from %1$s to %2$s</string>
     <string name="obd_r_live">Expected in Live: one round every %1$.0f ms, %2$.1f/s, including a %3$d ms pause</string>
     <string name="obd_r_log">LOG (seconds, command, duration, response)</string>
+    <string name="obd_full">Calibrate full throttle</string>
+    <string name="obd_full_none">Full throttle is not calibrated yet, so the display may never reach 100 %. Only while parked in P with the parking brake on: tap, slowly press the accelerator all the way down and hold it. This takes 10 seconds.</string>
+    <string name="obd_full_range">Accelerator range: %1$.0f to %2$.0f of 255</string>
+    <string name="obd_full_connecting">Connecting … Do not press the accelerator yet.</string>
+    <string name="obd_full_now">Now press all the way down and hold · Raw value %1$.0f</string>
+    <string name="obd_full_done">Full throttle saved.</string>
+    <string name="obd_full_missing">Not enough accelerator travel detected. Try again and press it all the way down.</string>
+    <string name="obd_full_failed">Calibration failed. Check the adapter connection.</string>
 </resources>

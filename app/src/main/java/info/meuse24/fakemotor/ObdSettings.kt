@@ -113,6 +113,37 @@ internal fun ObdSettings(model: EngineViewModel) {
     }
 }
 
+/** Vollgas-Abgleich. Ohne ihn gilt der höchste mögliche Rohwert 255, den viele Autos nie erreichen. */
+@Composable
+private fun PedalCalibration(model: EngineViewModel, config: ObdConfig, enabled: Boolean) {
+    var measuring by remember { mutableStateOf(false) }
+    var value by remember { mutableStateOf<Float?>(null) }
+    var message by remember { mutableIntStateOf(0) }
+    if (measuring) LaunchedEffect(Unit) {
+        try {
+            val full = model.obd.measurePedal(config) { value = it }
+            message = if (full == null) R.string.obd_full_missing else R.string.obd_full_done
+            if (full != null) model.changeObd(config.copy(pedalFull = full))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            message = R.string.obd_full_failed
+        } finally {
+            measuring = false
+        }
+    }
+    Text(
+        if (config.pedalFull < 255f) stringResource(R.string.obd_full_range, config.pedalZero, config.pedalFull)
+        else stringResource(R.string.obd_full_none), style = MaterialTheme.typography.bodySmall,
+    )
+    OutlinedButton(onClick = { message = 0; value = null; measuring = true },
+        enabled = enabled && !measuring, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.obd_full))
+    }
+    if (measuring) Text(value?.let { stringResource(R.string.obd_full_now, it) } ?: stringResource(R.string.obd_full_connecting))
+    if (message != 0) Text(stringResource(message))
+}
+
 @Composable
 private fun ObdTestPanel(model: EngineViewModel, config: ObdConfig) {
     val context = LocalContext.current
@@ -155,9 +186,10 @@ private fun ObdTestPanel(model: EngineViewModel, config: ObdConfig) {
     Text(stringResource(R.string.obd_park), style = MaterialTheme.typography.bodySmall)
     if (config.selected.isNotEmpty()) {
         Text(stringResource(R.string.obd_using, config.selected.joinToString { it.command }))
-        TextButton(onClick = { model.changeObd(config.copy(selected = emptyList(), pedalZero = 0f)) }) {
+        TextButton(onClick = { model.changeObd(config.copy(selected = emptyList(), pedalZero = 0f, pedalFull = 255f)) }) {
             Text(stringResource(R.string.obd_default))
         }
+        if (config.pedalRequest != null) PedalCalibration(model, config, enabled = !running)
     }
     OutlinedButton(onClick = {
         if (!running) {
@@ -183,7 +215,10 @@ private fun ObdTestPanel(model: EngineViewModel, config: ObdConfig) {
         }
         if (!failed && results.size == Obd.candidates(config.elroq).size && selected.isNotEmpty()) {
             val zero = results.firstOrNull { it.request in selected && it.request.absolutePedal }?.value ?: 0f
-            Button(onClick = { model.changeObd(config.copy(selected = selected, pedalZero = zero)) },
+            Button(onClick = { 
+                val samePedal = selected.firstOrNull { it.sensor == ObdSensor.PEDAL } == config.pedalRequest
+                model.changeObd(config.copy(selected = selected, pedalZero = zero, pedalFull = if (samePedal) config.pedalFull else 255f))
+             },
                 modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.obd_apply)) }
         }
         Button(onClick = {

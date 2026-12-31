@@ -108,7 +108,10 @@ Phase 1 lief **ohne echte Sensoren**, Phase 2 ergänzt sie (Abschnitt 9). In der
 - Seit Phase 2: echte Sensoren, Aufzeichnung und Hintergrundbetrieb
 
 - Optionale OBD2-Livedaten ab 0.9.4 (Beta). Bluetooth Classic, Profiltest, Übernahme und teilbare Analyse sind umgesetzt. Die Geräteauswahl blendet reine BLE-Geräte aus (am Gerät noch ungetestet). BLE erst ergänzen, wenn Classic am Adapter nachweislich scheitert. Der Sensortest misst danach etwa 10 s lang Antwortzeiten, Messwerte pro Sekunde und Fehler ohne Pause. Mit den Werten vom Elroq über die 75-ms-Pause in Live und über BLE entscheiden. Bei fehlenden Werten übernimmt die Handyberechnung.
-- [x] Sensortest vor dem ersten Einsatz am Auto erweitert: drei Verbindungsversuche (zuletzt ungesichert), `ATTP` statt `ATSP`, 600 ms Wartezeit, teilbare Analyse mit Bewertung und Befehlsprotokoll. Am Adapter noch ungetestet.
+- [x] Sensortest vor dem ersten Einsatz am Auto erweitert: drei Verbindungsversuche (zuletzt ungesichert), `ATTP` statt `ATSP`, 600 ms Wartezeit, teilbare Analyse mit Bewertung und Befehlsprotokoll.
+- [x] Erster Test am Elroq 85 am 31.12.2026 im Stand: Bluetooth Classic verbindet beim ersten Versuch, BLE ist nicht nötig. Tempo über 22F40D (17FC007B), Pedal über 22F449 (746), losgelassen 37/255. Profil OBD2 und 22F45A liefern nichts. Eine Runde dauerte rund 1,5 s, weil der Adapter nach jeder Antwort die volle Wartezeit abwartete. Danach Anzahl der Antworten an die Abfrage angehängt (`22F40D1`).
+- [x] Vollgas-Abgleich (`pedalFull`): 10 s Messung, der zweithöchste Rohwert gilt als 100 %.
+- [ ] Damit am Elroq erneut messen, Vollgas abgleichen und eine Fahrt testen.
 - [ ] Elroq 85 Modelljahr 2027 mit Vgate iCar Pro 2S prüfen. Zeiten, Nullpunkt, Pedalverlauf und Verbindung mit Android Auto vergleichen.
 - [ ] Vor der Play-Veröffentlichung unter „App-Inhalte“ den Diensttyp `connectedDevice` für die laufende Bluetooth-Verbindung erklären. Im Video Adapterauswahl, Start in Live, Fahrt im Hintergrund und Stoppen über die Benachrichtigung zeigen. [Play-Console-Hilfe](https://support.google.com/googleplay/android-developer/answer/13392821?hl=de)
 

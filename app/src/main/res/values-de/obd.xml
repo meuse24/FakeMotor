@@ -7,7 +7,7 @@
     <string name="obd_refresh">Aktualisieren</string>
     <string name="obd_pair">Bluetooth einschalten und den Adapter zuerst in Android koppeln. Nur den OBD2-Adapter auswählen, z. B. Android-Vlink (Bluetooth Classic, Kopplungscode oft 1234). Reine BLE-Geräte erscheinen nicht in der Liste.</string>
     <string name="obd_hint">Live benötigt Standortzugriff für den Rückfall auf GPS. Der Sensortest funktioniert auch ohne Motorstart.</string>
-    <string name="obd_elroq">Experimentelle UDS-Abfragen für Tempo und Fahrpedal. Am Elroq 85 Modelljahr 2027 noch ungeprüft.</string>
+    <string name="obd_elroq">Experimentelle UDS-Abfragen für Tempo und Fahrpedal. Am Elroq 85 Modelljahr 2027 im Stand bestätigt, während der Fahrt noch ungeprüft.</string>
     <string name="obd_standard">Der Test prüft Tempo sowie relative und absolute Fahrpedalstellung.</string>
     <string name="obd_idle">OBD2 bereit für Live</string>
     <string name="obd_connecting">OBD2 verbindet … · Handysensoren</string>
@@ -33,7 +33,7 @@
     <string name="obd_timing">%1$s · Ø %2$.0f ms · max. %3$.0f ms · %4$.1f/s · Fehler %5$d von %6$d</string>
     <string name="obd_saved">Diagnose gespeichert</string>
     <string name="obd_export_failed">Diagnose konnte nicht gespeichert werden</string>
-    <string name="guide_obd">Ohne Adapter bleibt OBD2 ausgeschaltet. Live nutzt GPS und Handysensoren. Für Fahrzeugdaten den Adapter in Android per Bluetooth Classic koppeln (beim Vgate iCar Pro 2S „Android-Vlink“, Code 1234) und unter „Setup → OBD2-Livedaten“ auswählen. Bei Bedarf „Geräte in der Nähe“ erlauben. Für den Elroq das experimentelle Škoda-Profil wählen.\n\nDas Auto im Stand fahrbereit schalten, das Fahrpedal loslassen, den virtuellen Motor ausschalten und andere OBD-Apps beenden. Dann „Tempo und Fahrpedal testen“ antippen. Die App versucht bis zu dreimal, den Adapter zu erreichen. Danach misst die App etwa 10 Sekunden lang die Antwortzeiten. Nach dem Test steht die Bewertung im Klartext da. Prüfe die Messwerte und tippe auf „Funktionierende Abfragen übernehmen“. „Analyse als Textdatei teilen“ gibt Bewertung, Messwerte und Befehlsprotokoll weiter, auch nach einem Fehlversuch. Handymodell und Adaptername stehen darin, Standort und Bluetooth-Adresse nicht.\n\nStarte den Motor in Live. Tempo und Fahrpedalstellung ergänzen die Handysensoren. Fehlende Werte schätzt die App wieder selbst.</string>
+    <string name="guide_obd">Ohne Adapter bleibt OBD2 ausgeschaltet. Live nutzt GPS und Handysensoren. Für Fahrzeugdaten den Adapter in Android per Bluetooth Classic koppeln (beim Vgate iCar Pro 2S „Android-Vlink“, Code 1234) und unter „Setup → OBD2-Livedaten“ auswählen. Bei Bedarf „Geräte in der Nähe“ erlauben. Für den Elroq das experimentelle Škoda-Profil wählen.\n\nDas Auto im Stand fahrbereit schalten, das Fahrpedal loslassen, den virtuellen Motor ausschalten und andere OBD-Apps beenden. Dann „Tempo und Fahrpedal testen“ antippen. Die App versucht bis zu dreimal, den Adapter zu erreichen. Danach misst die App etwa 10 Sekunden lang die Antwortzeiten. Nach dem Test steht die Bewertung im Klartext da. Prüfe die Messwerte und tippe auf „Funktionierende Abfragen übernehmen“. „Analyse als Textdatei teilen“ gibt Bewertung, Messwerte und Befehlsprotokoll weiter, auch nach einem Fehlversuch. Handymodell und Adaptername stehen darin, Standort und Bluetooth-Adresse nicht.\n\nTippe danach auf „Vollgas abgleichen“, nur im Stand in P mit Parkbremse, und tritt das Pedal einmal ganz durch. So reicht die Anzeige bis 100 %.\n\nStarte den Motor in Live. Tempo und Fahrpedalstellung ergänzen die Handysensoren. Fehlende Werte schätzt die App wieder selbst.</string>
     <string name="obd_share">Analyse als Textdatei teilen</string>
     <string name="obd_f_cancelled">Test abgebrochen. Die Analyse ist unvollständig.</string>
     <string name="obd_f_bluetooth_off">Bluetooth ist ausgeschaltet oder nicht verfügbar.</string>
@@ -67,4 +67,12 @@
     <string name="obd_r_range">Werte von %1$s bis %2$s</string>
     <string name="obd_r_live">Erwartung für Live: eine Runde alle %1$.0f ms, %2$.1f/s, davon %3$d ms Pause</string>
     <string name="obd_r_log">PROTOKOLL (Sekunden, Befehl, Dauer, Antwort)</string>
+    <string name="obd_full">Vollgas abgleichen</string>
+    <string name="obd_full_none">Vollgas ist noch nicht abgeglichen. Die Anzeige erreicht dann womöglich keine 100 %. Nur im Stand in P mit Parkbremse: antippen, das Pedal langsam ganz durchtreten und halten. Die Messung dauert 10 Sekunden.</string>
+    <string name="obd_full_range">Pedalbereich: %1$.0f bis %2$.0f von 255</string>
+    <string name="obd_full_connecting">Verbindet … Pedal noch nicht treten.</string>
+    <string name="obd_full_now">Jetzt ganz durchtreten und halten · Rohwert %1$.0f</string>
+    <string name="obd_full_done">Vollgas gespeichert.</string>
+    <string name="obd_full_missing">Zu wenig Pedalweg erkannt. Bitte wiederholen und das Pedal ganz durchtreten.</string>
+    <string name="obd_full_failed">Abgleich fehlgeschlagen. Verbindung zum Adapter prüfen.</string>
 </resources>
