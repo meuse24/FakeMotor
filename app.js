@@ -134,10 +134,11 @@ changeEngine();
 updatePlayer();
 
 $('.trailer').onclick = () => {
+  video.poster = 'media/trailer-' + lang + '.webp';
   modal.showModal();
   theme.pause();
   audio.pause();
-  if (!video.src) video.src = 'media/' + lang + '.mp4?v=095';
+  if (!video.src) video.src = 'media/' + lang + '.mp4?v=098';
   playMedia(video);
 };
 $('.close').ariaLabel = t('Schließen','Close');
