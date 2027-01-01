@@ -42,6 +42,12 @@ Open the APK from [Releases](https://github.com/meuse24/FakeMotor/releases/lates
 
 For [Obtainium](https://github.com/ImranR98/Obtainium), add `https://github.com/meuse24/FakeMotor` as a GitHub source and select the release APK. Keep using the same signing source for updates. Back up trips before switching builds. Uninstalling clears local data.
 
+## Development build 0.9.9 (20)
+
+The cockpit now uses a more visible carbon weave around solid instrument faces and matching control backgrounds. A new personal best dims the cockpit for the fireworks and shows your time. The results screen keeps **OK** visible while you scroll through the chart and shifts.
+
+The audio engine selects the output and fills the buffer before playback. See the [A53 measurements](docs/performance-0.9.9-a53.md), [device tests](docs/testbericht-0.9.9-a53.md) and [architecture notes](docs/refactoring-0.9.9.md) in German.
+
 ## Build and contribute
 
 Open the project in Android Studio with Android SDK 37.1 installed. Use the Gradle wrapper from the project root. On Windows, use `.\gradlew.bat` instead of `./gradlew`.

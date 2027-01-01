@@ -71,8 +71,11 @@ internal fun SprintBoard(model: EngineViewModel, initial: SprintKey, close: () -
         } else {
             var menu by remember { mutableStateOf(false) }
             Box {
-                OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) { Text("0–$target ${unit.symbol}  ▾") }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                OutlinedButton(
+                    onClick = { menu = true }, modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Panel),
+                ) { Text("0–$target ${unit.symbol}  ▾") }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = Panel) {
                     targets.forEach { speed ->
                         DropdownMenuItem(text = { Text("0–$speed ${unit.symbol}") }, onClick = { target = speed; menu = false })
                     }

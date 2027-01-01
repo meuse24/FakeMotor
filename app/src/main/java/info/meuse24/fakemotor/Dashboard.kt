@@ -63,7 +63,8 @@ fun Dashboard(model: EngineViewModel, modifier: Modifier) {
         }
         if (radius < 85.dp && maxHeight >= 54.dp) {
             val lens = remember { segmentLens() }
-            Spacer(Modifier.align(Alignment.TopCenter).fillMaxWidth().fillMaxHeight(.32f).drawBehind {
+            Spacer(Modifier.align(Alignment.TopCenter).fillMaxWidth().fillMaxHeight(.32f)
+                .background(Panel, RoundedCornerShape(6.dp)).drawBehind {
                 val level = (model.status.rpm / limit).coerceIn(0f, 1f)
                 val step = size.width / 32
                 for (i in 0 until 32) {
@@ -149,7 +150,14 @@ private fun RevScale(model: EngineViewModel, limit: Float) {
             val a = Math.toRadians(angle.toDouble())
             return hub + Offset(cos(a).toFloat(), sin(a).toFloat()) * (r * distance)
         }
-        val glow = Brush.radialGradient(listOf(Panel, Panel.copy(0f)), Offset(r, .71f * r), .62f * r)
+        // Das geschlossene Zifferblatt deckt auch die Einheit unter der Drehachse ab.
+        val face = Path().apply {
+            arcTo(Rect(Offset.Zero, Size(2 * r, 2 * r)), start, sweep, true)
+            lineTo(1.7f * r, 1.34f * r)
+            lineTo(.3f * r, 1.34f * r)
+            close()
+        }
+        val graphite = Brush.radialGradient(listOf(Panel, Ink), Offset(r, .71f * r), r)
         val ticks = thousands * 10
         val ends = List(ticks + 1) { point(start + sweep * it / ticks, .86f) }
         val starts = List(ticks + 1) {
@@ -196,7 +204,7 @@ private fun RevScale(model: EngineViewModel, limit: Float) {
         }
         val dial = obtainGraphicsLayer()
         dial.record {
-            drawRect(glow)
+            drawPath(face, graphite)
             drawArc(recess, start, sweep, true, Offset.Zero, Size(2 * r, 2 * r))
             drawArc(Ink, start, sweep, false, origin, bounds, style = Stroke(r * .104f))
             drawArc(Steel, start, sweep, false, origin, bounds, style = ring)

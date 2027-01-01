@@ -46,7 +46,7 @@ internal fun Pedals(model: EngineViewModel, modifier: Modifier, showShift: Boole
             val on = controls.ignitionOn
             Pedal(
                 stringResource(R.string.pedal_gas), gas = true, if (automatic) drive?.pedal ?: 0f else controls.pedal, on && !automatic,
-                Modifier.weight(1f).fillMaxHeight().alpha(if (on) 1f else .45f),
+                Modifier.weight(1f).fillMaxHeight(), dimmed = !on,
             ) { v -> model.change { if (it.pedal == v) it else it.copy(pedal = v) } }
         }
     }
@@ -145,6 +145,7 @@ private fun Pedal(
     pedal: Float,
     enabled: Boolean,
     modifier: Modifier,
+    dimmed: Boolean = false,
     onPedal: (Float) -> Unit,
 ) {
     val shape = RoundedCornerShape(14.dp)
@@ -165,7 +166,8 @@ private fun Pedal(
     }
     Box(
         modifier.clip(shape)
-            .background(Panel).border(1.dp, if (pedal > 0) accent else Steel, shape)
+            .cockpitFrame(shape, if (pedal > 0) accent else Steel)
+            .alpha(if (dimmed) .45f else 1f)
             .semantics {
                 contentDescription = label
                 stateDescription = percent(pedal)

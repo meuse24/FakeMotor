@@ -29,13 +29,13 @@ Für den Ampelstart aktiviert **Ampel starten** die erste Lampe. Vier weitere fo
 
 `StartSignal` erzeugt zu jeder roten Lampe einen kurzen Ton (880 Hz, 140 ms) und bei der Freigabe einen höheren Ton (1.320 Hz, 430 ms). Die Signale folgen der Motorlautstärke. Sie werden nach der simulierten Audioverzögerung eingemischt. Echte Bluetooth-Geräte können den Ton dennoch verzögern.
 
-Bei einer neuen Bestzeit erscheinen sechs Feuerwerksfontänen über dem Drehzahlmesser. Funken, Knall und Knistern folgen der gemeinsamen Zeitachse in `RecordFireworks`. Der Effekt dauert 3,6 Sekunden, folgt der Motorlautstärke und wird beim erneuten Öffnen der Ansicht nicht wiederholt. Ein neuer Versuch beendet ihn sofort.
+Bei einer neuen Bestzeit wird das Cockpit abgedunkelt. Sechs Feuerwerksfontänen und eine animierte Meldung mit der neuen Bestzeit erscheinen über dem Cockpit. Funken, Knall und Knistern folgen der gemeinsamen Zeitachse in `RecordFireworks`. Der Effekt dauert 3,6 Sekunden, folgt der Motorlautstärke und wird beim erneuten Öffnen der Ansicht nicht wiederholt. Ein neuer Versuch beendet ihn sofort.
 
 `DriveSimulation` zählt Schritte von 10 ms. `SprintChallenge` vergleicht die Geschwindigkeit von `VirtualCar` in m/s mit den umgerechneten Schwellen (km/h geteilt durch 3,6 bzw. mph mal 0,44704). Das gerundete Tempo auf dem Display und die Aktualisierungsrate der Oberfläche bestimmen die Zeit nicht.
 
 Für jede ganzzahlige Geschwindigkeit in der gewählten Einheit zählt das erste Erreichen. Die Differenz im Cockpit vergleicht die zuletzt erreichte Schwelle mit demselben Punkt der bisherigen Bestfahrt. Beim Bremsen bleibt die Differenz bis zur nächsten neuen Schwelle stehen. Ohne Bestfahrt fehlt der Vergleich. Die beiden Balken und das Diagramm zeigen das höchste bis dahin erreichte Tempo. Die Referenz bleibt bis zum Neustart dieselbe, auch wenn der aktuelle Lauf einen Rekord erzielt.
 
-Die Auswertung erfasst bis zu 100 Gangwechsel zwischen Fahrgängen mit Drehzahl vor dem Wechsel. „Optimal“ ist ein Richtwert für Hochschalten ab 85 % der Höchstdrehzahl. Hat der Begrenzer in diesem Gang eingegriffen, hat diese Meldung Vorrang.
+In der Auswertung bleibt **OK** am unteren Rand sichtbar, auch wenn Diagramm und Schaltbericht zusammen höher als das Display sind. Die Auswertung erfasst bis zu 100 Gangwechsel zwischen Fahrgängen mit Drehzahl vor dem Wechsel. „Optimal“ ist ein Richtwert für Hochschalten ab 85 % der Höchstdrehzahl. Hat der Begrenzer in diesem Gang eingegriffen, hat diese Meldung Vorrang.
 
 Im Sprint beeinflussen Anfahrdrehzahl und Gang die verfügbare Antriebskraft. Während des Schaltens fällt die Zugkraft aus. Die Werkstatt vergleicht dagegen zwei Fahrten mit Automatik. `DriveSimulation.accelerationTime` nutzt dafür identische Bedingungen bei Vollgas und misst auf 100 km/h oder 60 mph. Ein zusätzlicher Schaltvorgang kurz vor dem Ziel kann im manuellen Sprint trotz höherer Leistung Zeit kosten.
 
@@ -43,7 +43,7 @@ Die App speichert die Ziele für km/h und mph getrennt. Voreingestellt sind 150 
 
 ## Lokale Rekorde
 
-`SprintStore` speichert in den SharedPreferences `sprints` die schnellste vollständige Zeitreihe je `SprintKey`. Der Schlüssel enthält Physikversion, Motor-ID, Stufe, effektive PS, wirksames Ziel, Einheit und Startart. Der Zusatz `-mph` kennzeichnet mph-Zeiten. Serie und eigene PS behalten ihre bisherigen Schlüssel (`v1`). Eine explizit eingestellte Werksleistung zählt ebenfalls als Serie. Eine langsamere oder gleich schnelle Fahrt überschreibt den Rekord nicht.
+`sprint/SprintManager` hält die Vergleichszeit für den laufenden Versuch fest und übernimmt jedes Ergebnis nur einmal. `sprint/SprintStore` speichert in den SharedPreferences `sprints` die schnellste vollständige Zeitreihe je `SprintKey`. Der Schlüssel enthält Physikversion, Motor-ID, Stufe, effektive PS, wirksames Ziel, Einheit und Startart. Der Zusatz `-mph` kennzeichnet mph-Zeiten. Serie und eigene PS behalten ihre bisherigen Schlüssel (`v1`). Eine explizit eingestellte Werksleistung zählt ebenfalls als Serie. Eine langsamere oder gleich schnelle Fahrt überschreibt den Rekord nicht.
 
 Stage 1 bis 3 verwenden `v2` mit dem Zusatz `-stage1`, `-stage2` oder `-stage3`. Frühere Werkstattrekorde mit `-w` bleiben im Speicher. Die Rangliste zeigt sie im Archiv unter Tuning, gefiltert nach Einheit, Ziel und Startart. Sie zählen wegen der geänderten Fahrphysik weder für die Platzierung noch als Ghost. Beim Antippen eines aktuellen Eintrags lässt sich seine Abstimmung übernehmen.
 

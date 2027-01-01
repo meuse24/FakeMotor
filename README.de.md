@@ -2,11 +2,13 @@
 
 [English](README.md) · [Fragen und Ideen](https://github.com/meuse24/FakeMotor/discussions) · [Fehler melden](https://github.com/meuse24/FakeMotor/issues/new/choose)
 
-**Version 0.9.8 · Build 19 · Android ab 8.0**
+**Entwicklungsstand 0.9.9 · Build 20 · Android ab 8.0**
 
-Neu im [Cockpit](https://meuse24.github.io/FakeMotor/#app) sind beleuchtete Instrumente, eine plastische Startampel und die Gangwahl links in beiden Ausrichtungen. Über **Menü → Info** erreichst du die [Homepage mit Trailer und Hörproben](https://meuse24.github.io/FakeMotor/).
+Im [Cockpit](docs/oberflaeche.md) hebt sich die Carbonstruktur von den deckenden Instrumenten und einheitlichen Bedienelementen ab. Bei einer neuen [Sprint-Bestzeit](docs/sprint.md) siehst du deine Zeit vor dem Feuerwerk. In der Auswertung bleibt **OK** beim Scrollen sichtbar. Über **Menü → Info** erreichst du die [Homepage mit Trailer und Hörproben](https://meuse24.github.io/FakeMotor/).
 
-[APK herunterladen](https://github.com/meuse24/FakeMotor/releases/download/v0.9.8/M24-FakeMotor-0.9.8.apk) · [Offener Test bei Google Play](https://play.google.com/apps/testing/info.meuse24.fakemotor) · [Website mit Hörproben](https://meuse24.github.io/FakeMotor/) · [FAQ](https://meuse24.github.io/FakeMotor/#faq)
+Die App bereitet die Audioausgabe vor dem Motorstart vor. Details findest du in den [Messungen am A53](docs/performance-0.9.9-a53.md), im [Gerätetest](docs/testbericht-0.9.9-a53.md) und im [Bericht zum Refactoring](docs/refactoring-0.9.9.md).
+
+[Veröffentlichte APK 0.9.8 herunterladen](https://github.com/meuse24/FakeMotor/releases/download/v0.9.8/M24-FakeMotor-0.9.8.apk) · [Offener Test bei Google Play](https://play.google.com/apps/testing/info.meuse24.fakemotor) · [Website mit Hörproben](https://meuse24.github.io/FakeMotor/) · [FAQ](https://meuse24.github.io/FakeMotor/#faq)
 
 FakeMotor erzeugt Motorklang in Echtzeit. Im Modus **Live** folgt der Klang deiner Fahrt über GPS und Bewegungssensoren. Ein OBD2-Adapter ist optional. Im **Simulator** kannst du alle sieben Motoren im Stand ausprobieren, vom klassischen V8 bis zum Raumschiff.
 

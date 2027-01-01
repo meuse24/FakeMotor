@@ -143,13 +143,18 @@ private fun Header(model: EngineViewModel, navigate: (Screen) -> Unit, showLogo:
         val roomy = textWidth >= 330.dp
         Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
             if (showLogo) M24Logo(Modifier.height(if (roomy) 28.dp else 18.dp))
-            Box(Modifier.weight(1f).padding(start = if (showLogo) 10.dp else 0.dp)) {
-                Row(Modifier.fillMaxHeight().tourTarget(TourStep.ENGINE).clickable(enabled = !model.sprintLocked) { open = true }, verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f).padding(start = if (showLogo) 6.dp else 0.dp, end = 4.dp)) {
+                Row(
+                    Modifier.fillMaxSize().tourTarget(TourStep.ENGINE).clip(RoundedCornerShape(9.dp))
+                        .clickable(enabled = !model.sprintLocked) { open = true }
+                        .padding(vertical = 6.dp).cockpitFrame().padding(start = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     FitText(stringResource(model.controls.profile.label), 18, Modifier.weight(1f, false))
                     FitText(ps(model.controls.powerPs), 12, Modifier.padding(start = 7.dp).widthIn(max = 58.dp), Lime)
                     Icon(Icons.Default.ArrowDropDown, null)
                 }
-                DropdownMenu(open, onDismissRequest = { open = false }) {
+                DropdownMenu(open, onDismissRequest = { open = false }, containerColor = Panel) {
                     EngineProfile.all.forEach { profile ->
                         val degrees = model.temperatureOf(profile)
                         val state = profile.thermal.state(degrees)
@@ -189,7 +194,7 @@ private fun MainMenu(model: EngineViewModel, navigate: (Screen) -> Unit, compact
                 .clickable(role = Role.Button) { open = true }
                 .semantics { contentDescription = title; stateDescription = label }
                 .padding(vertical = 6.dp)
-                .border(1.dp, Steel, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp),
+                .cockpitFrame().padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
         ) {
             if (compact) {
@@ -199,7 +204,7 @@ private fun MainMenu(model: EngineViewModel, navigate: (Screen) -> Unit, compact
                 Icon(Icons.Default.Menu, null, Modifier.padding(start = 4.dp).size(18.dp), tint = Lime)
             }
         }
-        DropdownMenu(open, onDismissRequest = { open = false }) {
+        DropdownMenu(open, onDismissRequest = { open = false }, containerColor = Panel) {
             // Sprint ist eine Sonderform des Simulators.
             for (mode in listOf(DriveMode.DRIVE, null, DriveMode.REAL, DriveMode.MANUAL)) {
                 val id = mode?.label ?: R.string.sprint_tab
@@ -276,14 +281,14 @@ private fun ScenarioPicker(model: EngineViewModel, modifier: Modifier, showTitle
     val title = stringResource(R.string.trip)
     Box(modifier) {
         Row(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(9.dp))
-            .border(1.dp, Steel, RoundedCornerShape(9.dp)).clickable { open = true }.padding(horizontal = 14.dp),
+            .cockpitFrame().clickable { open = true }.padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (showTitle) FitText(title, 12, Modifier.weight(1f), Mist)
             FitText(stringResource(model.controls.scenario?.label ?: R.string.trip_self), 15, if (showTitle) Modifier else Modifier.weight(1f))
             Icon(Icons.Default.ArrowDropDown, if (showTitle) null else title, tint = Lime)
         }
-        DropdownMenu(open, onDismissRequest = { open = false }) {
+        DropdownMenu(open, onDismissRequest = { open = false }, containerColor = Panel) {
             (listOf(null) + Scenario.entries).forEach { scenario ->
                 DropdownMenuItem(text = { Text(stringResource(scenario?.label ?: R.string.trip_self)) }, onClick = {
                     open = false

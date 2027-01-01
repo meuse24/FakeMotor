@@ -1,6 +1,6 @@
 # Motorklang: Aufbau und Weiterentwicklung
 
-Stand: 26.12.2026, App-Version 0.5. Das Dokument beschreibt, wie M24 FakeMotor den Motorklang berechnet und wie sich der Klang mit Aufnahmen echter Motoren verbessern lässt, auch zusammen mit einer KI, die Ton versteht. Es setzt keine Kenntnis des Projekts voraus.
+Die Grundlagen stammen aus Version 0.5. Der Abschnitt zur Audioausgabe beschreibt Version 0.9.9. Das Dokument beschreibt, wie M24 FakeMotor den Motorklang berechnet und wie sich der Klang mit Aufnahmen echter Motoren verbessern lässt, auch zusammen mit einer KI, die Ton versteht. Es setzt keine Kenntnis des Projekts voraus.
 
 **Kurz gefasst:** Der Klang ist vollständig berechnet, es gibt keine Aufnahmen in der App. Jede einzelne Zündung erzeugt einen Druckimpuls. Er läuft durch die Resonanzen des Auspuffs, wird übersteuert und gefiltert. Drehzahl und Last steuern alles, ein Motor ist nur ein Satz Zahlen.
 
@@ -397,3 +397,9 @@ Wiedergabe: Handylautsprecher, unter 200 Hz kaum hörbar
 | Rechenzeit | unter 20 % der Echtzeit auf dem Rechner |
 
 Eine zeitliche Streuung der Zündungen kann die Prüfung der Tonhöhe verletzen. Dann bewusst entscheiden, ob die Grenze noch passt, und sie nicht einfach lockern.
+
+## Audioausgabe ab 0.9.9
+
+`EngineAudio.stream` wählt zuerst das Ausgabegerät. Bei Android Auto bestimmt das System die Route. `startPrimed` füllt vor der Wiedergabe bis zu vier Ausgabeblöcke mit Motorsignal. Die tatsächliche Blockgröße gibt das Gerät vor. Auf dem Galaxy A53 ergeben vier Blöcke mit je 192 Frames bei 48 kHz eine Pufferdauer von 16 ms.
+
+Nimmt Android vor dem Start nur einen Teil an, beginnt die Wiedergabe und `writeFully` überträgt den Rest. Bei einem Unterlauf fordert die App einen weiteren Block an. Die Pufferdauer ist nur ein Teil der hörbaren Verzögerung. Siehe [Messung vor und nach der Änderung](performance-0.9.9-a53.md).

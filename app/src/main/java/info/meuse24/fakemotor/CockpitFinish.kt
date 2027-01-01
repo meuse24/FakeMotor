@@ -1,5 +1,8 @@
 package info.meuse24.fakemotor
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.*
@@ -7,33 +10,52 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.unit.dp
 
+internal fun Modifier.cockpitFrame(shape: Shape = RoundedCornerShape(9.dp), edge: Color = Steel) =
+    background(Panel, shape).border(1.dp, edge, shape)
+
 internal fun Modifier.cockpitFinish() = drawWithCache {
     val graphite = Brush.linearGradient(listOf(Color(0xFF1A222B), Ink, Color(0xFF10161C)))
     // One small woven tile, repeated by the GPU across the whole panel.
-    val pitch = 3.dp.roundToPx().coerceAtLeast(4)
+    val pitch = 4.dp.roundToPx().coerceAtLeast(4)
     val tile = ImageBitmap(pitch * 4, pitch * 4)
     val canvas = Canvas(tile)
     val paint = Paint()
     val d = pitch.toFloat()
+    // The light catches the upright bundles more strongly than the cross weave.
+    fun sheen(vertical: Boolean, peak: Float) = LinearGradientShader(
+        from = Offset.Zero,
+        to = if (vertical) Offset(0f, 2 * d) else Offset(2 * d, 0f),
+        colors = listOf(.2f, 1f, .65f, .08f).map { Color(0xFFDCE8F5).copy(alpha = peak * it) },
+        colorStops = listOf(0f, .32f, .68f, 1f),
+    )
+    val warp = sheen(true, .145f)
+    val weft = sheen(false, .065f)
+    paint.strokeWidth = (d * .075f).coerceAtLeast(1f)
     for (x in -1..3) for (y in -1..3) {
         val phase = (x - y) and 3
         if (phase != 0 && phase != 1) continue
-        val left = x * d
-        val top = y * d
-        val strand = if (phase == 0) Rect(left, top, left + d, top + 2 * d)
-            else Rect(left, top, left + 2 * d, top + d)
-        paint.color = Color.Black.copy(.19f)
+        val vertical = phase == 0
+        val strand = if (vertical) Rect(0f, 0f, d, 2 * d) else Rect(0f, 0f, 2 * d, d)
+        canvas.save()
+        canvas.translate(x * d, y * d)
+        paint.color = Color.Black.copy(.35f)
         canvas.drawRect(strand, paint)
-        paint.color = Color.White.copy(if (phase == 0) .042f else .022f)
-        canvas.drawRect(strand.deflate(.09f * d), paint)
-        paint.color = Color.Black.copy(.09f)
-        if (phase == 0) canvas.drawLine(Offset(left + d / 2, top), Offset(left + d / 2, top + 2 * d), paint)
-        else canvas.drawLine(Offset(left, top + d / 2), Offset(left + 2 * d, top + d / 2), paint)
+        paint.color = Color.White
+        paint.shader = if (vertical) warp else weft
+        canvas.drawRect(strand.deflate(.065f * d), paint)
+        paint.shader = null
+        paint.color = Color.Black.copy(.24f)
+        for (i in 1..2) {
+            val pos = d * i / 3
+            if (vertical) canvas.drawLine(Offset(pos, 0f), Offset(pos, 2 * d), paint)
+            else canvas.drawLine(Offset(0f, pos), Offset(2 * d, pos), paint)
+        }
+        canvas.restore()
     }
     val weave = ShaderBrush(ImageShader(tile, TileMode.Repeated, TileMode.Repeated))
     onDrawBehind {
         drawRect(graphite)
-        drawRect(weave, alpha = .66f)
+        drawRect(weave, alpha = .88f)
     }
 }
 

@@ -110,3 +110,11 @@ Das Setup hat die Bereiche „Motor und Ton“, „Fahren“ und „Allgemein“
 
 - Nur eigene oder frei lizenzierte Grafiken und Schriften, Lizenz und Quelle je Datei notieren. Keine Markennamen, Logos oder nachgebauten Originalinstrumente echter Hersteller.
 - Für die Übergabe am einfachsten: ein eigener Git-Branch ab dem aktuellen Stand. Reicht jemand nur Entwürfe ein, werden gebraucht: Bildschirme als Bild, Einzelteile getrennt (Hintergrund, Nadel, Pedal in Ruhe und gedrückt), Farben, Schriften und Maße in dp.
+
+## Cockpit ab 0.9.9
+
+Die Carbonstruktur in `CockpitFinish.kt` entsteht aus einer kleinen, wiederholten Canvas-Kachel. Sie bleibt zwischen den Instrumenten sichtbar. Das geschlossene Zifferblatt hat einen deckenden Graphitverlauf. Lastanzeige, Beschleunigungsanzeige und kompakter Drehzahlbalken liegen auf einer deckenden Fläche.
+
+Pedale, Motorauswahl, Hauptmenü und Streckenauswahl teilen sich `cockpitFrame`. Bei ausgeschaltetem Motor wird nur der Inhalt des Gaspedals abgedunkelt. Das erhält den Hintergrund und den Kontrast zum Carbon. Die aktive Pedalfarbe bleibt am Rand sichtbar.
+
+[Hochformat](qa099/cockpit.png) · [Querformat](qa099/cockpit-quer.jpg) · [Sprint und Auswertung](sprint.md)

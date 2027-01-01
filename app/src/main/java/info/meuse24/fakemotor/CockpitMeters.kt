@@ -48,7 +48,7 @@ internal fun CockpitMeters(model: EngineViewModel, modifier: Modifier) {
 
 @Composable
 private fun Meter(label: String, value: String, signed: Boolean, read: () -> Float) {
-    Row(Modifier.fillMaxWidth().height(23.dp).padding(horizontal = 6.dp),
+    Row(Modifier.fillMaxWidth().height(23.dp).background(Panel, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FitText(label, 12, Modifier.widthIn(max = 96.dp), Mist)
         val count = if (signed) 24 else 32
