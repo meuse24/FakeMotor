@@ -8,7 +8,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import info.meuse24.fakemotor.core.DriveHistory
@@ -25,17 +25,21 @@ import info.meuse24.fakemotor.core.SprintKey
  * Motor, Sensoren und Einstellungen für Oberfläche und Android Auto. Lebt so lange wie der App-Prozess,
  * siehe [FakeMotorApplication].
  */
-class EngineViewModel(private val application: Application) {
-    private val scope = MainScope()
-    private val phone = PhoneSensors(application)
-    private val audio = EngineAudio(application, phone.inbox)
-    private val store = SettingsStore(application)
+class EngineViewModel internal constructor(
+    private val application: Application,
+    private val scope: CoroutineScope,
+    private val phone: PhoneSensors,
+    private val audio: EngineAudio,
+    private val store: SettingsStore,
+    private val sprints: SprintStore,
+    private val song: ThemeSong,
+    val obd: ObdConnection,
+) {
     fun needsCockpitTour() = store.needsCockpitTour()
     fun finishCockpitTour() = store.finishCockpitTour()
 
     // Only the most recent report, in memory. It survives closing Setup.
     internal var lastObdReport by mutableStateOf<Pair<String, String>?>(null)
-    val obd = ObdConnection(application, phone, scope)
     var obdConfig by mutableStateOf(store.loadObd())
         private set
     var obdReading by mutableStateOf(info.meuse24.fakemotor.core.ObdReading())
@@ -61,9 +65,6 @@ class EngineViewModel(private val application: Application) {
         store.saveObd(obdConfig)
         updatePhone()
     }
-
-    private val sprints = SprintStore(application)
-    private val song = ThemeSong(application, scope)
 
     var controls by mutableStateOf(store.loadControls().let { saved ->
         saved.copy(settings = saved.settings.copy(autoNeutral = true))
