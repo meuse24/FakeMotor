@@ -1,5 +1,9 @@
 package info.meuse24.fakemotor
 
+import info.meuse24.fakemotor.settings.SessionSettings
+import info.meuse24.fakemotor.sprint.SprintManager
+import info.meuse24.fakemotor.core.SprintReading
+import info.meuse24.fakemotor.core.StartPhase
 import info.meuse24.fakemotor.sprint.SprintStore
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -43,6 +47,66 @@ class SettingsStoreTest {
             context.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().commit()
             context.deleteSharedPreferences(it)
         }
+    }
+
+    @Test fun repeatedFramesSaveOnceAndKeepPreviousGhostUntilRestart() {
+        val controls = EngineControls(ignitionOn = true, settings = DriveSettings(sprintEnabled = true, sprintTarget = 20))
+        val key = checkNotNull(controls.sprintKey)
+        val records = sprints()
+        records.save(key, IntArray(key.target + 1) { it * 3 })
+        val manager = SprintManager(records, controls)
+        val times = IntArray(key.target + 1) { it * 2 }
+        val finish = SprintReading(key, times.last(), key.target, 0, times, controls.sprintRestart,
+            StartPhase.DRIVING, 0, 15, emptyList())
+        repeat(30) { manager.observe(finish.copy()) }
+        assertEquals(2, manager.history(key).size)
+        assertEquals(15, manager.history(key).first().reaction)
+        assertEquals(key.target * 3, manager.best!!.last())
+        val next = controls.copy(sprintRestart = controls.sprintRestart + 1)
+        manager.onControlsChanged(controls, next)
+        assertEquals(times.last(), manager.best!!.last())
+        assertNull(manager.reading(next, finish))
+        assertSame(finish, manager.reading(controls, finish))
+        manager.observe(finish.copy(result = times.copyOf(), restart = next.sprintRestart))
+        assertEquals(3, manager.history(key).size)
+    }
+
+    @Test fun selectingSprintPreservesGearPreferenceAndReleasesPedals() {
+        val before = EngineControls(ignitionOn = true, pedal = 1f, brake = .5f,
+            settings = DriveSettings(manualShift = false))
+        val manager = SprintManager(sprints(), before)
+        val active = manager.select(before, true)
+        assertEquals(false, active.ignitionOn)
+        assertEquals(0f, active.pedal)
+        assertEquals(0f, active.brake)
+        assertEquals(true, active.sprintActive)
+        assertEquals(false, manager.select(active, false).settings.manualShift)
+    }
+
+    @Test fun transientControlsSkipPreferencesButVolumeSurvivesRestart() {
+        val session = SessionSettings(store())
+        val initial = session.initialControls()
+        val prefs = context.getSharedPreferences(PREFIX + "settings", Context.MODE_PRIVATE)
+        val moving = initial.copy(brake = .8f, pedal = .3f)
+        session.persistChanges(initial, moving)
+        assertEquals(false, prefs.contains("volume"))
+        session.persistChanges(moving, moving.copy(volume = .37f))
+        val restored = SessionSettings(store()).initialControls()
+        assertEquals(.37f, restored.volume)
+        assertEquals(0f, restored.brake)
+        assertEquals(0f, restored.pedal)
+    }
+
+    @Test fun switchingAdapterTransportClearsCalibrationButTogglingKeepsIt() {
+        val config = ObdConfig("00:11:22:33:44:55", true, true, Obd.testRequests(true), 12f, 210f)
+        store().saveObd(config)
+        val session = SessionSettings(store())
+        session.changeObd(config.copy(enabled = false))
+        assertEquals(12f, store().loadObd().pedalZero)
+        session.changeObd(config.copy(ble = true))
+        assertEquals(emptyList<Any>(), session.obdConfig.selected)
+        assertEquals(0f, store().loadObd().pedalZero)
+        assertEquals(255f, store().loadObd().pedalFull)
     }
 
     @Test fun cockpitTourIsOffAfterFinishingOrSkipping() {
