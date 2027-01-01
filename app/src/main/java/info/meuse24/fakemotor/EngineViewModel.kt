@@ -1,5 +1,6 @@
 package info.meuse24.fakemotor
 
+import info.meuse24.fakemotor.settings.SessionSettings
 import info.meuse24.fakemotor.sprint.SprintStore
 import info.meuse24.fakemotor.sprint.SprintManager
 import android.app.Application
@@ -37,40 +38,29 @@ class EngineViewModel internal constructor(
     private val song: ThemeSong,
     val obd: ObdConnection,
 ) {
+    private val preferences = SessionSettings(store)
+
     fun needsCockpitTour() = store.needsCockpitTour()
     fun finishCockpitTour() = store.finishCockpitTour()
 
     // Only the most recent report, in memory. It survives closing Setup.
     internal var lastObdReport by mutableStateOf<Pair<String, String>?>(null)
-    var obdConfig by mutableStateOf(store.loadObd())
-        private set
+    val obdConfig get() = preferences.obdConfig
     var obdReading by mutableStateOf(info.meuse24.fakemotor.core.ObdReading())
         private set
 
     fun changeObd(config: ObdConfig) {
-        saveObdConfig(if (config.address != obdConfig.address || config.ble != obdConfig.ble || config.elroq != obdConfig.elroq) {
-            config.copy(selected = emptyList(), pedalZero = 0f, pedalFull = 255f)
-        } else config)
-    }
-
-    /** Test results include a fresh calibration for the new profile and adapter. */
-    fun applyObdTest(address: String, ble: Boolean, trial: info.meuse24.fakemotor.core.ObdTrial) {
-        val tested = trial.liveConfig(address, ble) ?: return
-        store.recordAdapter(tested, checkNotNull(trial.benchmark).livePeriodMillis.toInt())
-        saveObdConfig(tested)
-    }
-
-    internal fun adapterHistory() = store.adapterHistory()
-
-    private fun saveObdConfig(config: ObdConfig) {
-        obdConfig = config
-        store.saveObd(obdConfig)
+        preferences.changeObd(config)
         updatePhone()
     }
 
-    var controls by mutableStateOf(store.loadControls().let { saved ->
-        saved.copy(settings = saved.settings.copy(autoNeutral = true))
-    })
+    fun applyObdTest(address: String, ble: Boolean, trial: info.meuse24.fakemotor.core.ObdTrial) {
+        if (preferences.applyObdTest(address, ble, trial)) updatePhone()
+    }
+
+    internal fun adapterHistory() = preferences.adapterHistory()
+
+    var controls by mutableStateOf(preferences.initialControls())
         private set
     private val sprint = SprintManager(sprints, controls)
     val sprintBest get() = sprint.best
@@ -94,15 +84,12 @@ class EngineViewModel internal constructor(
         it.copy(sprintRestart = it.sprintRestart + 1, pedal = 0f, brake = 0f)
     }
 
-    var output by mutableStateOf(store.loadOutput())
-        private set
+    val output get() = preferences.output
 
     /** Titelsong bei ausgeschaltetem Motor. */
-    var themeSong by mutableStateOf(store.loadThemeSong())
-        private set
+    val themeSong get() = preferences.themeSong
     val speedUnit get() = controls.settings.speedUnit
-    var temperatureUnit by mutableStateOf(store.loadTemperatureUnit())
-        private set
+    val temperatureUnit get() = preferences.temperatureUnit
     private var foreground = false
     private var serviceWanted = false
     private var backgroundWatch: Job? = null
@@ -125,8 +112,7 @@ class EngineViewModel internal constructor(
     var onChanged: (() -> Unit)? = null
 
     /** Sensordaten echter Fahrten in eine Datei auf dem Handy schreiben. */
-    var recordDrives by mutableStateOf(store.loadRecordDrives())
-        private set
+    val recordDrives get() = preferences.recordDrives
     var phoneStatus by mutableStateOf(PhoneStatus())
         private set
 
@@ -189,9 +175,7 @@ class EngineViewModel internal constructor(
             controls = after.copy(coldness = temperatures.coldness(after.profile))
         } else controls = after
         sprint.onControlsChanged(before, after)
-        val saved = before.volume != controls.volume || before.settings != controls.settings ||
-            before.soundDelaySeconds != controls.soundDelaySeconds || before.profile !== controls.profile
-        if (saved) store.save(controls, output)
+        preferences.persistChanges(before, controls)
         // Erst beim nächsten Start neu entscheiden, sonst wechselte das Ausklingen den Lautsprecher.
         if (controls.ignitionOn && !before.ignitionOn) {
             belongsToCar = fromCar
@@ -242,8 +226,7 @@ class EngineViewModel internal constructor(
     }
 
     fun changeRecordDrives(on: Boolean) {
-        recordDrives = on
-        store.saveRecordDrives(on)
+        preferences.changeRecordDrives(on)
         updatePhone()
     }
 
@@ -266,8 +249,7 @@ class EngineViewModel internal constructor(
     }
 
     fun changeThemeSong(on: Boolean) {
-        themeSong = on
-        store.saveThemeSong(on)
+        preferences.changeThemeSong(on)
         updateSong()
     }
 
@@ -276,10 +258,7 @@ class EngineViewModel internal constructor(
         changeSettings { it.copy(speedUnit = unit, sprintTarget = store.loadSprintTarget(unit)) }
     }
 
-    fun changeTemperatureUnit(unit: TemperatureUnit) {
-        temperatureUnit = unit
-        store.saveTemperatureUnit(unit)
-    }
+    fun changeTemperatureUnit(unit: TemperatureUnit) = preferences.changeTemperatureUnit(unit)
 
     fun enterForeground() {
         if (foreground) return
@@ -335,14 +314,7 @@ class EngineViewModel internal constructor(
     )
 
     /** Jeder Motor behält seine eigenen Klangregler. */
-    fun selectProfile(profile: EngineProfile) = change {
-        it.copy(
-            profile = profile,
-            tuning = store.loadTuning(profile),
-            settings = it.settings.copy(powerPs = store.loadPower(profile), workshop = store.loadWorkshop(profile)),
-            manualRpm = it.manualRpm.coerceIn(profile.idleRpm, profile.redlineRpm),
-        )
-    }
+    fun selectProfile(profile: EngineProfile) = change { preferences.selectProfile(it, profile) }
 
     fun changeSettings(transform: (DriveSettings) -> DriveSettings) =
         change { it.copy(settings = transform(it.settings)) }
@@ -394,8 +366,7 @@ class EngineViewModel internal constructor(
     }
 
     private fun saveOutput(choice: OutputChoice) {
-        output = choice
-        store.save(controls, choice)
+        preferences.selectOutput(choice, controls)
         updateAudio()
         updateSong()
     }
