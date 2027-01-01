@@ -23,7 +23,7 @@ async function loadRelease() {
     if (!response.ok) return;
     const {assets, tag_name} = await response.json();
     const apk = assets.find(file => /^M24-FakeMotor-[\d.]+\.apk$/i.test(file.name));
-    if (!apk) return;
+    if (!apk || tag_name.localeCompare('v0.9.8', 'en', {numeric:true}) < 0) return;
     $('.primary').href = apk.browser_download_url;
     const size = (apk.size / 1e6).toLocaleString(lang, {maximumFractionDigits:1});
     $('#release').textContent = tag_name + '  ·  ' + size + ' MB  ·  Android 8.0+';

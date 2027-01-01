@@ -10,7 +10,7 @@
 <link rel="icon" href="media/icon.png">
 <link rel="stylesheet" href="style.css?v=098info">
 <script defer src="waves.js"></script>
-<script defer src="app.js?v=098film"></script>
+<script defer src="app.js?v=098release"></script>
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -38,11 +38,11 @@
 <h1><span data-en="Your car.">Dein Auto.</span><br><em data-en="Your sound.">Dein Sound.</em></h1>
 <p data-en="Give your car a V8 soundtrack in Live mode, with optional Android Auto support. Or race your best time in Sprint mode on your phone.">Hol dir im Live-Modus den V8-Sound ins Auto – auch mit Android Auto. Oder knacke im Sprint-Modus auf dem Handy deine Bestzeit.</p>
 <div class="actions">
-<a class="button primary" href="https://github.com/meuse24/FakeMotor/releases/download/v0.9.7/M24-FakeMotor-0.9.7.apk"><svg><use href="#down"/></svg><span data-en="Download APK">APK herunterladen</span></a>
+<a class="button primary" href="https://github.com/meuse24/FakeMotor/releases/download/v0.9.8/M24-FakeMotor-0.9.8.apk"><svg><use href="#down"/></svg><span data-en="Download APK">APK herunterladen</span></a>
 <button class="button trailer"><svg><use href="#play"/></svg><span data-en="Trailer 0.9.8 · 1:00">Trailer 0.9.8 · 1:00</span></button>
 </div>
 <div class="availability">
-<a id="release" href="https://github.com/meuse24/FakeMotor/releases/latest" data-en="v0.9.7 · Android 8.0+">v0.9.7 · Android 8.0+</a>
+<a id="release" href="https://github.com/meuse24/FakeMotor/releases/latest" data-en="v0.9.8 · Android 8.0+">v0.9.8 · Android 8.0+</a>
 <a class="play-store" href="https://play.google.com/apps/testing/info.meuse24.fakemotor"><span>Google Play</span> <b data-en="Open test">Offener Test</b> <span data-en="Check access ↗">Zugang prüfen ↗</span></a>
 
 </div>
@@ -85,7 +85,7 @@
 <a href="#auto-setup" data-en="Set up Android Auto ↓">Android Auto einrichten ↓</a>
 </section>
 <section id="app">
-<div class="tag" data-en="Preview · 0.9.8">Vorschau · 0.9.8</div>
+<div class="tag" data-en="GitHub release · 0.9.8">GitHub-Release · 0.9.8</div>
 <div class="row"><h2 data-en="In the cockpit">Im Cockpit</h2><button class="prev"><svg><use href="#arrow"/></svg></button><button class="next"><svg><use href="#arrow"/></svg></button></div>
 <p data-en="Explore the new cockpit, sprint starting lights and engine workshop. The screenshots show simulated driving data.">Entdecke das neue Cockpit, die Startampel im Sprint und die Motorenwerkstatt. Die Fahrdaten in den Bildern sind simuliert.</p>
 <div class="gallery"></div>
@@ -96,9 +96,9 @@
 <h2 data-en="About FakeMotor">Über FakeMotor</h2>
 <div class="info-grid">
 <div><h3 data-en="Your first drive">Die erste Fahrt</h3>
-<p data-en="Start the engine in the simulator. Select D for automatic or tap + for first gear in manual mode. Slide up the pedal to accelerate or brake harder. Lift your finger to release it.">Starte den Motor im Simulator. Wähle D bei Automatik oder tippe bei Handschaltung auf + für den ersten Gang. Je weiter du auf dem Pedal nach oben streichst, desto stärker gibst du Gas oder bremst. Beim Loslassen geht das Pedal auf null.</p></div>
+<p data-en="Start the engine in the simulator. Select D for automatic or tap + for first gear in manual mode. Slide up the pedal to accelerate or brake harder. The top tenth gives full pressure. Lift your finger to release it.">Starte den Motor im Simulator. Wähle D bei Automatik oder tippe bei Handschaltung auf + für den ersten Gang. Je weiter du auf dem Pedal nach oben streichst, desto stärker gibst du Gas oder bremst. Im oberen Zehntel erreichst du 100 %. Beim Loslassen geht das Pedal auf null.</p></div>
 <div><h3 data-en="Beat your best time">Sprint gegen die Uhr</h3>
-<p data-en="Open Sprint from the top right menu and pick a target speed. Start the engine and the lights. When the red lights go out, tap + to launch. Your reaction time counts. Check your splits at the finish.">Öffne „Sprint“ im Menü oben rechts und wähle dein Zieltempo. Starte den Motor und dann die Ampel. Sobald die roten Lichter ausgehen, fährst du mit + los. Deine Reaktionszeit zählt mit. Im Ziel siehst du die Zwischenzeiten.</p></div>
+<p data-en="Open Sprint from the top right menu and pick a target speed. Starting lights are on by default. Start the engine and the lights. When the red lights go out, tap + to launch. Your reaction time counts. Check your splits at the finish.">Öffne „Sprint“ im Menü oben rechts und wähle dein Zieltempo. Der Ampelstart ist voreingestellt. Starte den Motor und dann die Ampel. Sobald die roten Lichter ausgehen, fährst du mit + los. Deine Reaktionszeit zählt mit. Im Ziel siehst du die Zwischenzeiten.</p></div>
 <div><h3 data-en="Tune your engine">Dein Motorklang</h3>
 <p data-en="FakeMotor generates engine sound in real time without recorded samples. Adjust ten controls and hear the difference instantly. Each engine remembers its own settings.">FakeMotor berechnet den Klang in Echtzeit ohne Motoraufnahmen. Mit zehn Reglern stimmst du den Sound vom Blubbern bis zur Aggressivität ab. Du hörst jede Änderung sofort. Jeder Motor merkt sich seine Einstellungen.</p></div>
 <div><h3 data-en="Live on the road">Live unterwegs</h3>
@@ -119,14 +119,14 @@
 <details><summary data-en="How does Live mode work?">Wie funktioniert der Live-Modus?</summary><p data-en="Mount your phone securely and allow precise location. FakeMotor uses GPS and motion sensors to follow your drive. Set it up before driving and keep warning signals audible. The trailer shows a simulated GPS route.">Befestige das Handy im Auto und erlaube den genauen Standort. FakeMotor folgt deiner Fahrt per GPS und Bewegungssensoren. Stelle alles vor Fahrtbeginn ein und halte Warnsignale hörbar. Die GPS-Fahrt im Trailer ist simuliert.</p></details>
 <details><summary data-en="Can I try the engines without driving?">Kann ich die Motoren im Stand testen?</summary><p data-en="Yes. Use the virtual pedals, shift manually or try a simulated drive, from city traffic to a full-throttle sprint.">Ja. Gib mit den virtuellen Pedalen Gas, schalte selbst oder starte eine simulierte Fahrt, vom Stadtverkehr bis zum Vollgas-Sprint.</p></details>
 <details id="obd2"><summary data-en="Do I need an OBD2 adapter?">Brauche ich einen OBD2-Adapter?</summary><p data-en="No. Live uses GPS and your phone’s motion sensors. OBD2 adds speed and accelerator readings if your car provides them.">Nein. Live nutzt GPS und Bewegungssensoren deines Handys. Über OBD2 kann FakeMotor zusätzlich Tempo und Fahrpedalstellung auslesen, sofern dein Auto sie liefert.</p></details>
-<details id="bluetooth"><summary data-en="Which Bluetooth adapters work with FakeMotor?">Welche Bluetooth-Adapter unterstützt FakeMotor?</summary><p data-en="FakeMotor 0.9.7 supports compatible OBD2 adapters with Bluetooth Classic or Bluetooth Low Energy (BLE). Pair Classic adapters in Android first. Search for BLE devices in the app under Setup → OBD2 live data.">FakeMotor 0.9.7 unterstützt kompatible OBD2-Adapter mit Bluetooth Classic oder Bluetooth Low Energy (BLE). Kopple Classic-Adapter zuerst in Android. BLE-Geräte suchst du direkt in der App unter Setup → OBD2-Livedaten.</p></details>
+<details id="bluetooth"><summary data-en="Which Bluetooth adapters work with FakeMotor?">Welche Bluetooth-Adapter unterstützt FakeMotor?</summary><p data-en="FakeMotor 0.9.8 supports compatible OBD2 adapters with Bluetooth Classic or Bluetooth Low Energy (BLE). Pair Classic adapters in Android first. Search for BLE devices in the app under Setup → OBD2 live data.">FakeMotor 0.9.8 unterstützt kompatible OBD2-Adapter mit Bluetooth Classic oder Bluetooth Low Energy (BLE). Kopple Classic-Adapter zuerst in Android. BLE-Geräte suchst du direkt in der App unter Setup → OBD2-Livedaten.</p></details>
 <details id="connection"><summary data-en="Why can’t FakeMotor find my adapter?">Warum findet FakeMotor meinen Adapter nicht?</summary><p data-en="While parked, check that the adapter has power. Close other OBD apps and allow FakeMotor to access nearby devices on Android 12 or later. Open the adapter list again and test the connection.">Prüfe im Stand, ob der Adapter Strom hat. Schließe andere OBD-Apps und erlaube FakeMotor auf Android 12 oder neuer den Zugriff auf Geräte in der Nähe. Öffne die Adapterauswahl erneut und teste die Verbindung.</p></details>
 <details id="background"><summary data-en="Will the engine keep playing when I open navigation?">Läuft der Motorsound weiter, wenn ich die Navigation öffne?</summary><p data-en="Yes. Start the engine in Live before switching to navigation. Stop it in FakeMotor or use the ongoing notification if notifications are enabled.">Ja. Starte den Motor in „Live“, bevor du zur Navi-App wechselst. Stoppe ihn in FakeMotor oder über die laufende Benachrichtigung, wenn Benachrichtigungen erlaubt sind.</p></details>
 <details id="privacy"><summary data-en="Is my drive recorded automatically?">Wird meine Fahrt automatisch gespeichert?</summary><p data-en="No. Live uses location to estimate speed. A local trip file is only created when recording is enabled. With location access, the app sends rounded coordinates to Open-Meteo for the outside temperature.">Nein. Live nutzt den Standort für die Geschwindigkeit. Nur mit aktivierter Aufzeichnung entsteht eine lokale Fahrtdatei. Für die Außentemperatur sendet die App bei Standortfreigabe deinen gerundeten Standort an Open-Meteo.</p></details>
 <details id="delete-trips"><summary data-en="How do I delete a trip?">Wie lösche ich eine Fahrt?</summary><p data-en="Open the list of recorded trips in Diagnostics. Select the trip and delete it there. Delete any exported copies separately.">Öffne Diagnose → Aufgezeichnete Fahrten. Wähle die Fahrt aus und lösche sie dort. Exportierte Kopien musst du separat löschen.</p></details>
 <details id="auto-setup"><summary data-en="Does FakeMotor support Android Auto?">Funktioniert FakeMotor mit Android Auto?</summary><p data-en="Yes. Open Live on your phone first and allow precise location. For the GitHub APK, Android Auto also requires setup for unknown sources.">Ja. Öffne zuerst „Live“ auf dem Handy und erlaube den genauen Standort. Für die GitHub-APK musst du in Android Auto zusätzlich unbekannte Quellen zulassen.</p><a href="https://github.com/meuse24/FakeMotor#android-auto" data-en="Setup guide (German) ↗">Zur Anleitung ↗</a></details>
 </section>
-<footer><strong>M24 FakeMotor</strong><a href="https://github.com/meuse24/FakeMotor/releases">Releases</a><a href="https://github.com/meuse24/FakeMotor/blob/v0.9.7/PRIVACY.md" data-en="Privacy">Datenschutz</a></footer>
+<footer><strong>M24 FakeMotor</strong><a href="https://github.com/meuse24/FakeMotor/releases">Releases</a><a href="https://github.com/meuse24/FakeMotor/blob/v0.9.8/PRIVACY.md" data-en="Privacy">Datenschutz</a></footer>
 </div></main>
 <dialog><button class="close">×</button><video aria-label="M24 FakeMotor Trailer" controls playsinline preload="none" poster="media/trailer-de.webp"></video></dialog>
 </body></html>
