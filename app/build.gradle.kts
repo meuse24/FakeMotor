@@ -21,8 +21,8 @@ android {
         applicationId = "info.meuse24.fakemotor"
         minSdk = 26
         targetSdk = 37
-        versionCode = 19
-        versionName = "0.9.8"
+        versionCode = 20
+        versionName = "0.9.9"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
