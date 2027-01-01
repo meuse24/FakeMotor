@@ -1,6 +1,7 @@
 package info.meuse24.fakemotor
 
 import android.content.Context
+import androidx.core.content.edit
 import info.meuse24.fakemotor.core.EngineProfile
 import info.meuse24.fakemotor.core.SprintKey
 import info.meuse24.fakemotor.core.Workshop
@@ -37,13 +38,14 @@ class SprintStore(context: Context, filePrefix: String = "") {
         val old = best(key)
         val top = (history(key) + SprintEntry(times.last(), System.currentTimeMillis(), reaction))
             .sortedBy { it.ticks }.take(10)
-        val edit = sprints.edit()
-        if (old == null || times.last() < old.last()) {
-            edit.putString(key.storageKey, times.joinToString(","))
+        sprints.edit {
+            if (old == null || times.last() < old.last()) {
+                putString(key.storageKey, times.joinToString(","))
+            }
+            putString("top-${key.storageKey}", top.joinToString("\n") {
+                "${it.ticks},${it.date},${it.reaction ?: ""}"
+            })
         }
-        edit.putString("top-${key.storageKey}", top.joinToString("\n") {
-            "${it.ticks},${it.date},${it.reaction ?: ""}"
-        }).apply()
     }
 
     fun rankings(): Map<SprintKey, Int> = buildMap {

@@ -29,7 +29,7 @@ internal fun StartChoice(lights: Boolean, change: (Boolean) -> Unit) {
 }
 
 @Composable
-internal fun SprintSheet(title: String, close: () -> Unit, body: @Composable ColumnScope.() -> Unit) {
+internal fun SprintSheet(title: String, close: () -> Unit, footer: (@Composable ColumnScope.() -> Unit)? = null, body: @Composable ColumnScope.() -> Unit) {
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.padding(10.dp).widthIn(max = 520.dp).fillMaxWidth().fillMaxHeight(.95f),
             shape = RoundedCornerShape(20.dp), color = Color(0xFF0D1116)) {
@@ -40,8 +40,9 @@ internal fun SprintSheet(title: String, close: () -> Unit, body: @Composable Col
                         Icon(Icons.Default.Close, stringResource(android.R.string.cancel), tint = Mist)
                     }
                 }
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 14.dp),
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp), content = body)
+                footer?.invoke(this)
             }
         }
     }

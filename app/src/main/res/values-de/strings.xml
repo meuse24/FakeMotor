@@ -279,7 +279,7 @@
     <string name="sensor_recorder_title">Fahrtenschreiber</string>
     <string name="sensor_recorder">Wenn du es einschaltest, zeichnet die App alle Messwerte auf, dazu Magnetfeld, Luftdruck und Schwerkraft, soweit dein Handy sie misst. Nur wenn du sie teilst, erhält die ausgewählte App eine Kopie der gewählten Daten.</string>
     <string name="guide_start_title">Losfahren</string>
-    <string name="guide_start">Starte im Simulator den Motor. Wähle bei Automatik D oder bei Handschaltung +. Für Gas und Bremse gilt die jeweilige Metallplatte. Unten sind es 0 %, in der Mitte etwa 56 % und im oberen Zehntel 100 %. Beim Loslassen geht das Pedal auf null.</string>
+    <string name="guide_start" formatted="false">Starte im Simulator den Motor. Wähle bei Automatik D oder bei Handschaltung +. Für Gas und Bremse gilt die jeweilige Metallplatte. Unten sind es 0 %, in der Mitte etwa 56 % und im oberen Zehntel 100 %. Beim Loslassen geht das Pedal auf null.</string>
     <string name="guide_layout_title">Wenig Platz im Cockpit</string>
     <string name="guide_layout">Die Gangwahl liegt in beiden Ausrichtungen links. Im Querformat steht das M24-Logo darüber. Im niedrigen Querformat findest du die Starttaste links unter den Instrumenten. Fehlt in einem sehr kleinen Fenster der untere Teil des Cockpits, wische über die Instrumente nach oben.</string>
     <string name="guide_engine_title">Motor und Leistung</string>
@@ -328,6 +328,7 @@
     <string name="sprint_limit">Für diese Einstellung auf %1$d %3$s begrenzt. Gespeichertes Ziel %2$d %3$s.</string>
     <string name="sprint_stock">SERIE</string>
     <string name="sprint_best">Bestzeit</string>
+    <string name="record_banner">NEUE BESTZEIT</string>
     <string name="sprint_record">Neuer Rekord!</string>
     <string name="sprint_retry">Sprint neu starten</string>
     <string name="sprint_exit">Challenge beenden</string>

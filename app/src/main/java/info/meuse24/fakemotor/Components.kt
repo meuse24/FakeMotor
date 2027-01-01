@@ -40,6 +40,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -223,8 +224,10 @@ internal fun RacingSlider(
     onValueChangeFinished: (() -> Unit)? = null,
 ) {
     val tint = if (enabled) Lime else Mist
+    val state = remember(valueRange) { SliderState(value, trackRange = valueRange) }
+    state.value = value
     Slider(
-        value, onChange, modifier, enabled = enabled, valueRange = valueRange,
+        state, onChange, modifier, enabled = enabled,
         onValueChangeFinished = onValueChangeFinished,
         thumb = { Box(Modifier.size(9.dp, 24.dp).background(tint, RoundedCornerShape(3.dp))) },
         track = {

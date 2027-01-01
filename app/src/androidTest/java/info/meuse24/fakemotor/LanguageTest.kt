@@ -2,10 +2,11 @@ package info.meuse24.fakemotor
 
 import android.content.res.Configuration
 import android.media.MediaPlayer
-import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -39,10 +40,17 @@ class LanguageTest {
                 assertEquals(language, duration.toDouble(), player.duration.toDouble(), 100.0)
                 player.setVolume(0f, 0f)
                 player.isLooping = true
-                player.seekTo(duration - 800L, MediaPlayer.SEEK_CLOSEST)
+                val positioned = CountDownLatch(1)
+                player.setOnSeekCompleteListener { positioned.countDown() }
+                player.seekTo(duration - 1500L, MediaPlayer.SEEK_CLOSEST)
+                assertTrue("$language: Seek nicht abgeschlossen", positioned.await(5, TimeUnit.SECONDS))
                 player.start()
-                SystemClock.sleep(1800)
-                assertTrue(language, player.isPlaying && player.currentPosition in 1..4000)
+                await("$language: Position vor Schleifenende") {
+                    player.isPlaying && player.currentPosition > duration - 4000
+                }
+                await("$language: Schleife nicht neu gestartet") {
+                    player.isPlaying && player.currentPosition in 1..4000
+                }
             } finally {
                 player.release()
             }

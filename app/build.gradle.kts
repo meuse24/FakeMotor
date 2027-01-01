@@ -14,13 +14,13 @@ val keystore = Properties().apply {
 android {
     namespace = "info.meuse24.fakemotor"
     compileSdk {
-        version = release(37)
+        version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
         applicationId = "info.meuse24.fakemotor"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 19
         versionName = "0.9.8"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

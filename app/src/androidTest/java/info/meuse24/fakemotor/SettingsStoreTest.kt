@@ -173,7 +173,8 @@ class SettingsStoreTest {
 
     @Test
     fun legacyAndLightsKeepSeparateTopTen() {
-        val key = EngineControls().configuredSprint()
+        // Beide Startarten unabhängig vom Standard der aktuellen Version aufbauen.
+        val key = EngineControls().configuredSprint().copy(lights = false)
         val lights = key.copy(lights = true)
         val prefs = context.getSharedPreferences(PREFIX + "sprints", Context.MODE_PRIVATE)
         fun times(scale: Int) = IntArray(key.target + 1) { it * scale }

@@ -72,10 +72,6 @@ fun Dashboard(model: EngineViewModel, modifier: Modifier) {
                 }
             })
         }
-        if (controls.sprintActive) {
-            val result = model.sprintReading?.result
-            SprintFireworks(result?.takeIf { it.last() < (model.sprintBest?.last() ?: Int.MAX_VALUE) }, model::celebrate)
-        }
         Row(footer, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             val cell = Modifier.weight(1f, false)
             if (driving) {

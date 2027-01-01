@@ -21,7 +21,12 @@ internal fun SprintAnalysis(race: SprintReading, best: IntArray?, close: () -> U
     val result = race.result ?: return
     val key = race.key
     val duration = maxOf(result.last(), best?.last() ?: 0)
-    SprintSheet(stringResource(R.string.sprint_analysis) + "   " + sprintTime(result.last()), close) {
+    SprintSheet(stringResource(R.string.sprint_analysis) + "   " + sprintTime(result.last()), close, footer = {
+        HorizontalDivider(color = Mist.copy(alpha = .2f))
+        TextButton(onClick = close, modifier = Modifier.align(Alignment.End)) {
+            Text(stringResource(android.R.string.ok))
+        }
+    }) {
         FitText("${stringResource(key.profile.label)}   ·   ${ps(key.ps)}   ·   ${sprintClass(key)}", 16)
         race.reaction?.let { FitText(stringResource(R.string.reaction) + "   " + sprintTime(it), 15, color = Gold) }
         Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).padding(12.dp)) {
@@ -79,6 +84,5 @@ internal fun SprintAnalysis(race: SprintReading, best: IntArray?, close: () -> U
             }
         }
         if (race.shifts.isNotEmpty()) Text(stringResource(R.string.shift_note), color = Mist, style = MaterialTheme.typography.bodySmall)
-        TextButton(onClick = close, modifier = Modifier.align(Alignment.End)) { Text(stringResource(android.R.string.ok)) }
     }
 }

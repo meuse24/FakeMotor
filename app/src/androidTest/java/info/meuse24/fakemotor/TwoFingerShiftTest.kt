@@ -15,6 +15,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import info.meuse24.fakemotor.core.DriveMode
 import info.meuse24.fakemotor.core.EngineProfile
+import info.meuse24.fakemotor.core.StartPhase
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -50,6 +51,19 @@ class TwoFingerShiftTest {
             Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
         )
+        await("Cockpit hat keinen Fensterfokus") {
+            var focused = false
+            onMain { focused = openActivities().any { it is MainActivity && it.hasWindowFocus() } }
+            focused
+        }
+        checkNotNull(find(text(R.string.engine_start), 15_000)) { "Cockpit nach Splash nicht bereit" }
+    }
+
+    private fun startReady() {
+        tap(checkNotNull(find(text(R.string.engine_start))) { "Starttaste fehlt" })
+        await("Motor erreicht Leerlauf nicht") {
+            model.status.playing && model.status.rpm >= EngineProfile.ClassicV8.idleRpm * .9f
+        }
     }
 
     @After
@@ -65,8 +79,7 @@ class TwoFingerShiftTest {
 
     @Test
     fun startsInNeutralAndReturnsToNeutral() {
-        tap(find(text(R.string.engine_start))!!)
-        SystemClock.sleep(1500)
+        startReady()
         assertTrue(find(context.getString(R.string.value_gear, "N")) != null)
         tap(find(text(R.string.shift_up))!!)
         assertTrue(find("− N") != null)
@@ -132,16 +145,19 @@ class TwoFingerShiftTest {
             instrumentation.runOnMainSync {
                 model.changeSettings { before.copy(sprintEnabled = true, sprintLights = true) }
             }
-            tap(find(text(R.string.engine_start))!!)
+            startReady()
+            val up = checkNotNull(find(text(R.string.shift_up))) { "Schaltwippe fehlt" }
             tap(find(text(R.string.lights_start))!!)
-            SystemClock.sleep(350)
-            tap(find(text(R.string.shift_up))!!)
+            await("Rotphase fehlt") { model.sprintReading?.phase == StartPhase.COUNTDOWN }
+            tap(up)
             assertTrue(find(text(R.string.false_start)) != null)
             tap(find(text(R.string.sprint_retry))!!)
             tap(find(text(R.string.lights_start))!!)
             assertTrue(find(text(R.string.go_now)) != null)
             tap(find(text(R.string.shift_up))!!)
-            SystemClock.sleep(400)
+            await("Reaktion und erster Gang fehlen") {
+                model.sprintReading?.reaction != null && model.status.drive?.gear == 1
+            }
             instrumentation.runOnMainSync {
                 assertTrue(model.sprintReading!!.reaction!! > 0)
                 assertEquals(1, model.status.drive?.gear)
@@ -179,8 +195,7 @@ class TwoFingerShiftTest {
             SystemClock.sleep(350)
             tap(find("0–20 ${unit.symbol}", prefix = true)!!)
             tap(find(text(android.R.string.ok))!!)
-            tap(find(text(R.string.engine_start))!!)
-            SystemClock.sleep(1600)
+            startReady()
             tap(find(text(R.string.shift_up))!!)
             SystemClock.sleep(500)
             instrumentation.runOnMainSync {
@@ -193,9 +208,14 @@ class TwoFingerShiftTest {
             val gas = find(text(R.string.pedal_gas))!!.let { PointF(it.exactCenterX(), it.top + it.height() * .1f) }
             val start = SystemClock.uptimeMillis()
             send(start, MotionEvent.ACTION_DOWN, gas)
-            SystemClock.sleep(3000)
-            send(start, MotionEvent.ACTION_UP, gas)
-            instrumentation.runOnMainSync { assertTrue(model.sprintReading?.result != null) }
+            try {
+                await("Sprintziel nicht erreicht") { model.sprintReading?.result != null }
+            } finally {
+                send(start, MotionEvent.ACTION_UP, gas)
+            }
+            // Das Ergebnis muss nach dem Loslassen auch während des Feuerwerks stehen bleiben.
+            SystemClock.sleep(1500)
+            assertTrue(model.sprintReading?.result != null)
             tap(find(text(R.string.board))!!)
             assertTrue(find("0–20 ${unit.symbol}", prefix = true) != null)
             tap(find(text(android.R.string.cancel))!!)
@@ -275,22 +295,26 @@ class TwoFingerShiftTest {
                 )) {
                     point.y = bottom - height * position
                     send(start, MotionEvent.ACTION_MOVE, point)
-                    instrumentation.waitForIdleSync()
-                    val actual = if (gas) model.controls.pedal else model.controls.brake
+                    // Das animierte Cockpit hat nicht zwingend einen Leerlauf der UI-Queue.
+                    var actual = Float.NaN
+                    await("Pedal erreicht $value nicht") {
+                        onMain { actual = if (gas) model.controls.pedal else model.controls.brake }
+                        kotlin.math.abs(actual - value) <= .01f
+                    }
                     assertEquals("Pedal bei $value", value, actual, .01f)
                 }
             } finally {
                 send(start, MotionEvent.ACTION_UP, point)
             }
-            instrumentation.waitForIdleSync()
-            assertEquals("Pedal nach Loslassen", 0f, if (gas) model.controls.pedal else model.controls.brake, 0f)
+            await("Pedal nach Loslassen nicht auf null") {
+                (if (gas) model.controls.pedal else model.controls.brake) == 0f
+            }
         }
     }
 
     @Test
     fun shiftsWhileGasIsHeld() {
-        tap(find(text(R.string.engine_start))!!)
-        SystemClock.sleep(1500)
+        startReady()
         tap(find(text(R.string.shift_up))!!)
         assertTrue(find(context.getString(R.string.value_gear, "1")) != null)
         val pedal = text(R.string.pedal_gas)
@@ -337,8 +361,11 @@ class TwoFingerShiftTest {
             start, SystemClock.uptimeMillis(), action, points.size, properties, coordinates,
             0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0,
         )
-        assertTrue(automation.injectInputEvent(event, true))
-        event.recycle()
+        try {
+            assertTrue("Touch $action an ${points.toList()} abgewiesen", automation.injectInputEvent(event, true))
+        } finally {
+            event.recycle()
+        }
     }
 
     private fun find(

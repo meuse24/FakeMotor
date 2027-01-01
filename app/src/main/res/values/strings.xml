@@ -281,7 +281,7 @@
     <string name="sensor_recorder_title">Trip recorder</string>
     <string name="sensor_recorder">If you switch it on, the app records all readings, plus magnetic field, air pressure and gravity where your phone measures them. Only when you share it does the selected app receive a copy of the data you choose.</string>
     <string name="guide_start_title">Setting off</string>
-    <string name="guide_start">Start the engine in the simulator. Select D in automatic or + in manual. On both the gas and brake pedals, the bottom edge of the metal plate gives 0 %, the middle about 56 % and the top tenth 100 %. Release the pedal to return to zero.</string>
+    <string name="guide_start" formatted="false">Start the engine in the simulator. Select D in automatic or + in manual. On both the gas and brake pedals, the bottom edge of the metal plate gives 0 %, the middle about 56 % and the top tenth 100 %. Release the pedal to return to zero.</string>
     <string name="guide_layout_title">Small windows</string>
     <string name="guide_layout">The gear selector is on the left in both orientations. In landscape, the M24 logo sits above it. In a short landscape window, look for the start button below the instruments on the left. If the bottom of the cockpit is out of view, swipe up on the instruments.</string>
     <string name="guide_engine_title">Engine and power</string>
@@ -330,6 +330,7 @@
     <string name="sprint_limit">Limited to %1$d %3$s for this setup. Saved target %2$d %3$s.</string>
     <string name="sprint_stock">STOCK</string>
     <string name="sprint_best">Best</string>
+    <string name="record_banner">PERSONAL BEST</string>
     <string name="sprint_record">New record!</string>
     <string name="sprint_retry">Restart sprint</string>
     <string name="sprint_exit">End challenge</string>

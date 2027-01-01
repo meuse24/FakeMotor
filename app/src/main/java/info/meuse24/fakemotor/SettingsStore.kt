@@ -78,7 +78,7 @@ class SettingsStore(private val context: Context, private val filePrefix: String
 
     fun loadThemeSong() = prefs.getBoolean("themeSong", true)
 
-    fun saveThemeSong(on: Boolean) = prefs.edit().putBoolean("themeSong", on).apply()
+    fun saveThemeSong(on: Boolean) = prefs.edit { putBoolean("themeSong", on) }
 
     fun adapterHistory(): List<AdapterScore> {
         val saved = prefs.getString("obdHistory", null).orEmpty().split(';').mapNotNull { entry ->
@@ -119,19 +119,20 @@ class SettingsStore(private val context: Context, private val filePrefix: String
         )
     }
 
-    fun saveObd(config: ObdConfig) = prefs.edit()
-        .putString("obdAddress", config.address)
-        .putBoolean("obdElroq", config.elroq)
-        .putBoolean("obdBle", config.ble)
-        .putStringSet("obdRequests", config.selected.map { it.storageKey }.toSet())
-        .putFloat("obdZero", config.pedalZero)
-        .putFloat("obdFull", config.pedalFull)
-        .putBoolean("obdEnabled", config.enabled).apply()
+    fun saveObd(config: ObdConfig) = prefs.edit {
+        putString("obdAddress", config.address)
+        putBoolean("obdElroq", config.elroq)
+        putBoolean("obdBle", config.ble)
+        putStringSet("obdRequests", config.selected.map { it.storageKey }.toSet())
+        putFloat("obdZero", config.pedalZero)
+        putFloat("obdFull", config.pedalFull)
+        putBoolean("obdEnabled", config.enabled)
+    }
 
     /** Ab Werk aus, weil die Aufzeichnung den gefahrenen Weg enthält. */
     fun loadRecordDrives() = prefs.getBoolean("recordDrives", false)
 
-    fun saveRecordDrives(on: Boolean) = prefs.edit().putBoolean("recordDrives", on).apply()
+    fun saveRecordDrives(on: Boolean) = prefs.edit { putBoolean("recordDrives", on) }
 
     fun loadSpeedUnit() = prefs.enum("speedUnit", SpeedUnit.KMH)
 
@@ -142,13 +143,13 @@ class SettingsStore(private val context: Context, private val filePrefix: String
 
     fun loadTemperatureUnit() = prefs.enum("temperatureUnit", TemperatureUnit.CELSIUS)
 
-    fun saveTemperatureUnit(unit: TemperatureUnit) = prefs.edit().putString("temperatureUnit", unit.name).apply()
+    fun saveTemperatureUnit(unit: TemperatureUnit) = prefs.edit { putString("temperatureUnit", unit.name) }
 
     /** Vom Wetterdienst gemeldete Außentemperatur in °C samt Abrufzeit. */
-    fun saveWeather(celsius: Float) = prefs.edit()
-        .putFloat("weatherCelsius", celsius)
-        .putLong("weatherMillis", System.currentTimeMillis())
-        .apply()
+    fun saveWeather(celsius: Float) = prefs.edit {
+        putFloat("weatherCelsius", celsius)
+        putLong("weatherMillis", System.currentTimeMillis())
+    }
 
     /** Letzte abgerufene Außentemperatur oder null, wenn es keine gibt oder sie veraltet ist. */
     fun loadWeather(): Float? {
@@ -158,13 +159,14 @@ class SettingsStore(private val context: Context, private val filePrefix: String
 
     /** Alle Profile haben denselben Zeitstempel, da sie gemeinsam fortgeschrieben werden. */
     fun saveTemperatures(temperatures: EngineTemperatures) {
-        val edit = prefs.edit().remove("engineCelsius")
-            .putFloat("outsideCelsius", temperatures[EngineProfile.ClassicV8].outside)
-            .putLong("temperatureMillis", System.currentTimeMillis())
-        for (profile in EngineProfile.all) {
-            edit.putFloat("engineCelsius-${profile.id}", temperatures[profile].celsius)
+        prefs.edit {
+            remove("engineCelsius")
+                .putFloat("outsideCelsius", temperatures[EngineProfile.ClassicV8].outside)
+                .putLong("temperatureMillis", System.currentTimeMillis())
+            for (profile in EngineProfile.all) {
+                putFloat("engineCelsius-${profile.id}", temperatures[profile].celsius)
+            }
         }
-        edit.apply()
     }
 
     fun loadTemperatures(selected: EngineProfile): EngineTemperatures {
@@ -205,49 +207,48 @@ class SettingsStore(private val context: Context, private val filePrefix: String
         }
         val power = loadPower(profile) ?: legacy
         val stage = if (power == preset.power(profile)) preset else Workshop.Stock
-        val edit = prefs.edit().putString(key, stage.name)
-        if (power == stage.power(profile)) {
-            edit.remove(powerKey(profile))
-        } else {
-            edit.putFloat(powerKey(profile), power).putFloat("custom-${profile.id}", power)
+        prefs.edit {
+            putString(key, stage.name)
+            if (power == stage.power(profile)) {
+                remove(powerKey(profile))
+            } else {
+                putFloat(powerKey(profile), power).putFloat("custom-${profile.id}", power)
+            }
         }
-        edit.apply()
     }
 
-    fun resetPower() = prefs.edit().apply {
+    fun resetPower() = prefs.edit {
         EngineProfile.all.forEach { remove(powerKey(it)).remove("workshop-${it.id}").remove("custom-${it.id}") }
-    }.apply()
+    }
 
     private fun powerKey(profile: EngineProfile) = "power-${profile.id}"
 
     fun save(controls: EngineControls, output: OutputChoice) {
         val drive = controls.settings
         val errors = drive.sensorErrors
-        prefs.edit()
-            .putString("output", output.name)
-            .putString("profile", controls.profile.id)
-            .putString("workshop-${controls.profile.id}", drive.workshop.name)
-            .apply {
-                val key = powerKey(controls.profile)
-                drive.powerPs?.let { putFloat(key, it).putFloat("custom-${controls.profile.id}", it) } ?: remove(key)
-            }
-            .putFloat("volume", controls.volume)
-            .putFloat("soundDelay", controls.soundDelaySeconds)
-            .putString("style", drive.style.name)
-            .remove("sprintEnabled")
-            .putBoolean("sprintLights", drive.sprintLights)
-            .putString("speedUnit", drive.speedUnit.name)
-            .putInt(targetKey(drive.speedUnit), drive.sprintTarget)
-            .putBoolean("manualShift", drive.manualShift)
-            .putFloat("shiftStrength", drive.shiftStrength)
-            .putFloat("shiftSound", drive.shiftSound)
-            .putFloat("response", drive.response)
-            .putFloat("brakeThreshold", drive.brakeThreshold)
-            .putFloat("gpsDelay", errors.gpsDelaySeconds)
-            .putFloat("gpsNoise", errors.gpsNoiseMps)
-            .putFloat("accelerationNoise", errors.accelerationNoise)
-            .putBoolean("gpsEnabled", errors.gpsEnabled)
-            .apply()
+        prefs.edit {
+            putString("output", output.name)
+            putString("profile", controls.profile.id)
+            putString("workshop-${controls.profile.id}", drive.workshop.name)
+            val key = powerKey(controls.profile)
+            drive.powerPs?.let { putFloat(key, it).putFloat("custom-${controls.profile.id}", it) } ?: remove(key)
+            putFloat("volume", controls.volume)
+            putFloat("soundDelay", controls.soundDelaySeconds)
+            putString("style", drive.style.name)
+            remove("sprintEnabled")
+            putBoolean("sprintLights", drive.sprintLights)
+            putString("speedUnit", drive.speedUnit.name)
+            putInt(targetKey(drive.speedUnit), drive.sprintTarget)
+            putBoolean("manualShift", drive.manualShift)
+            putFloat("shiftStrength", drive.shiftStrength)
+            putFloat("shiftSound", drive.shiftSound)
+            putFloat("response", drive.response)
+            putFloat("brakeThreshold", drive.brakeThreshold)
+            putFloat("gpsDelay", errors.gpsDelaySeconds)
+            putFloat("gpsNoise", errors.gpsNoiseMps)
+            putFloat("accelerationNoise", errors.accelerationNoise)
+            putBoolean("gpsEnabled", errors.gpsEnabled)
+        }
     }
 
     /** Jeder Motor hat seine eigenen Klangregler. */
@@ -259,9 +260,9 @@ class SettingsStore(private val context: Context, private val filePrefix: String
     }
 
     fun saveTuning(profile: EngineProfile, parameter: SoundParameter, value: Float) =
-        tuningPrefs(profile).edit().putFloat(parameter.name, value).apply()
+        tuningPrefs(profile).edit { putFloat(parameter.name, value) }
 
-    fun resetTuning(profile: EngineProfile) = tuningPrefs(profile).edit().clear().apply()
+    fun resetTuning(profile: EngineProfile) = tuningPrefs(profile).edit { clear() }
 
     /** Der klassische V8 war zuerst da und nutzt weiter die Datei ohne Zusatz. */
     private fun tuningPrefs(profile: EngineProfile) =

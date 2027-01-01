@@ -180,7 +180,7 @@ Zum Weitergeben der Fahrt wähle **Teilen → Diagnose → ZIP teilen**. Die lok
 
 Für den veröffentlichten Stand nutze den [Quellcode des Tags v0.9.8](https://github.com/meuse24/FakeMotor/tree/v0.9.8). Der Entwicklungszweig kann davon abweichen.
 
-Voraussetzung ist ein Android SDK (Pfad in `local.properties`), am einfachsten über Android Studio. minSdk 26 (Android 8.0).
+Voraussetzung ist Android SDK 37.1 (Pfad in `local.properties`), am einfachsten über Android Studio. minSdk 26 (Android 8.0).
 
 ```
 .\gradlew :app:assembleDebug      # Debug-Build

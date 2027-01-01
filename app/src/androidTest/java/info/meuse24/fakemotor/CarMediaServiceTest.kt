@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.media.MediaMetadata
+import android.media.MediaPlayer
 import android.media.browse.MediaBrowser
 import android.media.session.MediaController
 import android.media.session.PlaybackState
@@ -167,9 +168,17 @@ class CarMediaServiceTest {
         openApp()
         other.take()
         await("steht") { !model.controls.ignitionOn }
-        SystemClock.sleep(2500)
-        assertTrue("Radio spielt weiter", other.hasFocus)
-        assertFalse("Titelsong bleibt still", songPlays())
+        awaitSilence()
+        // Globale Playback-Konfigurationen enthalten auch fremde Musik und AudioTrack-Nachlauf.
+        val song = hidden(model, "song").get(model)!!
+        repeat(25) {
+            SystemClock.sleep(100)
+            assertTrue("Radio spielt weiter", other.hasFocus)
+            onMain {
+                val player = hidden(song, "player").get(song) as? MediaPlayer
+                assertFalse("Titelsong bleibt still", player?.isPlaying == true)
+            }
+        }
     }
 
     @Test
@@ -236,17 +245,22 @@ class CarMediaServiceTest {
     /** Im Hintergrund rechnet bei stehendem Motor niemand mit, die Pause zählt trotzdem zum Auskühlen. */
     @Test
     fun engineCoolsDownWhileOff() {
-        val controller = hidden(model, "temperatures").get(model)!!
+        val controller = hidden(model, "temperatures").get(model) as TemperatureController
         val temperatures = hidden(controller, "engines").get(controller) as EngineTemperatures
         val temperature = temperatures[EngineProfile.VTwin]
         val before = EngineProfile.all.associateWith { temperatures[it].celsius to temperatures[it].outside }
         try {
             onMain {
+                // Start und Messung im selben Main-Thread-Takt, bevor der Wetterabruf
+                // den fest vorgegebenen Außenwert durch den aktuellen Standort ersetzt.
+                controller.cancelRefresh()
                 temperature.restore(90f, 20f)
                 hidden(controller, "advancedMillis").setLong(controller, SystemClock.elapsedRealtime() - 128 * 60_000L)
+                model.startFromCar(EngineProfile.VTwin)
+                controller.cancelRefresh()
+                assertTrue(model.controls.ignitionOn)
+                assertEquals(25f, model.engineCelsius, 5f)
             }
-            start()
-            assertEquals(25f, model.engineCelsius, 5f)
         } finally {
             onMain {
                 model.stopEngine()

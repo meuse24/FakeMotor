@@ -127,6 +127,10 @@ internal fun DriveScreen(model: EngineViewModel, modifier: Modifier, navigate: (
                 }
             }
         }
+        if (controls.sprintActive) {
+            val result = model.sprintReading?.result
+            SprintFireworks(result?.takeIf { it.last() < (model.sprintBest?.last() ?: Int.MAX_VALUE) }, model::celebrate)
+        }
     }
 }
 

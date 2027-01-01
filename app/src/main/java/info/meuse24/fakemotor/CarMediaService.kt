@@ -6,6 +6,8 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import androidx.core.graphics.createBitmap
+import androidx.core.net.toUri
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.media.AudioAttributes
@@ -16,7 +18,6 @@ import android.media.MediaMetadata
 import android.media.browse.MediaBrowser.MediaItem
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
-import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -111,7 +112,7 @@ class CarMediaService : MediaBrowserService() {
         MediaDescription.Builder()
             .setMediaId(profile.id)
             .setTitle(getString(profile.label))
-            .setIconUri(Uri.parse("android.resource://$packageName/drawable/${resources.getResourceEntryName(profile.icon)}"))
+            .setIconUri("android.resource://$packageName/drawable/${resources.getResourceEntryName(profile.icon)}".toUri())
             .build(),
         MediaItem.FLAG_PLAYABLE,
     )
@@ -162,7 +163,7 @@ class CarMediaService : MediaBrowserService() {
     }
 
     private fun picture(profile: EngineProfile): Bitmap {
-        val bitmap = Bitmap.createBitmap(PICTURE_SIZE, PICTURE_SIZE, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(PICTURE_SIZE, PICTURE_SIZE)
         getDrawable(profile.icon)?.run {
             setBounds(0, 0, PICTURE_SIZE, PICTURE_SIZE)
             draw(Canvas(bitmap))

@@ -44,7 +44,7 @@ For [Obtainium](https://github.com/ImranR98/Obtainium), add `https://github.com/
 
 ## Build and contribute
 
-Open the project in Android Studio with Android SDK 37 installed. Use the Gradle wrapper from the project root. On Windows, use `.\gradlew.bat` instead of `./gradlew`.
+Open the project in Android Studio with Android SDK 37.1 installed. Use the Gradle wrapper from the project root. On Windows, use `.\gradlew.bat` instead of `./gradlew`.
 
 ```sh
 ./gradlew :core:test

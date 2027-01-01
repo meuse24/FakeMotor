@@ -6,6 +6,7 @@ import android.media.AudioDeviceInfo
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
+import android.os.Build
 import android.os.Process
 import android.os.SystemClock
 import android.util.Log
@@ -20,11 +21,13 @@ enum class OutputChoice(@param:StringRes val label: Int, val deviceTypes: Set<In
     SPEAKER(R.string.output_speaker, setOf(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER)),
     BLUETOOTH(
         R.string.output_bluetooth,
-        setOf(
-            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
-            AudioDeviceInfo.TYPE_BLE_HEADSET,
-            AudioDeviceInfo.TYPE_BLE_SPEAKER,
-        ),
+        buildSet {
+            add(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                add(AudioDeviceInfo.TYPE_BLE_HEADSET)
+                add(AudioDeviceInfo.TYPE_BLE_SPEAKER)
+            }
+        },
     ),
     WIRED(
         R.string.output_wired,
