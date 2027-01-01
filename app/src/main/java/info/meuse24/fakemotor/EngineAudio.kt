@@ -136,12 +136,18 @@ class EngineAudio(private val context: Context, phone: SensorSource) {
 
     private fun stream(track: AudioTrack) {
         val block = FloatArray(burst)
-        // Klein anfangen und nur bei Aussetzern vergrößern, das hält die Verzögerung niedrig.
-        var bufferFrames = track.setBufferSizeInFrames(burst * 3)
+        // Vor dem ersten Ton routen. Bei Android Auto entscheidet Android über die Ausgabe.
+        var applied = output
+        if (applied != null) track.setPreferredDevice(audioManager.findOutput(applied))
+        val initialFrames = burst * 4
+        var bufferFrames = track.setBufferSizeInFrames(initialFrames).takeIf { it > 0 }
+            ?: track.bufferSizeInFrames
         var underruns = 0
-        var applied: OutputChoice? = null // anfangs entscheidet Android
-        var blocksUntilStatus = 0
-        track.play()
+        val statusInterval = sampleRate / burst / 4
+        var blocksUntilStatus = statusInterval
+        runner.ducking = interruptions.level()
+        startPrimed(track, block, minOf(initialFrames, bufferFrames))
+        publish(track, bufferFrames, underruns, playing = true)
 
         while (true) {
             val wanted = output
@@ -150,16 +156,16 @@ class EngineAudio(private val context: Context, phone: SensorSource) {
                 applied = wanted
             }
             runner.render(block, block.size)
-            val written = track.write(block, 0, block.size, AudioTrack.WRITE_BLOCKING)
-            check(written >= 0) { context.getString(R.string.audio_write_error, written) }
+            writeFully(track, block, 0, block.size)
 
             val total = track.underrunCount
             if (total > underruns) {
                 underruns = total
-                bufferFrames = track.setBufferSizeInFrames(bufferFrames + burst)
+                val resized = track.setBufferSizeInFrames(bufferFrames + burst)
+                if (resized > 0) bufferFrames = resized
             }
             if (blocksUntilStatus-- <= 0) {
-                blocksUntilStatus = sampleRate / burst / 4
+                blocksUntilStatus = statusInterval
                 runner.ducking = interruptions.level()
                 publish(track, bufferFrames, underruns, playing = true)
             }
@@ -174,6 +180,34 @@ class EngineAudio(private val context: Context, phone: SensorSource) {
                 }
                 if (finished) return
             }
+        }
+    }
+
+    /** Mit echtem Motorsignal vorfüllen. Vor play() darf ein voller Puffer den Thread nie blockieren. */
+    private fun startPrimed(track: AudioTrack, block: FloatArray, frames: Int) {
+        var remaining = frames
+        while (remaining > 0) {
+            val count = minOf(remaining, block.size)
+            runner.render(block, count)
+            val written = track.write(block, 0, count, AudioTrack.WRITE_NON_BLOCKING)
+            check(written >= 0) { context.getString(R.string.audio_write_error, written) }
+            if (written < count) {
+                // Manche Ausgaben nehmen vor dem Start weniger Daten an als angekündigt.
+                track.play()
+                writeFully(track, block, written, count)
+                return
+            }
+            remaining -= count
+        }
+        track.play()
+    }
+
+    private fun writeFully(track: AudioTrack, block: FloatArray, start: Int, end: Int) {
+        var offset = start
+        while (offset < end) {
+            val written = track.write(block, offset, end - offset, AudioTrack.WRITE_BLOCKING)
+            check(written > 0) { context.getString(R.string.audio_write_error, written) }
+            offset += written
         }
     }
 
