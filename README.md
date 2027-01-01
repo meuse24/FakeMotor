@@ -1,10 +1,39 @@
 # M24 FakeMotor
 
-[APK herunterladen](https://github.com/meuse24/FakeMotor/releases/download/v0.9.4/M24-FakeMotor-0.9.4.apk) · [Release 0.9.4](https://github.com/meuse24/FakeMotor/releases/tag/v0.9.4) · [Website](https://meuse24.github.io/FakeMotor/)
+**Version 0.9.7 · Build 18 · Android ab 8.0**
 
-Android-App, die künstlichen Motorklang in Echtzeit erzeugt: V8 klassisch, V8 Sport, Diesel-Pickup, V8 Grollen, V-Twin, Yamaha Tracer 9 GT+ und ein Raumschiff mit Gangschaltung, mit Schaltgeräuschen, einstellbarer Leistung und fertigen Fahrten. In „Live“ folgt der Motor dem eigenen Auto. Die App spricht Deutsch, wenn das Handy auf Deutsch eingestellt ist, sonst Englisch. Ein Wochenendprojekt im Vibe-Coding.
+[APK herunterladen](https://github.com/meuse24/FakeMotor/releases/download/v0.9.7/M24-FakeMotor-0.9.7.apk) · [Offener Test bei Google Play](https://play.google.com/apps/testing/info.meuse24.fakemotor) · [Website mit Hörproben](https://meuse24.github.io/FakeMotor/) · [FAQ](https://meuse24.github.io/FakeMotor/#faq)
+
+FakeMotor erzeugt Motorklang in Echtzeit. Im Modus **Live** folgt der Klang deiner Fahrt über GPS und Bewegungssensoren. Ein OBD2-Adapter ist optional. Im **Simulator** kannst du alle sieben Motoren im Stand ausprobieren, vom klassischen V8 bis zum Raumschiff.
+
+## Installation und Updates
+
+- **GitHub** – Öffne die heruntergeladene APK auf dem Handy. Wenn Android nachfragt, erlaube dem Browser die Installation aus dieser Quelle. Danach kannst du die Erlaubnis wieder entziehen. Die GitHub-Version 0.9.4 lässt sich direkt aktualisieren.
+- **Google Play** – [Öffne die Testseite](https://play.google.com/apps/testing/info.meuse24.fakemotor) und tritt dem Test bei. Öffne anschließend mit demselben Konto die [Store-Seite](https://play.google.com/store/apps/details?id=info.meuse24.fakemotor). Der offene Test für 0.9.7 wurde eingereicht. Der Zugang hängt von der Freigabe und der Verfügbarkeit für dein Konto ab.
+- **Wechsel zwischen GitHub und Google Play** – Sichere wichtige Fahrten vorher. Bei unterschiedlichen Signaturen verlangt Android eine Deinstallation. Dabei gehen Einstellungen und lokale Aufzeichnungen verloren.
+
+<details>
+<summary>Prüfsumme der GitHub-APK 0.9.7</summary>
+
+SHA-256 für <code>M24-FakeMotor-0.9.7.apk</code>
+
+```text
+f55c06e8636ce16c696e92b9f644051c4e85646ac34de4ca6911e7752d27d629
+```
+
+</details>
+
+## Erste Schritte
+
+1. Starte im **Simulator** und probiere im Stand die virtuellen Pedale aus.
+2. Richte **Live** vor Fahrtbeginn ein. Befestige das Handy, erlaube den genauen Standort und starte den virtuellen Motor. Halte Warnsignale hörbar.
+3. Wenn du Fahrzeugdaten nutzen möchtest, [teste den Adapter im Stand](#obd2-livedaten-beta). Version 0.9.7 unterstützt Bluetooth Classic und kompatible BLE-Adapter.
+
+[Änderungen in 0.9.7](https://github.com/meuse24/FakeMotor/releases/tag/v0.9.7) · [Android Auto](#android-auto) · [OBD2-Fehlersuche](docs/obd2.md#fehlersuche) · [Datenschutz](PRIVACY.md)
 
 <img src="docs/fahren.png" width="210" alt="Simulator mit Handschaltung"> <img src="docs/hauptmenue.png" width="210" alt="Hauptmenü im Cockpit"> <img src="docs/echte-fahrt.png" width="210" alt="Live mit simuliertem GPS-Signal"> <img src="docs/pruefstand.png" width="210" alt="Drehzahl und Last während des Hochlaufs">
+
+Beim ersten Start zeigt der **Lernmodus** direkt im Cockpit die Motorwahl, Starttaste, Bedienung und das Hauptmenü. Du kannst ihn überspringen und bei ausgeschaltetem Motor unter **Setup → Lernmodus starten** wiederholen.
 
 ## Cockpit
 
@@ -26,7 +55,7 @@ Oben rechts wechselst du zwischen Simulator, Sprint, Live und Prüfstand. Dort f
 
 Auf kleinen Displays entfallen einzelne Zusatzanzeigen und Schnellwahltasten. Über **☰** erreichst du das Menü auch dann, wenn der Modusname keinen Platz hat. Mit dem Zurück-Pfeil oder der Android-Zurück-Geste kommst du von Klang ins Setup und von dort ins Cockpit.
 
-<img src="docs/setup.png" width="210" alt="Setup mit aufklappbaren Bereichen und aktuellen Werten"> <img src="docs/klang.png" width="210" alt="Klangregler und Pedale"> <img src="docs/info.png" width="210" alt="Info zu Version 0.9.4">
+<img src="docs/setup.png" width="210" alt="Setup mit aufklappbaren Bereichen und aktuellen Werten"> <img src="docs/klang.png" width="210" alt="Klangregler und Pedale"> <img src="docs/info.png" width="210" alt="Info-Bildschirm einer früheren Version">
 
 ## Werkstatt
 
@@ -83,42 +112,48 @@ Die Challenge läuft ausschließlich im Simulator. [Details zu Zeitmessung, Fahr
 
 ### Android Auto
 
-Unter Windows bevorzugt `Start-FakeMotor-DHU.cmd` ein per USB angeschlossenes Handy mit aktiviertem und autorisiertem USB-Debugging. Ohne Handy startet der Launcher FakeMotor auf dem Emulator `Pixel_6a`. Wenn dort nur der Android-Auto-Platzhalter installiert ist, läuft FakeMotor ohne DHU. In PowerShell lässt sich das Ziel mit `-Handy` oder `-NurEmulator` vorgeben. Für Änderungen am Code vorher in Android Studio auf dem Zielgerät **Run** ausführen.
-
-Die Desktop Head Unit (DHU) im SDK Manager unter **SDK Tools** installieren. Auf dem Android-Gerät Android Auto im Play Store aktualisieren. In den Android-Auto-Einstellungen zehnmal auf **Version** tippen und den Entwicklermodus bestätigen. Im Dreipunktmenü den **Head-Unit-Server** starten. Das Skript richtet die ADB-Weiterleitung auf Port 5277 ein und öffnet die DHU. Beim ersten Verbinden die Abfragen auf dem Gerät bestätigen. Siehe [Google-Anleitung zur DHU](https://developer.android.com/training/cars/testing/dhu).
-
 <img src="docs/android-auto.png" width="480" alt="Motorliste in Android Auto">
 
 FakeMotor erscheint bei den Medien-Apps: Ein Tippen auf einen Motor startet „Live“, Pause stellt ihn ab, Vor und Zurück wechseln den Motor. Vorher einmal am Handy „Live“ öffnen und den genauen Standort freigeben.
 
 Für die APK von GitHub muss Android Auto unbekannte Quellen erlauben: in den Einstellungen von Android Auto unten zehnmal auf „Version“ tippen, dann oben rechts Menü → Entwicklereinstellungen → „Unbekannte Quellen“.
 
+#### Android Auto am PC testen (optional)
+
+Für die Fahrt im Auto brauchst du weder Android Studio noch den Head-Unit-Server. Die folgenden Schritte richten die Desktop Head Unit (DHU) für Entwicklung und Tests ein.
+
+Unter Windows bevorzugt `Start-FakeMotor-DHU.cmd` ein per USB angeschlossenes Handy mit aktiviertem und autorisiertem USB-Debugging. Ohne Handy startet der Launcher FakeMotor auf dem Emulator `Pixel_6a`. Wenn dort nur der Android-Auto-Platzhalter installiert ist, läuft FakeMotor ohne DHU. In PowerShell lässt sich das Ziel mit `-Handy` oder `-NurEmulator` vorgeben. Für Änderungen am Code vorher in Android Studio auf dem Zielgerät **Run** ausführen.
+
+Die Desktop Head Unit (DHU) im SDK Manager unter **SDK Tools** installieren. Auf dem Android-Gerät Android Auto im Play Store aktualisieren. In den Android-Auto-Einstellungen zehnmal auf **Version** tippen und den Entwicklermodus bestätigen. Im Dreipunktmenü den **Head-Unit-Server** starten. Das Skript richtet die ADB-Weiterleitung auf Port 5277 ein und öffnet die DHU. Beim ersten Verbinden die Abfragen auf dem Gerät bestätigen. Siehe [Google-Anleitung zur DHU](https://developer.android.com/training/cars/testing/dhu).
+
 ### OBD2-Livedaten (Beta)
 
-**Ohne Adapter** bleibt die Option ausgeschaltet. Live funktioniert weiterhin mit GPS und den Bewegungssensoren des Handys. Über Bluetooth Classic kann FakeMotor zusätzlich Tempo und Fahrpedalstellung auslesen. Die Standortfreigabe bleibt für Live erforderlich.
+**Ohne Adapter** bleibt die Option ausgeschaltet. Live funktioniert weiterhin mit GPS und den Bewegungssensoren des Handys. Über Bluetooth Classic oder Bluetooth Low Energy (BLE) kann FakeMotor zusätzlich Tempo und Fahrpedalstellung auslesen. Die Standortfreigabe bleibt für Live erforderlich.
 
 [Technische Dokumentation zur OBD2-Integration](docs/obd2.md) · [Abfragen und Adressen](docs/obd2.md#abfragen) · [Fehlersuche](docs/obd2.md#fehlersuche)
 
 #### Erster Test am Fahrzeug
 
-1. Stelle das Auto sicher ab, lass das Fahrpedal los und stoppe den virtuellen Motor. Beende andere OBD-Apps. Kopple den Adapter in den Android-Bluetooth-Einstellungen. Beim getesteten Vgate iCar Pro 2S heißt der Classic-Eintrag **Android-Vlink** (Kopplungscode 1234). Reine BLE-Adapter werden nicht unterstützt.
-2. Aktiviere **Setup → OBD2-Livedaten**, erlaube bei Bedarf „Geräte in der Nähe“ und wähle den Adapter. **OBD2** prüft Standardabfragen. Für den Elroq 85 wähle **Škoda Elroq**. Am getesteten Modelljahr 2027 lieferten \`22F40D\` und \`22F449\` auch während der Fahrt Tempo und Fahrpedalstellung. Die Standardabfragen blieben erfolglos.
-3. Tippe auf **Fahrzeugtest starten**. Die App versucht zunächst, Fahrzeugdaten zu lesen. Die vollständige FIN wird lokal ausgewertet und verworfen. Auch ohne erkannte Modellbezeichnung läuft der Sensortest weiter. Auf gültige Antworten folgt ein Messlauf von etwa zehn Sekunden. **Weitere Fahrzeugdaten prüfen** ist beim Elroq vorausgewählt und ergänzt danach fünf Einzelabfragen.
-4. Prüfe die Ergebnisse und tippe bei weiterhin losgelassenem Pedal auf **Funktionierende Abfragen übernehmen**. Ein absoluter Pedalwert über 0 % kann im Stand normal sein. Die App speichert ihn als Nullpunkt. Ohne Übernahme nutzt das Elroq-Profil nur das Tempo. Ein Wechsel von Adapter oder Profil löscht Auswahl und Abgleich.
-5. Optional lässt sich mit **Vollgas abgleichen** die obere Pedalgrenze bestimmen. Den Abgleich nur im Stand in P mit angezogener Parkbremse verwenden. Die App verwendet den zweithöchsten Wert einer zehnsekündigen Messung. Ohne gültigen Abgleich gilt 255 als Obergrenze.
-6. Bei Problemen kannst du den Standbericht über **Analyse als Textdatei teilen** oder **Analyse als Datei speichern** weitergeben. Er enthält Adapter- und Gerätedaten, Abfragen und Antwortzeiten. Die FIN, der Standort und die Bluetooth-Adresse sind ausgenommen.
+1. Stelle das Auto sicher ab, lass das Fahrpedal los und stoppe den virtuellen Motor. Beende andere OBD-Apps. Für Classic kopple den Adapter vorab in Android. Beim getesteten Vgate iCar Pro 2S heißt der Classic-Eintrag **Android-Vlink** (Kopplungscode 1234). BLE-Geräte lassen sich direkt in der App suchen.
+2. Tippe unter **Setup → OBD2-Livedaten** auf **Adapter testen und übernehmen**. Ab Android 12 erlaube bei Bedarf „Geräte in der Nähe“. Die BLE-Suche läuft bis zu zwölf Sekunden. Bis Android 11 tippe für BLE auf **BLE-Adapter suchen** und erlaube die Standortfreigabe. Tippe nur auf deinen OBD2-Adapter. Die Auswahl startet den Test.
+3. Lass das Fahrpedal während des gesamten Tests los. **Auto** prüft VW-Konzern · MEB und bei Bedarf Standard-OBD2. Unter **Testoptionen** kannst du auch direkt **MEB** oder **OBD2** wählen. Je Profil dauert der Messlauf etwa zehn Sekunden, zuzüglich Verbindung und Fahrzeugerkennung. Die FIN wird lokal ausgewertet und verworfen. Die fünf zusätzlichen MEB-Abfragen sind optional.
+4. Die App aktiviert das Profil mit den meisten brauchbaren Signalen und zeigt die geschätzte Live-Rundendauer. Für fehlende Werte nutzt sie die Handysensoren. Ohne brauchbare Daten, bei Abbruch oder Fehler bleiben die bisherigen Einstellungen erhalten. Bei Fahrzeugwechsel erneut testen. Jeder erfolgreiche Test setzt den Vollgasabgleich zurück. Den genauen Standort für Live kannst du direkt im Setup freigeben.
+5. Live verwendet den gespeicherten Adapter ohne erneute Suche. **Gespeicherten Adapter testen** prüft ihn bei Bedarf erneut. Über **Adapteroptionen → Anderen Adapter wählen** kannst du optional auf ein anderes Gerät oder von Classic auf BLE wechseln. Erst ein erfolgreicher Test ersetzt die alte Verbindung. Unter **Adapteroptionen** lässt sich mit **Vollgas abgleichen** die obere Pedalgrenze bestimmen. Den Abgleich nur im Stand in P mit angezogener Parkbremse verwenden. Die App verwendet den zweithöchsten Wert einer zehnsekündigen Messung. Ohne gültigen Abgleich gilt 255 als Obergrenze.
+6. Bei Problemen kannst du den Standbericht über **Diagnose teilen** oder **Diagnosedetails → Analyse als Datei speichern** weitergeben. Er enthält Adapter- und Gerätedaten, Abfragen und Antwortzeiten. Die FIN, der Standort und die Bluetooth-Adresse sind ausgenommen.
+
+Beim Vgate iCar Pro 2S erschien der BLE-Zugang im Test als **IOS-Vlink**, der Classic-Zugang als **Android-Vlink**. Die App markiert erfolgreiche Verbindungen mit **✓ Getestet**. Unbekannte Geräte findest du unter **Weitere Geräte anzeigen**. Bei der Ersteinrichtung steht BLE vorn. Später bleibt die gespeicherte Verbindung an erster Stelle, auch wenn ein anderer Adapter schneller war.
 
 #### Live und Testfahrt
 
 Starte den virtuellen Motor in **Live**. Der Adapter ergänzt die Handyberechnung. Nach 900 ms ohne frischen Wert übernimmt das Handy für Tempo und Pedal getrennt. Bei GPS-Ausfall kann frisches Fahrzeugtempo die Geschwindigkeitsschätzung weiter korrigieren. Ohne beide Tempoquellen ist die Schätzung nur vorübergehend verlässlich.
 
-Für eine Testfahrt aktiviere vor dem Start **Weg, Sensoren und OBD2 aufzeichnen** und prüfe im Stand, ob der OBD2-Zähler steigt. Die Aufnahme speichert Tempo und Pedal sowie beim Elroq zusätzlich Drehmoment. In Version 0.9.7 dient das Drehmoment ausschließlich der Aufzeichnung. Bremsreaktion und Gangwahl entsprechen wieder Version 0.9.5.
+Für eine Testfahrt aktiviere vor dem Start **GPS, Sensoren und OBD2 aufzeichnen** und prüfe im Stand, ob der OBD2-Zähler steigt. Die Aufnahme speichert Tempo und Pedal sowie im MEB-Profil nach Verfügbarkeit zusätzlich Drehmoment. In Version 0.9.7 dient das Drehmoment ausschließlich der Aufzeichnung. Bremsreaktion und Gangwahl entsprechen wieder Version 0.9.5.
 
 Nach dem Anhalten den virtuellen Motor stoppen. Unter **Diagnose → Aufgezeichnete Fahrten** siehst du die OBD2-Analyse der neuesten abgeschlossenen Fahrt. Für eine ältere Fahrt wähle sie einzeln aus. Die Analyse zeigt gültige Werte, Aktualisierungsrate und Lücken über 900 ms je Hauptsensor. Ein Hinweis erscheint, wenn ein erfasstes Signal in den letzten 30 Sekunden keinen gültigen Wert mehr lieferte.
 
 Zum Weitergeben der Fahrt wähle **Teilen → Diagnose → ZIP teilen**. Die lokale Aufnahme enthält die GPS-Route. Der Diagnoseexport lässt die Koordinaten weg. Mehr zu [CSV-Format, Export und Auswertung](docs/obd2.md#aufzeichnung-und-analyse).
 
-**Datenschutz:** Nur in dieser Betriebsart liest die App den genauen Standort und die Sensoren. „Weg und Sensoren aufzeichnen“ ist ab Werk aus. Für die Außentemperatur genügt der ungefähre Standort. Ist er freigegeben, schickt die App in jeder Betriebsart bei jedem Motorstart den auf etwa 1 km gerundeten Ort samt grober Höhe an [Open-Meteo](https://open-meteo.com). Alles andere bleibt auf dem Handy. Ausführlich in der [Datenschutzerklärung](PRIVACY.md).
+**Datenschutz:** Live nutzt den genauen Standort für die Geschwindigkeit. Die Fahrtaufzeichnung ist ab Werk ausgeschaltet. Für die Außentemperatur genügt der ungefähre Standort. Ist er freigegeben, schickt die App in jeder Betriebsart bei jedem Motorstart den auf etwa 10 km gerundeten Ort (vor 0.9.5 etwa 1 km) samt grober Höhe an [Open-Meteo](https://open-meteo.com). Fahrtaufzeichnungen und OBD2-Berichte teilst du nur auf eigene Initiative. Der vollständige Export einer Fahrt enthält die genaue Route. Ausführlich in der [Datenschutzerklärung](PRIVACY.md).
 
 ## Fahrphysik und Temperatur
 
@@ -139,6 +174,8 @@ Zum Weitergeben der Fahrt wähle **Teilen → Diagnose → ZIP teilen**. Die lok
 
 ## Bauen
 
+Für den veröffentlichten Stand nutze den [Quellcode des Tags v0.9.7](https://github.com/meuse24/FakeMotor/tree/v0.9.7). Der Entwicklungszweig kann davon abweichen.
+
 Voraussetzung ist ein Android SDK (Pfad in `local.properties`), am einfachsten über Android Studio. minSdk 26 (Android 8.0).
 
 ```
@@ -146,9 +183,10 @@ Voraussetzung ist ein Android SDK (Pfad in `local.properties`), am einfachsten �
 .\gradlew :core:test              # Tests der Fachlogik
 .\gradlew :core:renderWav         # Hörproben nach core\build\wav
 .\gradlew :app:assembleRelease    # APK zum Weitergeben
+.\gradlew :app:bundleRelease      # Android App Bundle für Google Play
 ```
 
-Die Release-APK liegt danach in `app\build\outputs\apk\release`. Vor jeder Weitergabe `versionCode` in `app/build.gradle.kts` erhöhen.
+Die Release-APK liegt danach in `app\build\outputs\apk\release`. Das Play-Bundle liegt in `app/build/outputs/bundle/release/app-release.aab`. Für eine neue Play-Version den `versionCode` in `app/build.gradle.kts` erhöhen und den `versionName` anpassen.
 
 ### Signatur
 
@@ -180,7 +218,7 @@ Weitere Prüfschritte für Split-Screen und große Schrift stehen im [Leitfaden 
 
 ## Aufgezeichnete Fahrten verwalten
 
-Aktiviere im Modus **Live** die Option **Weg und Sensoren aufzeichnen** (mit Adapter **Weg, Sensoren und OBD2 aufzeichnen**) und starte den Motor. Unter **Diagnose → Aufgezeichnete Fahrten** siehst du die neuesten Fahrten zuerst, mit Startzeit, Dauer und Dateigröße. Oben steht der gesamte Speicherbedarf. Eine laufende Aufzeichnung ist gesperrt. Beende sie vor dem Teilen oder Löschen.
+Aktiviere im Modus **Live** die Option **GPS und Sensoren aufzeichnen** (mit Adapter **GPS, Sensoren und OBD2 aufzeichnen**) und starte den Motor. Unter **Diagnose → Aufgezeichnete Fahrten** siehst du die neuesten Fahrten zuerst, mit Startzeit, Dauer und Dateigröße. Oben steht der gesamte Speicherbedarf. Eine laufende Aufzeichnung ist gesperrt. Beende sie vor dem Teilen oder Löschen.
 
 Tippe auf einzelne Fahrten oder auf **Alle auswählen**. **Löschen** entfernt nach Bestätigung die ausgewählten Originale dauerhaft. **Teilen** erstellt eine ZIP-Datei mit einer CSV pro Fahrt. Wähle den Datenumfang und dann **ZIP teilen**, um die Ziel-App festzulegen.
 

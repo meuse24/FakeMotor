@@ -1,17 +1,28 @@
 # OBD2 in M24 FakeMotor
 
-Technische Dokumentation für **0.9.7** (Build 18) · Stand 31.12.2026
+Technische Dokumentation für **0.9.7** (Build 18) · Stand 01.01.2027
 
 **Der Adapter ist optional.** Im Modus Live liefert er Fahrzeugtempo und Fahrpedalstellung. GPS und Bewegungssensoren des Handys laufen parallel. Die App entscheidet für jeden Wert einzeln, welche Quelle sie verwendet. Das Drehmoment des Elroq wird nur bei einer Fahrtaufzeichnung zusätzlich abgefragt. Es beeinflusst weder die Motorlast noch die Gangwahl.
 
 [Einrichtung und Testfahrt](../README.md#obd2-livedaten-beta) · [Datenfluss](#datenfluss) · [Abfragen](#abfragen) · [Rückfall aufs Handy](#rückfall-aufs-handy) · [Fehlersuche](#fehlersuche) · [Tests und Erweiterungen](#tests-und-erweiterungen)
+
+## Adapter auswählen
+
+| Verbindung | Vor dem Test | Wenn der Adapter fehlt |
+|---|---|---|
+| Bluetooth Classic | In den Android-Bluetooth-Einstellungen koppeln. | Kopplung prüfen und andere OBD-Apps schließen. |
+| Bluetooth Low Energy (BLE) | In FakeMotor unter **Setup → OBD2-Livedaten → Adapter testen und übernehmen** suchen. | Ab Android 12 „Geräte in der Nähe“ prüfen. Bis Android 11 benötigt die BLE-Suche die Standortfreigabe. |
+
+Ein Adapter kann zweimal auftauchen. Beim getesteten Vgate iCar Pro 2S steht **Android-Vlink** für Classic und **IOS-Vlink** für BLE. Beide Einträge lassen sich unter Android verwenden. Die Namen können bei anderen Modellen abweichen.
+
+Teste im Stand bei ausgeschaltetem virtuellem Motor. Lass das Fahrpedal los. Ein gültiger Messwert von null ist im Stand normal. Ob der Adapter antwortet, erkennst du am Testbericht und später am steigenden OBD2-Zähler in Live.
 
 ## Datenfluss
 
 ```mermaid
 flowchart TD
     UI["Setup · Profil und Kalibrierung"] --> VM["EngineViewModel"]
-    VM --> BT["ObdConnection · Bluetooth Classic"]
+    VM --> BT["ObdConnection · Classic / BLE"]
     VM --> Phone["PhoneSensors · GPS und Bewegung"]
     BT <--> ELM["ELM327 · Fahrzeug"]
     BT --> Session["ObdSession · Tempo und Pedal"]
@@ -42,9 +53,21 @@ Drei Abläufe teilen sich denselben Adapter. Der **Standtest** prüft die verfü
 ### Start und Verbindung
 
 1. `EngineViewModel.updatePhone()` aktiviert OBD, wenn Live läuft, der virtuelle Motor eingeschaltet ist, die genaue Standortfreigabe vorliegt und OBD mit einer Adapteradresse aktiviert ist. Die Standortfreigabe benötigt die App für die parallele Handyberechnung. Der Standtest ist davon unabhängig.
-2. Android stellt bereits gekoppelte Classic- und Dual-Mode-Geräte zur Auswahl. Ab Android 12 prüft die App `BLUETOOTH_CONNECT`. Der Transport verwendet RFCOMM mit dem Serial Port Profile (SPP), UUID `00001101-0000-1000-8000-00805f9b34fb`. Reine BLE-Adapter sind ungeeignet.
-3. Standtest und Abgleich versuchen zweimal eine gesicherte und zuletzt eine ungesicherte RFCOMM-Verbindung. Live merkt sich die erfolgreiche Variante und wechselt bei jedem dritten Fehlversuch zur anderen. Nach einem Verbindungsfehler leert die App die OBD-Werte und wartet acht Sekunden vor dem Neuaufbau.
+2. Android stellt bereits gekoppelte Classic- und Dual-Mode-Geräte zur Auswahl. Ab Android 12 prüft die App `BLUETOOTH_CONNECT`. Der Transport verwendet RFCOMM mit dem Serial Port Profile (SPP), UUID `00001101-0000-1000-8000-00805f9b34fb`. Für BLE gibt es eine eigene Suche im selben Dialog.
+3. Bei Classic verwenden Standtest und Abgleich zunächst gesichertes RFCOMM. Beide versuchen zweimal eine gesicherte und zuletzt eine ungesicherte RFCOMM-Verbindung. Live merkt sich die erfolgreiche Variante und wechselt bei jedem dritten Fehlversuch zur anderen. Nach einem Verbindungsfehler leert die App die OBD-Werte und wartet acht Sekunden vor dem Neuaufbau.
 4. Ein- und Ausgabe laufen auf `Dispatchers.IO`. Ein Wächter prüft alle 250 ms die Frist und schließt bei Überschreitung oder Abbruch den Socket. Die Fristen betragen 15 s für den Verbindungsaufbau, 30 s bei der automatischen Standardsuche und sonst 10 s pro Befehl. Die Gültigkeit eines Messwerts endet wesentlich früher.
+
+### Bluetooth Low Energy
+
+[BlePicker](../app/src/main/java/info/meuse24/fakemotor/BlePicker.kt) sucht nur bei Einrichtung oder Adapterwechsel, höchstens zwölf Sekunden im Vordergrund. Ab Android 12 nutzt die App `BLUETOOTH_SCAN` mit `neverForLocation` und `BLUETOOTH_CONNECT`. Bis Android 11 erfordert der manuell gestartete Scan die Standortfreigabe. Die App verbindet sich nur mit dem ausgewählten Gerät. Die gespeicherte Adresse und `obdBle` bestimmen den Verbindungsweg für Live, Wiederverbindung, Abgleich und erneuten Test. Ohne den neuen Schlüssel bleibt Classic aktiv.
+
+[Adapterauswahl](../core/src/main/kotlin/info/meuse24/fakemotor/core/ObdAdapters.kt) zeigt erkannte OBD-Namen sowie gespeicherte oder erfolgreich getestete Geräte zuerst. **Weitere Geräte anzeigen** öffnet die übrigen Treffer. Die letzten beiden Bytes der Adresse helfen, gleichnamige Geräte zu unterscheiden. Ein Name allein beweist weder das genaue Modell noch die Kompatibilität.
+
+Die App merkt sich höchstens zwölf erfolgreiche Verbindungen getrennt nach Bluetooth-Adresse und Transport. Die aktive Auswahl älterer Builds mit gespeicherten Abfragen gilt als getestet, ohne eine Zeit zu erfinden. Die gespeicherte Verbindung bleibt an erster Stelle, danach folgen BLE und Classic. Bei der Ersteinrichtung steht BLE vorn. Liegen für dasselbe Profil mindestens zwei Messungen mit beiden nutzbaren Signalen vor, markiert die App die kürzeste geschätzte Live-Runde. Messungen ändern die gespeicherte Verbindung nicht automatisch.
+
+[BleObd](../app/src/main/java/info/meuse24/fakemotor/BleObd.kt) verbindet per GATT und prüft nach der Diensterkennung die Eigenschaften der Kanäle. [BleElm](../core/src/main/kotlin/info/meuse24/fakemotor/core/BleElm.kt) kennt FFF0, FFE0, 18F0, FF00 und Nordic UART. Die App aktiviert Benachrichtigungen oder Indikationen über den CCCD und wartet je Befehl auf Schreibbestätigung und ELM-Prompt. Der Bericht enthält den Transport und die gewählten GATT-Kennungen. Die Unterstützung konkreter BLE-Adapter muss am Fahrzeug geprüft werden.
+
+Bei einem Abbruch oder einer Zeitüberschreitung wird der GATT-Client geschlossen. Live fällt auf das Handy zurück. Bei wechselnder BLE-Adresse kann eine erneute Auswahl nötig sein. Die App behält den letzten Bericht bis zum nächsten Testbericht, Zurücksetzen oder Prozessende im Speicher.
 
 ### ELM327 und CAN
 
@@ -68,8 +91,8 @@ Alle Befehle und CAN-Adressen in den Tabellen sind hexadezimal. Die optionale An
 | OBD2 · Tempo | `010D` | automatisch | `410D` und ein Byte in km/h |
 | OBD2 · relatives Pedal | `015A` | automatisch | `415A` und ein Byte, bevorzugt |
 | OBD2 · absolutes Pedal | `0149` | automatisch | `4149` und ein Byte, mit Nullpunkt |
-| Elroq · Tempo | `22F40D` | `17FC007B` → `17FE007B` | `62F40D` und ein Byte in km/h |
-| Elroq · absolutes Pedal | `22F449` | `746` → `7B0` | `62F449` und ein Byte, mit Nullpunkt |
+| MEB · Tempo | `22F40D` | `17FC007B` → `17FE007B` | `62F40D` und ein Byte in km/h |
+| MEB · absolutes Pedal | `22F449` | `746` → `7B0` | `62F449` und ein Byte, mit Nullpunkt |
 
 **Beispiel einer Elroq-Runde.** Die App sendet `22F40D1`. Die Antwort `62F40D32` ergibt 0x32 = 50 km/h. Der Kern übergibt sofort 50 / 3,6 ≈ 13,89 m/s an die Bewegungsschätzung. Nach dem Wechsel auf die 11-Bit-Adresse sendet sie `22F4491`. Die Antwort `62F44977` ergibt den Rohwert 119. Bei den Beispielgrenzen 37 und 201 entspricht das genau 50 % Pedalweg.
 
@@ -77,13 +100,13 @@ Der Decoder prüft Präfix, Länge und Hexadezimalzeichen. Beim Tempo gilt `FF` 
 
 ### Fahrzeugerkennung und erweiterter Standtest
 
-Der Test liest zuerst Adapterkennung und Bordspannung. Das Standardprofil versucht die Fahrzeug-Identifizierungsnummer (FIN) über `0902`. Das Elroq-Profil versucht `22F802`, danach gegebenenfalls `22F190` am Antriebssteuergerät. Systemname, Teilenummer und Softwarestand kommen aus `22F197`, `22F187` und `22F189`. Eine fehlende oder unvollständige Identifikation lässt den Sensortest weiterlaufen, solange die Verbindung besteht.
+Der Test liest zuerst Adapterkennung und Bordspannung. Das Standardprofil versucht die Fahrzeug-Identifizierungsnummer (FIN) über `0902`. Das MEB-Profil versucht `22F802`, danach gegebenenfalls `22F190` am Antriebssteuergerät. Systemname, Teilenummer und Softwarestand kommen aus `22F197`, `22F187` und `22F189`. Eine fehlende oder unvollständige Identifikation lässt den Sensortest weiterlaufen, solange die Verbindung besteht.
 
-Die App wertet die FIN lokal aus und lässt die Identifikationsantworten aus der Befehlsmitschrift weg. Bei `TMB` deutet sie die Stellen 7–8 als Typcode und Stelle 10 als Modelljahr. Die Kombination aus `N` an Stelle 4, Typ `NY` und Modelljahr ab 2025 ergibt „vermutlich Elroq“. Das ist eine Heuristik. Die Profilauswahl bleibt beim Nutzer.
+Die App wertet die FIN lokal aus und lässt die Identifikationsantworten aus der Befehlsmitschrift weg. Bei `TMB`, `WVW`, `WVG`, `1V2`, `WAU`, `WA1` und `VSS` deutet sie die Stellen 7–8 als Typcode und Stelle 10 als Modelljahr. Die Kombination aus `N` an Stelle 4, Typ `NY` und Modelljahr ab 2025 ergibt „vermutlich Elroq“. Auch die Hinweise auf Enyaq, ID.3, ID.4/ID.5, Born und Q4 e-tron sind Schätzungen. Entscheidend für die automatische Übernahme sind die Messwerte.
 
 | Zusätzlicher Messwert | Anfrage | Senden → Empfangen | Verwendung in 0.9.7 |
 |---|---|---|---|
-| Drehmoment hinten | `22033B` | `17FC0076` → `17FE0076` | Standtest und Elroq-Fahrtaufzeichnung |
+| Drehmoment hinten | `22033B` | `17FC0076` → `17FE0076` | Standtest und MEB-Fahrtaufzeichnung |
 | Motordrehzahl | `223DF8` | `17FC0076` → `17FE0076` | Standtest |
 | Lenkwinkel | `220346` | `17FC0076` → `17FE0076` | Standtest |
 | Hochvoltspannung | `221E3B` | `17FC007B` → `17FE007B` | Standtest |
@@ -95,17 +118,26 @@ Ein Häkchen im erweiterten Test bestätigt eine formal passende Antwort. Beim S
 
 ### Auswahl und Pedalabgleich
 
-`Obd.testRequests()` legt die Abfragen eines neuen Tests fest. `Obd.candidates()` enthält zusätzlich ältere Adressvarianten, damit gespeicherte Auswahlen lesbar bleiben. `Obd.select()` wählt pro Sensor die erste funktionierende Variante in Profilreihenfolge. Ohne gespeicherte Auswahl startet das Elroq-Profil nur mit Tempo. Das absolute Pedal benötigt zuerst den übernommenen Nullpunkt.
+`Obd.testRequests()` legt die Abfragen eines neuen Tests fest. `Obd.candidates()` enthält zusätzlich ältere Adressvarianten, damit gespeicherte Auswahlen lesbar bleiben. `Obd.select()` wählt pro Sensor die erste funktionierende Variante in Profilreihenfolge. Ohne gespeicherte Auswahl startet das MEB-Profil nur mit Tempo. Das absolute Pedal benötigt zuerst den übernommenen Nullpunkt.
 
 Der Test versucht jede Hauptabfrage bis zu dreimal. Bei `UNABLE` endet die Wiederholung dieser Abfrage sofort. Auf eine ungezählte Aufwärmrunde folgt ein Messlauf von etwa zehn Sekunden ohne Live-Pause. Die Zeit einer Abfrage enthält notwendige Adresswechsel. Der Bericht schätzt die Live-Rundendauer aus der Summe der Mittelwerte plus 75 ms. Erst danach folgen die optionalen Zusatzabfragen. Der Messlauf bildet deshalb eine Fahrt mit aktiver Aufnahme nur näherungsweise ab.
 
-**Funktionierende Abfragen übernehmen** speichert die Auswahl und bei absolutem Pedal den im Stand gemessenen Rohwert. Beim optionalen Abgleich gilt der zweithöchste Wert aus zehn Sekunden als obere Grenze. Mindestens 60 Rohwertstufen müssen zwischen Nullpunkt und oberer Grenze liegen. Ohne brauchbaren Abgleich verwendet die App 255.
+**Adapter testen und übernehmen** startet direkt aus dem Setup. Ab Android 12 fragt die App bei Bedarf nach der Bluetooth-Freigabe. Die Standortfreigabe für Live wird separat angeboten. Im Modus **Auto** prüft die App zuerst MEB. Fehlt mindestens ein brauchbares Signal, setzt sie den Adapter mit `ATZ` zurück und prüft auf derselben Bluetooth-Verbindung Standard-OBD2. Manuell ist jedes Profil einzeln testbar. Die Zusatzabfragen sind standardmäßig aus.
+
+[ObdTrial](../core/src/main/kotlin/info/meuse24/fakemotor/core/ObdTrial.kt) bewertet nur im Stand gemessene Signale. Lass das Pedal während des gesamten Tests los.
+
+- Tempo muss 0 km/h betragen. Beim relativen Pedal sind höchstens 5 %, beim absoluten Pedal höchstens 30 % zulässig. Anfangswert und Messreihe dürfen zusammen höchstens fünf Rohwertstufen auseinanderliegen.
+- Je Signal sind mindestens drei gültige Messungen und 90 % gültige Antworten nötig. Die geschätzte Live-Runde darf höchstens 900 ms dauern. Unter 150 ms gilt sie als ausgezeichnet, unter 350 ms als sehr gut, unter 600 ms als gut und bis 900 ms als eingeschränkt.
+- Das Profil mit mehr brauchbaren Signalen gewinnt, bei Gleichstand die kürzere Runde. Es werden keine Profile gemischt. Der Test prüft die Signaländerung während einer Fahrt nicht.
+- Ohne verwertbare Werte oder bei Abbruch oder Fehler bleiben die bisherigen Einstellungen erhalten. Sonst aktiviert die App den Adapter und ersetzt die Auswahl, auch bei nur einem nutzbaren Signal.
+
+Beim absoluten Pedal gilt der erste Rohwert als Nullpunkt, beim relativen 0. Die App speichert keine FIN zum Wiedererkennen. Nach einem Fahrzeugwechsel erneut testen. Jeder erfolgreiche Test setzt den Vollgaswert auf 255 zurück. Beim optionalen Abgleich gilt der zweithöchste Wert aus zehn Sekunden als obere Grenze. Mindestens 60 Rohwertstufen müssen zwischen Nullpunkt und oberer Grenze liegen.
 
 ```text
 Pedalanteil = begrenze((Rohwert − Nullpunkt) / (Obergrenze − Nullpunkt), 0, 1)
 ```
 
-[SettingsStore](../app/src/main/java/info/meuse24/fakemotor/SettingsStore.kt) speichert Adapteradresse, Profil, Aktivierung, Abfrageschlüssel sowie `obdZero` und `obdFull` lokal. Beim Wechsel der Adapteradresse oder des Profils verwirft `changeObd()` Auswahl und Abgleich. Bei erneuter Übernahme derselben Pedalabfrage bleibt die obere Grenze erhalten.
+[SettingsStore](../app/src/main/java/info/meuse24/fakemotor/SettingsStore.kt) speichert Adapteradresse, Profil, Aktivierung, Abfrageschlüssel sowie `obdZero` und `obdFull` lokal. Beim Wechsel der Adapteradresse oder des Profils verwirft `changeObd()` Auswahl und Abgleich. Bei erfolgreichem Test speichert `applyObdTest()` das vollständige neue Profil in einem Schritt. Der interne Schlüssel `obdElroq` bleibt für bestehende MEB-Einstellungen erhalten.
 
 ## Rückfall aufs Handy
 
@@ -137,7 +169,7 @@ Bei aktivem OBD-Tempo merkt sich die App einen neueren GPS-Wert. Fällt OBD aus,
 
 ### Zeitbudget für Zusatzabfragen
 
-[ObdCapture](../core/src/main/kotlin/info/meuse24/fakemotor/core/ObdCapture.kt) arbeitet nur während einer aktiven Fahrtaufzeichnung. Im Elroq-Profil ist nach jeder erfolgreichen Hauptrunde höchstens eine Zusatzabfrage möglich.
+[ObdCapture](../core/src/main/kotlin/info/meuse24/fakemotor/core/ObdCapture.kt) arbeitet nur während einer aktiven Fahrtaufzeichnung. Im MEB-Profil ist nach jeder erfolgreichen Hauptrunde höchstens eine Zusatzabfrage möglich.
 
 1. Tempo und Pedal müssen beide aus dieser Runde stammen, noch gültig sein und zusammen höchstens 400 ms benötigt haben.
 2. Ist das Drehmoment fällig, fragt die App `22033B` ab. Nach schneller Antwort liegen mindestens 500 ms zwischen zwei Starts. Das ist eine Obergrenze von zwei Abfragen pro Sekunde.
@@ -189,22 +221,28 @@ Die unterschiedlichen Raten entstehen durch die zusätzlichen Pedalabfragen und 
 
 | Beobachtung | Prüfung |
 |---|---|
-| Adapter fehlt in der Liste | Android-Kopplung, Berechtigung „Geräte in der Nähe“ und Classic-Unterstützung prüfen. Beim getesteten Vgate war der Classic-Eintrag „Android-Vlink“. |
+| Adapter fehlt in der Liste | Für Classic die Kopplung prüfen, für BLE die Suche starten und andere Verbindungen zum Adapter schließen. Beim getesteten Vgate war der Classic-Eintrag „Android-Vlink“. |
 | `UNABLE TO CONNECT` trotz erfolgreichem RFCOMM | Die Verbindung zum Adapter steht, die Protokollsuche zum Fahrzeug scheitert. Fahrzeugzustand und Profil prüfen. Beim getesteten Elroq funktionierten die festen Adressen. |
 | `7F2231` | Das Steuergerät lehnt die Kennung bei dieser Anfrage ab. Andere Adresse, Fahrzeugvariante oder Betriebszustand können ein anderes Ergebnis liefern. |
 | `NO DATA` | Innerhalb der Wartezeit kam keine verwertbare Antwort. Adresse, Filter und Fahrzeugzustand anhand des Protokolls prüfen. |
 | Pedal zeigt im Stand etwa 15 % | Der Standtest zeigt den absoluten Rohwert vor Kalibrierung. 37 von 255 entsprechen gerundet 15 %. Nach Übernahme mit losgelassenem Pedal entspricht 37 im Beispiel 0 %. |
 | FIN oder Strom fehlt, kurze Antworten funktionieren | Bei mehreren CAN-Rahmen auf Längenangabe, fortlaufende Zeilennummern und Unterstützung der Flusssteuerung achten. Für die FIN keine Rohdaten in einen teilbaren Bericht aufnehmen. |
 | Lange Zeit zwischen Messwerten trotz kurzer Einzelantwort | Protokollwechsel, Filterwechsel, zweite Hauptabfrage und Aufnahmeaufwand einbeziehen. Die Dauer einer Anfrage ist nicht der Abstand zwischen zwei Aktualisierungen desselben Signals. |
-| Kein Drehmoment in der Aufnahme | Elroq-Profil, laufende Aufzeichnung, übernommenes Pedal und Dauer der Hauptrunden prüfen. Eine reine Live-Fahrt ohne Aufnahme fragt kein Drehmoment ab. |
+| Kein Drehmoment in der Aufnahme | MEB-Profil, laufende Aufzeichnung, übernommenes Pedal und Dauer der Hauptrunden prüfen. Eine reine Live-Fahrt ohne Aufnahme fragt kein Drehmoment ab. |
 
 ## Tests und Erweiterungen
 
-Die folgenden Befehle laufen in PowerShell im Projektverzeichnis. Für den zweiten Befehl muss ein Android-Testgerät oder Emulator verfügbar sein.
+Führe die Befehle in PowerShell im Projektverzeichnis aus. Das Beispiel verwendet einen laufenden Testemulator mit der Kennung `emulator-5554`. Prüfe die Kennung mit `adb devices`. Die Tests können Einstellungen ändern. Verwende einen separaten Emulator ohne persönliche Fahrten. Die Installation mit `-r` setzt eine passende Signatur voraus. Der direkte Aufruf des Testrunners lässt die App nach dem Test installiert.
 
 ```powershell
-.\gradlew.bat :core:test :app:lintDebug :app:assembleDebug
-.\gradlew.bat :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=info.meuse24.fakemotor.ObdReportTest,info.meuse24.fakemotor.RecordingFilesTest,info.meuse24.fakemotor.SettingsStoreTest"
+.\gradlew.bat :core:test :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+if ($LASTEXITCODE -ne 0) { throw 'Build fehlgeschlagen' }
+$adb="$env:LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
+& $adb -s emulator-5554 install -r app/build/outputs/apk/debug/app-debug.apk
+if ($LASTEXITCODE -ne 0) { throw 'Installation fehlgeschlagen' }
+& $adb -s emulator-5554 install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+if ($LASTEXITCODE -ne 0) { throw 'Installation fehlgeschlagen' }
+& $adb -s emulator-5554 shell am instrument -w -e class info.meuse24.fakemotor.ObdReportTest,info.meuse24.fakemotor.RecordingFilesTest,info.meuse24.fakemotor.SettingsStoreTest info.meuse24.fakemotor.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
 | Änderung | Passende Prüfung |

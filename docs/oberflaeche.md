@@ -4,10 +4,10 @@ Für Überarbeitungen der Oberfläche, auch durch andere. Aussehen, Anordnung un
 
 ## Grenzen
 
-- Zur Oberfläche gehören `MainActivity.kt` (Navigation, Farben), `DriveScreen.kt`, `Dashboard.kt`, `CockpitMeters.kt`, `DynoControls.kt`, `SoundScreen.kt`, `WorkshopScreen.kt`, `SettingsScreen.kt`, `DiagnosticsScreen.kt`, `InfoScreen.kt`, `DriveCharts.kt`, `Pedals.kt`, `ShiftControls.kt`, `RealDrivePanel.kt`, `Components.kt`, `Logo.kt` und `app/src/main/res`.
+- Zur Oberfläche gehören `MainActivity.kt` (Navigation, Farben), `DriveScreen.kt`, `Dashboard.kt`, `CockpitMeters.kt`, `DynoControls.kt`, `SoundScreen.kt`, `WorkshopScreen.kt`, `SettingsScreen.kt`, `CockpitTour.kt`, `ObdSettings.kt`, `BlePicker.kt`, `DiagnosticsScreen.kt`, `InfoScreen.kt`, `DriveCharts.kt`, `Pedals.kt`, `ShiftControls.kt`, `RealDrivePanel.kt`, `Components.kt`, `Logo.kt` und `app/src/main/res`.
 - **Nicht ändern:** das Modul `:core`, `EngineAudio.kt`, `PhoneSensors.kt`, `DriveRecording.kt`, `DriveService.kt`, `Interruptions.kt`, `ThemeSong.kt` und `SettingsStore.kt`, `OutsideTemperature.kt`, `RoughLocation.kt`. `EngineViewModel.kt` ist die Schnittstelle zur Oberfläche: Ergänzen ist möglich, Vorhandenes umbenennen oder entfernen nicht.
 - Die Oberfläche rechnet nichts selbst. Drehzahl, Tempo, Gang und Last kommen fertig aus `:core`.
-- **Texte nie fest in den Code schreiben:** Jeder Text gehört in `values/strings.xml` (Englisch) **und** `values-de/strings.xml` (Deutsch). Fehlt die deutsche Fassung, meldet `:app:lintDebug` einen Fehler. Namen von Motoren, Betriebsarten, Fahrten und Fahrzuständen liefert `Labels.kt`.
+- **Texte nie fest in den Code schreiben:** Pflege Texte in `values/` (Englisch) und `values-de/` (Deutsch). Neben `strings.xml` gibt es `tour.xml` für den Lernmodus und `obd.xml` für die Adaptereinrichtung. Fehlt die deutsche Fassung, meldet `:app:lintDebug` einen Fehler. Namen von Motoren, Betriebsarten, Fahrten und Fahrzuständen liefert `Labels.kt`.
 - Technik ist Jetpack Compose, minSdk 26. Eine Game-Engine würde Navigation, Tests und Lebenszyklus ersetzen und ist nicht vorgesehen.
 
 ## Schnittstelle: lesen
