@@ -1,6 +1,6 @@
 # OBD2 in M24 FakeMotor
 
-Technische Dokumentation für **0.9.7** (Build 18) · Stand 01.01.2027
+Technische Dokumentation für **0.9.8** (Build 19) · Stand 01.01.2027
 
 **Der Adapter ist optional.** Im Modus Live liefert er Fahrzeugtempo und Fahrpedalstellung. GPS und Bewegungssensoren des Handys laufen parallel. Die App entscheidet für jeden Wert einzeln, welche Quelle sie verwendet. Das Drehmoment des Elroq wird nur bei einer Fahrtaufzeichnung zusätzlich abgefragt. Es beeinflusst weder die Motorlast noch die Gangwahl.
 
@@ -104,7 +104,7 @@ Der Test liest zuerst Adapterkennung und Bordspannung. Das Standardprofil versuc
 
 Die App wertet die FIN lokal aus und lässt die Identifikationsantworten aus der Befehlsmitschrift weg. Bei `TMB`, `WVW`, `WVG`, `1V2`, `WAU`, `WA1` und `VSS` deutet sie die Stellen 7–8 als Typcode und Stelle 10 als Modelljahr. Die Kombination aus `N` an Stelle 4, Typ `NY` und Modelljahr ab 2025 ergibt „vermutlich Elroq“. Auch die Hinweise auf Enyaq, ID.3, ID.4/ID.5, Born und Q4 e-tron sind Schätzungen. Entscheidend für die automatische Übernahme sind die Messwerte.
 
-| Zusätzlicher Messwert | Anfrage | Senden → Empfangen | Verwendung in 0.9.7 |
+| Zusätzlicher Messwert | Anfrage | Senden → Empfangen | Verwendung in 0.9.8 |
 |---|---|---|---|
 | Drehmoment hinten | `22033B` | `17FC0076` → `17FE0076` | Standtest und MEB-Fahrtaufzeichnung |
 | Motordrehzahl | `223DF8` | `17FC0076` → `17FE0076` | Standtest |
@@ -251,7 +251,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Installation fehlgeschlagen' }
 | Neues Fahrzeugprofil | Testliste, Kandidatenreihenfolge und gespeicherte Schlüssel getrennt behandeln. [SettingsStoreTest](../app/src/androidTest/java/info/meuse24/fakemotor/SettingsStoreTest.kt) prüft gespeicherte Einstellungen. Nach einem Profilwechsel den Pedalabgleich verwerfen. |
 | Neues Zusatzsignal | Zunächst im Stand prüfen. Erst nach plausiblen Vergleichsmessungen während der Fahrt in die Aufzeichnung übernehmen. Abfragebudget, Einheiten, Exportauswahl und Rückfall auf Handydaten prüfen. |
 | Bericht oder CSV geändert | [ObdReportTest](../app/src/androidTest/java/info/meuse24/fakemotor/ObdReportTest.kt), [DriveExportTest](../core/src/test/kotlin/info/meuse24/fakemotor/core/DriveExportTest.kt) und [RecordingFilesTest](../app/src/androidTest/java/info/meuse24/fakemotor/RecordingFilesTest.kt) prüfen. Alte Dateien und beide Trennzeichen berücksichtigen. |
-| Änderung am Klang | Mit und ohne Adapter, bei Ausfall eines Einzelwerts und bei Wiederverbindung vergleichen. [BrakeResponseTest](../core/src/test/kotlin/info/meuse24/fakemotor/core/BrakeResponseTest.kt) sichert das Verhalten von 0.9.7 ab. |
+| Änderung am Klang | Mit und ohne Adapter, bei Ausfall eines Einzelwerts und bei Wiederverbindung vergleichen. [BrakeResponseTest](../core/src/test/kotlin/info/meuse24/fakemotor/core/BrakeResponseTest.kt) sichert das Verhalten von 0.9.8 ab. |
 
 **Grenze des Replays.** Das vorhandene [ReplayDrive](../core/src/test/kotlin/info/meuse24/fakemotor/core/ReplayDrive.kt) verarbeitet GPS und Handysensoren. Die OBD-Zeilen werden dort nicht eingespeist. Für eine vollständige Reproduktion einer Live-Fahrt mit Adapter müssten Tempo und normiertes Pedal zu ihren jeweiligen Empfangszeiten in `SensorInbox.obd` eingespielt werden. Die lokale Fahrtanalyse wertet die Zeilen unabhängig davon aus.
 

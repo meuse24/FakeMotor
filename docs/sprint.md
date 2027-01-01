@@ -2,6 +2,8 @@
 
 ## Ablauf
 
+Seit 0.9.8 ist der Ampelstart voreingestellt. Eine bereits gespeicherte Startart bleibt erhalten. Tippe auf das Zieltempo, um zum freien Start zu wechseln.
+
 Beim Wechsel in den Sprint schaltet die App den Motor aus und setzt Gas und Bremse zurück. Bei eingeschalteter Menü-Musik läuft der [Sprint-Song](sprint-song.md) in Schleife. Der Motorstart blendet ihn aus. **Nochmal** setzt nur den Versuch zurück und lässt den Motor laufen.
 
 Wähle oben rechts im Hauptmenü **🏁 Sprint**. Die App wechselt zum Selbstfahren im Simulator. Im Hochformat erscheinen Uhr und Aktionen unter dem Tacho. Im Querformat steht die Uhr unter dem Tacho links, die Aktionen über den Pedalen rechts. Vor dem Start öffnet ein Tipp auf das Zieltempo dieselben Einstellungen wie **Setup → Sprint Challenge**.

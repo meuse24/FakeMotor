@@ -9,7 +9,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -60,6 +59,7 @@ private fun Meter(label: String, value: String, signed: Boolean, read: () -> Flo
                 start + (read().coerceIn(-1f, 1f) * (count - start)).roundToInt()
             }
         }
+        val lens = remember { segmentLens() }
         Canvas(Modifier.weight(1f).height(11.dp)) {
             val step = size.width / count
             val last = end
@@ -70,7 +70,7 @@ private fun Meter(label: String, value: String, signed: Boolean, read: () -> Flo
                     !signed && i >= 26 -> Amber
                     else -> Lime
                 }
-                drawRect(tint, Offset(step * (i + .1f), 0f), Size(step * .8f, size.height))
+                drawSegment(step * i, step, tint, lens)
             }
             if (signed) drawLine(Color.White, Offset(center.x, 0f), Offset(center.x, size.height), 1.dp.toPx())
         }

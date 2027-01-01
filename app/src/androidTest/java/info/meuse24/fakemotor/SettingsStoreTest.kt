@@ -3,6 +3,11 @@ package info.meuse24.fakemotor
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import info.meuse24.fakemotor.core.Obd
+import info.meuse24.fakemotor.core.ObdBenchmark
+import info.meuse24.fakemotor.core.ObdResult
+import info.meuse24.fakemotor.core.ObdTiming
+import info.meuse24.fakemotor.core.ObdTrial
 import info.meuse24.fakemotor.core.DriveSettings
 import info.meuse24.fakemotor.core.DriveStyle
 import info.meuse24.fakemotor.core.EngineControls
@@ -37,6 +42,43 @@ class SettingsStoreTest {
             context.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().commit()
             context.deleteSharedPreferences(it)
         }
+    }
+
+    @Test fun cockpitTourIsOffAfterFinishingOrSkipping() {
+        assertEquals(true, store().needsCockpitTour())
+        store().finishCockpitTour()
+        assertEquals(false, store().needsCockpitTour())
+    }
+
+    @Test fun adapterHistoryKeepsLegacySelectionUntilReset() {
+        val ble = ObdConfig("00:11:22:33:44:55", true, true, Obd.testRequests(true), ble = true)
+        val classic = ble.copy(ble = false)
+        store().saveObd(ble)
+        assertNull(store().adapterHistory().single().periodMs)
+        store().recordAdapter(classic, 276)
+        store().saveObd(classic)
+        store().recordAdapter(classic, 275)
+        assertEquals(listOf(275, null), store().adapterHistory().map { it.periodMs })
+        store().saveObd(ObdConfig())
+        store().clearAdapterHistory()
+        assertEquals(emptyList<Any>(), store().adapterHistory())
+    }
+
+    @Test fun quickTestReplacesCalibrationAndKeepsSettingsOnFailure() {
+        val address = "00:11:22:33:44:55"
+        val pedal = Obd.testRequests(true).last()
+        val previous = ObdConfig(address, true, true, listOf(pedal), 37f, 201f)
+        store().saveObd(previous)
+        val results = listOf(ObdResult(pedal, 21f, 40, ""))
+        val failed = ObdTrial(true, results, null)
+        failed.liveConfig(address)?.let(store()::saveObd)
+        assertEquals(previous, store().loadObd())
+        val timing = ObdTiming(pedal, 10, 10, 40f, 40f, lowest = 21f, highest = 22f)
+        val successful = failed.copy(benchmark = ObdBenchmark(listOf(timing), 1f, false))
+        store().saveObd(checkNotNull(successful.liveConfig(address)))
+        assertEquals(previous.copy(pedalZero = 21f, pedalFull = 255f), store().loadObd())
+        store().saveObd(checkNotNull(successful.liveConfig(address, ble = true)))
+        assertEquals(previous.copy(pedalZero = 21f, pedalFull = 255f, ble = true), store().loadObd())
     }
 
     @Test fun oldBrakeResponseReturnsOnceAfter096Only() {

@@ -27,13 +27,16 @@ internal fun Modifier.shiftKey(first: Boolean, highlight: Float, horizontal: Boo
         val width = if (horizontal) size.height else size.width
         val length = if (horizontal) size.width else size.height
         val face = Size(width - 2 * inset, length - 7 * unit)
-        val origin = Offset(inset, if (first) inset else 2 * unit)
+        val travel = if (horizontal) 0f else highlight * unit
+        val origin = Offset(inset, (if (first) inset else 2 * unit) + travel)
         val radius = CornerRadius(9 * unit)
         val metal = Brush.verticalGradient(
             listOf(Color(0xFF63707D), Steel, Panel, Color(0xFF252E38)),
             startY = if (first) origin.y else origin.y + face.height,
             endY = if (first) origin.y + face.height else origin.y,
         )
+        val bevel = Brush.linearGradient(listOf(Color.White.copy(.6f), Color.Transparent, Color.Black.copy(.65f)),
+            origin, origin + Offset(face.width, face.height))
         val rib = Size(face.width * .48f, 2 * unit)
         val direction = if (first) 1f else -1f
         val outer = if (first) origin.y else origin.y + face.height
@@ -47,7 +50,10 @@ internal fun Modifier.shiftKey(first: Boolean, highlight: Float, horizontal: Boo
                     rotate(-90f, Offset.Zero)
                 }
             }) {
+                val depth = (1f - highlight) * unit * 1.8f
+                drawRoundRect(Color.Black, origin + Offset(0f, depth), face, radius)
                 drawRoundRect(metal, origin, face, radius)
+                drawRoundRect(bevel, origin, face, radius, style = Stroke(2.5f * unit))
                 drawRoundRect(rim, origin, face, radius, style = Stroke(unit))
                 drawRoundRect(Lime.copy(.09f * highlight), origin, face, radius)
                 val ribs = if (horizontal) 1 else if (face.height > 68 * unit) 3 else 1

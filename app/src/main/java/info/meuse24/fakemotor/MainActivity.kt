@@ -95,14 +95,25 @@ private fun FakeMotorApp(model: EngineViewModel) {
             SplashScreen { splash = false }
             return@MaterialTheme
         }
+        var tour by rememberSaveable {
+            mutableStateOf(model.needsCockpitTour() && !model.controls.ignitionOn && !model.belongsToCar)
+        }
         val back = { screen = if (screen == Screen.SOUND) Screen.SETTINGS else Screen.DRIVE }
         BackHandler(enabled = screen != Screen.DRIVE, onBack = back)
         Scaffold { padding ->
             val modifier = Modifier.padding(padding)
             when (screen) {
-                Screen.DRIVE -> DriveScreen(model, modifier) { screen = it }
+                Screen.DRIVE -> CockpitTour(model, modifier, tour, onClose = {
+                    model.finishCockpitTour()
+                    tour = false
+                }) {
+                    DriveScreen(model, Modifier) { screen = it }
+                }
                 Screen.SETTINGS -> SubPage(screen, modifier, back) {
-                    SettingsScreen(model) { screen = Screen.SOUND }
+                    SettingsScreen(model, openSound = { screen = Screen.SOUND }, openTour = {
+                        tour = true
+                        screen = Screen.DRIVE
+                    })
                 }
                 Screen.WORKSHOP -> SubPage(screen, modifier, back) { WorkshopScreen(model) }
                 Screen.SOUND -> SubPage(screen, modifier, back) { SoundScreen(model) }

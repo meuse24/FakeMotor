@@ -63,7 +63,7 @@ class WorkshopTest {
     fun manualSprintUsesStagePowerAndGearing() {
         for (engine in EngineProfile.all) {
             val times = Workshop.entries.map { stage ->
-                val settings = DriveSettings(manualShift = true, sprintEnabled = true, sprintTarget = 100, workshop = stage)
+                val settings = DriveSettings(manualShift = true, sprintEnabled = true, sprintLights = false, sprintTarget = 100, workshop = stage)
                 val sim = DriveSimulation(engine, settings = settings)
                 val race = sim.sprint!!
                 assertEquals(stage, race.key.workshop)
@@ -95,11 +95,12 @@ class WorkshopTest {
 
     @Test
     fun stockAndCustomKeepOldKeysAndStagesHaveTheirOwnPhysicsVersion() {
-        val factory = EngineControls(profile).configuredSprint()
+        val freeStart = DriveSettings(sprintLights = false)
+        val factory = EngineControls(profile, settings = freeStart).configuredSprint()
         assertEquals("v1-tracer-9-gt-plus-119.0-150", factory.storageKey)
-        val custom = EngineControls(profile, settings = DriveSettings(powerPs = 139f)).configuredSprint()
+        val custom = EngineControls(profile, settings = freeStart.copy(powerPs = 139f)).configuredSprint()
         assertEquals("v1-tracer-9-gt-plus-139.0-150", custom.storageKey)
-        val tuned = EngineControls(profile, settings = DriveSettings(workshop = Workshop.Stage3)).configuredSprint()
+        val tuned = EngineControls(profile, settings = freeStart.copy(workshop = Workshop.Stage3)).configuredSprint()
         assertEquals(custom.ps, tuned.ps, 0f)
         assertEquals("v2-tracer-9-gt-plus-139.0-150-stage3", tuned.storageKey)
         assertFalse(tuned.stock)

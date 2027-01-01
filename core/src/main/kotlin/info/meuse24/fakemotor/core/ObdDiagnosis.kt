@@ -38,6 +38,8 @@ class ObdLog(private val millis: () -> Long) {
 
     private val lines = mutableListOf<String>()
     private val notes = linkedMapOf<String, String>()
+    @Volatile var testingMeb = false
+    @Volatile var trials: List<ObdTrial> = emptyList()
     @Volatile var vehicle: ObdVehicle? = null
     @Volatile var stage = ObdStage.PERMISSION
     @Volatile var error: String? = null

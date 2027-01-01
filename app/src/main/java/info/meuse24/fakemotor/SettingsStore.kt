@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import info.meuse24.fakemotor.core.Obd
+import info.meuse24.fakemotor.core.AdapterScore
+import info.meuse24.fakemotor.core.adapterKey
 import info.meuse24.fakemotor.core.DriveSettings
 import info.meuse24.fakemotor.core.DriveStyle
 import info.meuse24.fakemotor.core.EngineControls
@@ -34,6 +36,10 @@ class SettingsStore(private val context: Context, private val filePrefix: String
         }
     }
 
+    fun needsCockpitTour() = !prefs.getBoolean("cockpitTourSeen", false)
+
+    fun finishCockpitTour() = prefs.edit { putBoolean("cockpitTourSeen", true) }
+
     fun loadOutput() = prefs.enum("output", OutputChoice.SPEAKER)
 
     fun loadControls(): EngineControls {
@@ -52,7 +58,7 @@ class SettingsStore(private val context: Context, private val filePrefix: String
                 powerPs = loadPower(profile),
                 workshop = loadWorkshop(profile),
                 style = prefs.enum("style", drive.style),
-                sprintLights = prefs.getBoolean("sprintLights", false),
+                sprintLights = prefs.getBoolean("sprintLights", DriveSettings().sprintLights),
                 speedUnit = unit,
                 sprintTarget = loadSprintTarget(unit),
                 manualShift = prefs.getBoolean("manualShift", drive.manualShift),
@@ -74,6 +80,34 @@ class SettingsStore(private val context: Context, private val filePrefix: String
 
     fun saveThemeSong(on: Boolean) = prefs.edit().putBoolean("themeSong", on).apply()
 
+    fun adapterHistory(): List<AdapterScore> {
+        val saved = prefs.getString("obdHistory", null).orEmpty().split(';').mapNotNull { entry ->
+            val fields = entry.split(',')
+            if (fields.size != 4) return@mapNotNull null
+            val count = fields[2].toIntOrNull() ?: return@mapNotNull null
+            AdapterScore(fields[0], fields[1] == "true", count, fields[3].toIntOrNull())
+        }
+        // Older builds stored the selected queries, but no benchmark.
+        val active = loadObd()
+        if (active.selected.isEmpty() || active.address.isEmpty()) return saved
+        val key = adapterKey(active.address, active.ble)
+        return if (saved.any { it.key == key }) saved
+        else listOf(AdapterScore(key, active.elroq, active.selected.size, null)) + saved
+    }
+
+    fun recordAdapter(config: ObdConfig, periodMs: Int) {
+        if (config.selected.isEmpty() || config.address.isEmpty()) return
+        val score = AdapterScore(adapterKey(config.address, config.ble), config.elroq, config.selected.size, periodMs)
+        val recent = listOf(score) + adapterHistory().filterNot { it.key == score.key }
+        prefs.edit {
+            putString("obdHistory", recent.take(12).joinToString(";") {
+                "${it.key},${it.meb},${it.signals},${it.periodMs ?: ""}"
+            })
+        }
+    }
+
+    fun clearAdapterHistory() = prefs.edit { remove("obdHistory") }
+
     fun loadObd(): ObdConfig {
         val elroq = prefs.getBoolean("obdElroq", false)
         val saved = prefs.getStringSet("obdRequests", emptySet()).orEmpty()
@@ -81,12 +115,14 @@ class SettingsStore(private val context: Context, private val filePrefix: String
         return ObdConfig(
             prefs.getString("obdAddress", null).orEmpty(), elroq, prefs.getBoolean("obdEnabled", false),
             Obd.select(elroq, requests), prefs.getFloat("obdZero", 0f), prefs.getFloat("obdFull", 255f),
+            ble = prefs.getBoolean("obdBle", false),
         )
     }
 
     fun saveObd(config: ObdConfig) = prefs.edit()
         .putString("obdAddress", config.address)
         .putBoolean("obdElroq", config.elroq)
+        .putBoolean("obdBle", config.ble)
         .putStringSet("obdRequests", config.selected.map { it.storageKey }.toSet())
         .putFloat("obdZero", config.pedalZero)
         .putFloat("obdFull", config.pedalFull)

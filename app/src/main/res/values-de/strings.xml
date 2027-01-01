@@ -82,6 +82,7 @@
     <string name="shift_manual">Hand</string>
     <string name="shift_up">Hochschalten</string>
     <string name="shift_down">Herunterschalten</string>
+    <string name="splash_tagline">Motorsound · Live &amp; Simulation</string>
     <string name="logo">M24-Logo</string>
     <string name="skip">Überspringen</string>
 
@@ -91,7 +92,7 @@
     <string name="gps_searching">wird gesucht …</string>
     <string name="sensors_active">%1$s · Sensoren aktiv</string>
     <string name="recording_running">Aufzeichnung läuft, %1$s kB</string>
-    <string name="record_drives">Weg und Sensoren aufzeichnen</string>
+    <string name="record_drives">GPS und Sensoren aufzeichnen</string>
     <string name="recording_failed">Aufzeichnung fehlgeschlagen</string>
     <string name="grant_location">Genauen Standort freigeben</string>
     <string name="grant_location_settings">Genauen Standort in Einstellungen freigeben</string>
@@ -219,7 +220,20 @@
     <string name="chart_held">angehalten</string>
 
     <!-- Bildschirm „Info“ -->
-    <string name="info_intro">Künstlicher Motorklang fürs Handy. Die Fahrten sind simuliert, oder der Motor folgt in „Live“ dem eigenen Auto. Nur dort liest die App den genauen Standort und die Sensoren. Hast du den ungefähren Standort freigegeben, geht er bei jedem Motorstart, auf etwa 1 km gerundet, an den Wetterdienst Open-Meteo. Sonst verlässt nichts das Handy.</string>
+    <string name="info_homepage">FakeMotor-Homepage auf GitHub Pages</string>
+    <string name="homepage_url">https://meuse24.github.io/FakeMotor/</string>
+    <string name="info_intro">Künstlicher Motorklang fürs Handy. Simuliere eine Fahrt oder lass den Motor in „Live“ auf dein Auto reagieren.</string>
+    <string name="privacy_title">Datenschutz</string>
+    <string name="privacy_location_title">Standort und Sensoren</string>
+    <string name="privacy_location">Nur in „Live“ nutzt die App den genauen Standort und die Bewegungssensoren, auch bei ausgeschaltetem Display. Du kannst die Standortfreigabe in den Android-Einstellungen entziehen. Simulierte Fahrten funktionieren weiterhin.</string>
+    <string name="privacy_weather_title">Außentemperatur</string>
+    <string name="privacy_weather">Mit Standortfreigabe fragt die App in allen Modi beim Motorstart die Temperatur bei Open-Meteo ab. Bei jedem Abruf sieht der Dienst deine IP-Adresse. Die App rundet die Koordinaten vor dem Senden auf eine Nachkommastelle (rund 10 km) und die Höhe, falls bekannt, auf 50 m.</string>
+    <string name="privacy_obd_title">Optionaler OBD2-Adapter</string>
+    <string name="privacy_obd">Die BLE-Suche läuft nur auf Wunsch. Die Bluetooth-Adresse bleibt auf dem Handy. Der Fahrzeugtest wertet die FIN lokal aus und verwirft sie. Der Testbericht enthält Adaptername und technische Daten, aber weder FIN noch Bluetooth-Adresse noch Standort.</string>
+    <string name="privacy_drives_title">Fahrten aufzeichnen</string>
+    <string name="privacy_drives">Die Aufzeichnung ist ab Werk aus. Schaltest du sie ein, speichert die App die genaue Route, Uhrzeit, Geräte- und Sensordaten sowie verfügbare OBD2-Werte auf dem Handy. Unter „Diagnose → Aufgezeichnete Fahrten“ kannst du Fahrten löschen.</string>
+    <string name="privacy_share_title">Vor dem Teilen</string>
+    <string name="privacy_share">Die App lädt Fahrten und Testberichte nie automatisch hoch. Das ZIP „Diagnose“ enthält ab Werk relative Zeiten und keine Koordinaten. „Komplett“ enthält auch Route, Uhrzeit und Gerätedaten. Prüfe die Auswahl vor dem Teilen. Bereits geteilte Kopien bleiben beim Löschen erhalten.</string>
     <string name="info_features">Das Besondere</string>
     <string name="feature_sound_title">Jede Zündung einzeln berechnet</string>
     <string name="feature_sound">Kein Abspielen von Aufnahmen: Der Klang entsteht in Echtzeit aus jeder einzelnen Zündung, mit Auspuffresonanz, Schubgurgeln, Dieselnageln und Turbopfeifen.</string>
@@ -265,18 +279,18 @@
     <string name="sensor_recorder_title">Fahrtenschreiber</string>
     <string name="sensor_recorder">Wenn du es einschaltest, zeichnet die App alle Messwerte auf, dazu Magnetfeld, Luftdruck und Schwerkraft, soweit dein Handy sie misst. Nur wenn du sie teilst, erhält die ausgewählte App eine Kopie der gewählten Daten.</string>
     <string name="guide_start_title">Losfahren</string>
-    <string name="guide_start">Starte im Simulator den Motor. Wähle bei Automatik D oder bei Handschaltung +. Für Gas und Bremse gilt die jeweilige Metallplatte. Unten sind es 0 %, in der Mitte 50 % und oben 100 %. Beim Loslassen geht das Pedal auf null.</string>
+    <string name="guide_start">Starte im Simulator den Motor. Wähle bei Automatik D oder bei Handschaltung +. Für Gas und Bremse gilt die jeweilige Metallplatte. Unten sind es 0 %, in der Mitte etwa 56 % und im oberen Zehntel 100 %. Beim Loslassen geht das Pedal auf null.</string>
     <string name="guide_layout_title">Wenig Platz im Cockpit</string>
-    <string name="guide_layout">Im niedrigen Querformat findest du die Starttaste links unter den Instrumenten. Fehlt in einem sehr kleinen Fenster der untere Teil des Cockpits, wische über die Instrumente nach oben.</string>
+    <string name="guide_layout">Die Gangwahl liegt in beiden Ausrichtungen links. Im Querformat steht das M24-Logo darüber. Im niedrigen Querformat findest du die Starttaste links unter den Instrumenten. Fehlt in einem sehr kleinen Fenster der untere Teil des Cockpits, wische über die Instrumente nach oben.</string>
     <string name="guide_engine_title">Motor und Leistung</string>
     <string name="guide_engine">Tippe oben links auf den Motornamen, um den Motor zu wechseln. Die Werkstatt zeigt die Serie in Grau und deine Wahl in Grün. Die Zeiten vergleichen zwei simulierte Automatikfahrten. Mit „Zur Serie“ und „Zurück zum Tuning“ kannst du direkt vergleichen. Die Hörprobe spielt einen Gangwechsel.</string>
     <string name="guide_trip_title">Zurücklehnen</string>
     <string name="guide_trip">Bei „Fahrt“ statt „Selbst fahren“ eine fertige Fahrt wählen, zum Beispiel Stadtverkehr oder Autobahn.</string>
     <string name="guide_shift_title">Selbst schalten</string>
-    <string name="guide_shift">Wähle neben „Selbst fahren“ die Option „Hand“. Halte Gas und tippe mit dem zweiten Finger zwischen den Pedalen auf + zum Hochschalten oder − zum Herunterschalten. Aus dem ersten Gang kommst du mit − zurück in den Leerlauf (N). Fertige und echte Fahrten schalten immer automatisch.</string>
+    <string name="guide_shift">Wähle neben „Selbst fahren“ die Option „Hand“. Halte Gas und tippe mit dem zweiten Finger links auf + zum Hochschalten oder − zum Herunterschalten. Aus dem ersten Gang kommst du mit − zurück in den Leerlauf (N). Fertige und echte Fahrten schalten immer automatisch.</string>
     <string name="guide_neutral_title">Leerlauf und Prüfstand</string>
-    <string name="guide_neutral">Beim Selbstfahren startet die Automatik in N. Wähle D zwischen den Pedalen, um loszufahren. In N rollst du aus. Im Leerlauf (N) kannst du Gas geben, ohne loszufahren. „Prüfstand“ stellt Drehzahl und Last fest ein.</string>
-    <string name="guide_sprint">Öffne das Menü oben rechts und wähle „🏁 Sprint“. Vor dem Start kannst du auf das Zieltempo tippen oder es unter Setup → Sprint Challenge einstellen. Starte den Motor und gib in N Gas. Beim freien Start legst du mit + den ersten Gang ein und startest die Uhr. Schalte vor dem Drehzahlbegrenzer hoch. Am Ziel kannst du die Zwischenzeiten ansehen oder mit „Nochmal“ neu starten. Mit × kehrst du zur vorherigen Getriebewahl im Simulator zurück.</string>
+    <string name="guide_neutral">Beim Selbstfahren startet die Automatik in N. Wähle D links, um loszufahren. In N rollst du aus. Im Leerlauf (N) kannst du Gas geben, ohne loszufahren. „Prüfstand“ stellt Drehzahl und Last fest ein.</string>
+    <string name="guide_sprint">Öffne das Menü oben rechts und wähle „🏁 Sprint“. Vor dem Start kannst du auf das Zieltempo tippen oder es unter Setup → Sprint Challenge einstellen. Starte den Motor und gib in N Gas. Standardmäßig ist der Ampelstart aktiv. Tippe auf „Ampel starten“ und fahre mit + los, sobald alle roten Lichter erlöschen. Deine gespeicherte Startart bleibt erhalten. Beim freien Start legst du mit + den ersten Gang ein und startest die Uhr. Schalte vor dem Drehzahlbegrenzer hoch. Am Ziel kannst du die Zwischenzeiten ansehen oder mit „Nochmal“ neu starten. Mit × kehrst du zur vorherigen Getriebewahl im Simulator zurück.</string>
     <string name="guide_records_title">Gegen die eigene Bestzeit</string>
     <string name="guide_records">Ein Minus zeigt deinen Vorsprung, ein Plus deinen Rückstand. Bestzeiten und Ghosts gelten pro Motor, Stufe oder eigener PS-Zahl, Ziel, Einheit und Startart. Eigene PS auf Werksleistung zählen als Serie. Während des Sprints bleibt die Abstimmung gesperrt.</string>
     <string name="guide_real_title">Live im eigenen Auto</string>
@@ -287,7 +301,7 @@
     <string name="guide_road">Nach dem Motorstart kannst du in allen Modi den Bildschirm ausschalten. In Live läuft der Motor auch beim Wechsel zur Navigation weiter. „Motor stoppen“ steht auch in der Benachrichtigung. Bei Ansagen wird der Motor leiser, bei Anrufen stumm.</string>
     <string name="guide_car">In Android Auto erscheint FakeMotor bei den Medien-Apps. Vorher einmal am Handy „Live“ öffnen und den genauen Standort freigeben. Ein Tippen auf einen Motor startet „Live“, Pause stellt ihn ab, Vor und Zurück wechseln den Motor. Der Ton kommt aus der Autoanlage.</string>
     <string name="guide_record_title">Fahrt aufzeichnen</string>
-    <string name="guide_record">„Weg und Sensoren aufzeichnen“ speichert die echte Fahrt samt gefahrenem Weg auf dem Handy. Mit OBD2 werden Fahrzeugmesswerte und Antwortzeiten mitgespeichert. Beim Elroq zuerst den Fahrzeugtest übernehmen. Ab Werk ist das aus.</string>
+    <string name="guide_record">„GPS und Sensoren aufzeichnen“ speichert die echte Fahrt samt gefahrenem Weg auf dem Handy. Mit OBD2 werden Fahrzeugmesswerte und Antwortzeiten mitgespeichert. Zuerst den OBD2-Test durchführen. Ab Werk ist das aus.</string>
     <string name="guide_sound_title">Klang anpassen</string>
     <string name="guide_sound" formatted="false">Die zehn Regler unter „Setup → Klang“ verfeinern den Klang jeder Stufe. „Alles auf 100 %“ stellt den Klang der gewählten Abstimmung wieder her.</string>
     <string name="guide_song_title">Titel- und Sprint-Musik</string>
@@ -362,7 +376,7 @@
     <string name="drives_retry">Erneut versuchen</string>
     <string name="drives_loading">Fahrten werden geladen …</string>
     <string name="drives_summary">Fahrten: %1$d · %2$s</string>
-    <string name="drives_empty">Noch keine Aufzeichnungen. Aktiviere unter „Live“ im Hauptmenü die Option „Weg und Sensoren aufzeichnen“ und starte den Motor.</string>
+    <string name="drives_empty">Noch keine Aufzeichnungen. Aktiviere unter „Live“ im Hauptmenü die Option „GPS und Sensoren aufzeichnen“ und starte den Motor.</string>
     <string name="drives_all">Alle auswählen</string>
     <string name="drives_clear">Auswahl aufheben</string>
     <string name="drives_selected">Ausgewählt: %1$d</string>

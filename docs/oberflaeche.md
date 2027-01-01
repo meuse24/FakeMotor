@@ -4,7 +4,7 @@ Für Überarbeitungen der Oberfläche, auch durch andere. Aussehen, Anordnung un
 
 ## Grenzen
 
-- Zur Oberfläche gehören `MainActivity.kt` (Navigation, Farben), `DriveScreen.kt`, `Dashboard.kt`, `CockpitMeters.kt`, `DynoControls.kt`, `SoundScreen.kt`, `WorkshopScreen.kt`, `SettingsScreen.kt`, `CockpitTour.kt`, `ObdSettings.kt`, `BlePicker.kt`, `DiagnosticsScreen.kt`, `InfoScreen.kt`, `DriveCharts.kt`, `Pedals.kt`, `ShiftControls.kt`, `RealDrivePanel.kt`, `Components.kt`, `Logo.kt` und `app/src/main/res`.
+- Zur Oberfläche gehören `MainActivity.kt` (Navigation, Farben), `DriveScreen.kt`, `Dashboard.kt`, `CockpitMeters.kt`, `CockpitFinish.kt`, `DynoControls.kt`, `SoundScreen.kt`, `WorkshopScreen.kt`, `SettingsScreen.kt`, `CockpitTour.kt`, `ObdSettings.kt`, `BlePicker.kt`, `DiagnosticsScreen.kt`, `InfoScreen.kt`, `DriveCharts.kt`, `Pedals.kt`, `ShiftControls.kt`, `RealDrivePanel.kt`, `Components.kt`, `Logo.kt` und `app/src/main/res`.
 - **Nicht ändern:** das Modul `:core`, `EngineAudio.kt`, `PhoneSensors.kt`, `DriveRecording.kt`, `DriveService.kt`, `Interruptions.kt`, `ThemeSong.kt` und `SettingsStore.kt`, `OutsideTemperature.kt`, `RoughLocation.kt`. `EngineViewModel.kt` ist die Schnittstelle zur Oberfläche: Ergänzen ist möglich, Vorhandenes umbenennen oder entfernen nicht.
 - Die Oberfläche rechnet nichts selbst. Drehzahl, Tempo, Gang und Last kommen fertig aus `:core`.
 - **Texte nie fest in den Code schreiben:** Pflege Texte in `values/` (Englisch) und `values-de/` (Deutsch). Neben `strings.xml` gibt es `tour.xml` für den Lernmodus und `obd.xml` für die Adaptereinrichtung. Fehlt die deutsche Fassung, meldet `:app:lintDebug` einen Fehler. Namen von Motoren, Betriebsarten, Fahrten und Fahrzuständen liefert `Labels.kt`.
@@ -51,6 +51,8 @@ Gespeichert wird dabei automatisch. Die Oberfläche greift nie selbst auf Shared
 
 ## Navigation und Instrumente
 
+Seit 0.9.8 liegt die Gangwahl links, im Querformat unter dem M24-Logo. Gas bleibt rechts. Die Canvas-Zeichnungen geben Instrumenten, Startampel und Bedienelementen durch Lichtkanten und Schatten räumliche Tiefe. **Info** verlinkt direkt unter der Einleitung die deutsche oder englische [Homepage](https://meuse24.github.io/FakeMotor/).
+
 Die App startet im Cockpit. Das Menü oben rechts enthält Simulator, Sprint, Live und Prüfstand. Unterhalb der Trennlinie stehen Werkstatt, Setup, Diagnose und Info. Auf schmalen Bildschirmen zeigt die Taste nur das Menüsymbol. Ein Häkchen kennzeichnet den aktuellen Modus im Menü.
 
 Die **Werkstatt** ist auch über die Motorauswahl erreichbar. Dort liegen die vier festen Abstimmungen und **Eigene Leistung** mit dem einzigen PS-Regler. Die Hörprobe nutzt die gewählte Stufe. Der Serienvergleich schaltet sofort um.
@@ -67,7 +69,7 @@ Das Setup hat die Bereiche „Motor und Ton“, „Fahren“ und „Allgemein“
 ## Verhalten, das erhalten bleiben muss
 
 - **Gas:** wirkt nur bei eingeschaltetem Motor, sonst ist das Pedal gesperrt und abgeblendet.
-- **Pedale:** Die Unterkante der Metallplatte entspricht 0 %, die Mitte 50 % und die Oberkante 100 %. Oberhalb und unterhalb bleibt der Wert am jeweiligen Anschlag. Zeichnung und Gestenauswertung teilen sich `PlateRange`. Die Pedale federn beim Loslassen auf 0, auch wenn die Geste abgebrochen wird (`finally` in `Pedal`). Sonst gibt der Motor dauerhaft Gas.
+- **Pedale:** Die Unterkante der Metallplatte entspricht 0 %, die Mitte rund 56 % und das obere Zehntel 100 %. Oberhalb und unterhalb bleibt der Wert am jeweiligen Anschlag. Zeichnung und Gestenauswertung teilen sich `PlateRange`. Die Pedale federn beim Loslassen auf 0, auch wenn die Geste abgebrochen wird (`finally` in `Pedal`). Sonst gibt der Motor dauerhaft Gas.
 - **Mehrere Finger:** Gas halten und gleichzeitig schalten muss gehen. Jedes Element verfolgt nur seinen eigenen Finger; Gesten nicht zentral für den ganzen Bildschirm abfangen. `Pedal` und `ShiftPaddle` sind die Vorlage.
 - **Schalttasten:** lösen beim Berühren aus, nicht erst beim Loslassen. Sichtbar nur bei `mode == DRIVE` und `controls.driveSettings.manualShift`. Dieser Wert ist bei fertigen und echten Fahrten immer falsch; `controls.settings.manualShift` wäre der falsche.
 - **Fertige Fahrten:** Pedale zeigen nur an und nehmen keine Eingaben an.

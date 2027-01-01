@@ -1,8 +1,10 @@
 # M24 FakeMotor
 
-**Version 0.9.7 · Build 18 · Android ab 8.0**
+**Version 0.9.8 · Build 19 · Android ab 8.0**
 
-[APK herunterladen](https://github.com/meuse24/FakeMotor/releases/download/v0.9.7/M24-FakeMotor-0.9.7.apk) · [Offener Test bei Google Play](https://play.google.com/apps/testing/info.meuse24.fakemotor) · [Website mit Hörproben](https://meuse24.github.io/FakeMotor/) · [FAQ](https://meuse24.github.io/FakeMotor/#faq)
+Neu im [Cockpit](https://meuse24.github.io/FakeMotor/#app) sind beleuchtete Instrumente, eine plastische Startampel und die Gangwahl links in beiden Ausrichtungen. Über **Menü → Info** erreichst du die [Homepage mit Trailer und Hörproben](https://meuse24.github.io/FakeMotor/).
+
+[APK herunterladen](https://github.com/meuse24/FakeMotor/releases/download/v0.9.8/M24-FakeMotor-0.9.8.apk) · [Offener Test bei Google Play](https://play.google.com/apps/testing/info.meuse24.fakemotor) · [Website mit Hörproben](https://meuse24.github.io/FakeMotor/) · [FAQ](https://meuse24.github.io/FakeMotor/#faq)
 
 FakeMotor erzeugt Motorklang in Echtzeit. Im Modus **Live** folgt der Klang deiner Fahrt über GPS und Bewegungssensoren. Ein OBD2-Adapter ist optional. Im **Simulator** kannst du alle sieben Motoren im Stand ausprobieren, vom klassischen V8 bis zum Raumschiff.
 
@@ -13,12 +15,12 @@ FakeMotor erzeugt Motorklang in Echtzeit. Im Modus **Live** folgt der Klang dein
 - **Wechsel zwischen GitHub und Google Play** – Sichere wichtige Fahrten vorher. Bei unterschiedlichen Signaturen verlangt Android eine Deinstallation. Dabei gehen Einstellungen und lokale Aufzeichnungen verloren.
 
 <details>
-<summary>Prüfsumme der GitHub-APK 0.9.7</summary>
+<summary>Prüfsumme der GitHub-APK 0.9.8</summary>
 
-SHA-256 für <code>M24-FakeMotor-0.9.7.apk</code>
+SHA-256 für <code>M24-FakeMotor-0.9.8.apk</code>
 
 ```text
-f55c06e8636ce16c696e92b9f644051c4e85646ac34de4ca6911e7752d27d629
+b0e9801120d86fa8d68dff3bd8977a28449b39a6b1ec28d99b8a4a739a4d1c97
 ```
 
 </details>
@@ -27,9 +29,9 @@ f55c06e8636ce16c696e92b9f644051c4e85646ac34de4ca6911e7752d27d629
 
 1. Starte im **Simulator** und probiere im Stand die virtuellen Pedale aus.
 2. Richte **Live** vor Fahrtbeginn ein. Befestige das Handy, erlaube den genauen Standort und starte den virtuellen Motor. Halte Warnsignale hörbar.
-3. Wenn du Fahrzeugdaten nutzen möchtest, [teste den Adapter im Stand](#obd2-livedaten-beta). Version 0.9.7 unterstützt Bluetooth Classic und kompatible BLE-Adapter.
+3. Wenn du Fahrzeugdaten nutzen möchtest, [teste den Adapter im Stand](#obd2-livedaten-beta). Version 0.9.8 unterstützt Bluetooth Classic und kompatible BLE-Adapter.
 
-[Änderungen in 0.9.7](https://github.com/meuse24/FakeMotor/releases/tag/v0.9.7) · [Android Auto](#android-auto) · [OBD2-Fehlersuche](docs/obd2.md#fehlersuche) · [Datenschutz](PRIVACY.md)
+[Änderungen in 0.9.8](https://github.com/meuse24/FakeMotor/releases/tag/v0.9.8) · [Android Auto](#android-auto) · [OBD2-Fehlersuche](docs/obd2.md#fehlersuche) · [Datenschutz](PRIVACY.md)
 
 <img src="docs/fahren.png" width="210" alt="Simulator mit Handschaltung"> <img src="docs/hauptmenue.png" width="210" alt="Hauptmenü im Cockpit"> <img src="docs/echte-fahrt.png" width="210" alt="Live mit simuliertem GPS-Signal"> <img src="docs/pruefstand.png" width="210" alt="Drehzahl und Last während des Hochlaufs">
 
@@ -47,8 +49,8 @@ Oben rechts wechselst du zwischen Simulator, Sprint, Live und Prüfstand. Dort f
 
 **Bildschirm aus:** Ein laufender Motor bleibt beim Sperren in allen Modi hörbar. Beim Wechsel zu einer anderen App läuft nur Live weiter. Du kannst den Motor in der Benachrichtigung stoppen, sofern Benachrichtigungen erlaubt sind.
 
-- **Simulator** – Wähle **Selbst fahren** und **Auto** oder **Hand**. Die Automatik startet beim Selbstfahren in **N**. Zwischen den Pedalen wählst du **D** zum Fahren oder **N** zum freien Hochdrehen und Ausrollen. Bei Gas und Bremse entspricht die Unterkante der Metallplatte 0 %, die Mitte 50 % und die Oberkante 100 %. Beim Loslassen federt das Pedal zurück. Die Motorlast unter dem Tacho kann vom Pedaldruck abweichen.
-  - Bei **Hand** kannst du Gas halten und mit dem zweiten Finger zwischen den Pedalen auf **+** oder **−** tippen. Aus dem ersten Gang schaltest du mit **−** in den Leerlauf.
+- **Simulator** – Wähle **Selbst fahren** und **Auto** oder **Hand**. Die Automatik startet beim Selbstfahren in **N**. Links im Cockpit wählst du **D** zum Fahren oder **N** zum freien Hochdrehen und Ausrollen. Bei Gas und Bremse entspricht die Unterkante der Metallplatte 0 %, die Mitte etwa 56 % und das obere Zehntel 100 %. Beim Loslassen federt das Pedal zurück. Die Motorlast unter dem Tacho kann vom Pedaldruck abweichen.
+  - Bei **Hand** kannst du Gas halten und mit dem zweiten Finger links auf **+** oder **−** tippen. Aus dem ersten Gang schaltest du mit **−** in den Leerlauf.
   - Im niedrigen Querformat wandert die Starttaste nach links unter die Instrumente. In sehr kleinen Fenstern kannst du über die Instrumente nach oben wischen, um die unteren Tasten zu erreichen.
 - **Live** – Der Beschleunigungsbalken zeigt Bremsen links und Beschleunigen rechts. Nach der Standortfreigabe siehst du bei ausreichendem Platz den Verlauf der letzten 15 Sekunden.
 - **Prüfstand** – Die grüne Kurve zeigt die Drehzahl im Verhältnis zur Drehzahlgrenze, die blaue die Last. **Leerlauf**, **50 %** und **Vollgas** stellen beide Regler ein. **Hochlauf** fährt bei laufendem Motor in rund acht Sekunden vom Leerlauf bis zur Drehzahlgrenze und kehrt zum vorherigen Drehzahlwert zurück. Die Last bleibt dabei gleich. **Stopp** setzt die Drehzahl auf Leerlauf. Auch das Bewegen eines Reglers bricht den Test ab.
@@ -91,13 +93,13 @@ Die Auswahl hängt von Motor und Leistung ab. Beim Wechsel der Einheit lädt die
 Beim Wechsel zu Sprint stoppt der Motor. **„Ich gegen mich“** läuft in Schleife, auf Englisch **„Me Versus Me“**. Beim Motorstart blendet der Song aus. Unter **Setup → Tonausgabe und Musik → Musik bei Motor aus** kannst du Sprint-Musik und Titelsong gemeinsam abschalten. [Songtexte und Audioformat](docs/sprint-song.md)
 
 1. Starte den Motor im Simulator. Im Leerlauf **N** kannst du bereits Gas geben.
-2. Drücke **+** für den ersten Gang. Jetzt läuft die Uhr. Schalte vor dem Drehzahlbegrenzer hoch.
+2. Tippe auf **Ampel starten**. Wenn alle fünf roten Lichter erlöschen, drücke **+** für den ersten Gang. Beim freien Start beginnt die Messung direkt mit **+**. Schalte vor dem Drehzahlbegrenzer hoch.
 3. Am Ziel bleibt die Zeit stehen. Tippe auf **Auswertung** für die Geschwindigkeitskurven, Zwischenzeiten und Schaltpunkte oder auf **Nochmal** für einen Start aus dem Stand. Der Motor läuft weiter.
 4. Mit **×** kehrst du jederzeit zum Simulator zurück. Deine vorherige Wahl zwischen Automatik und Handschaltung bleibt erhalten.
 
 Ein Wert von **−0,18 s** bedeutet, dass du dieselbe Geschwindigkeit 18 Hundertstel früher erreicht hast als bei deiner Bestzeit. Die App speichert Rekorde getrennt nach Motor, Stufe oder eigener PS-Zahl, Ziel, Einheit und Startart. Eigene PS auf Werksleistung zählen als **Serie**. Eine Stage hat auch bei gleicher Leistung einen eigenen Ghost. Beim Zurückwechseln erscheint deine frühere Bestzeit wieder.
 
-**Ampelstart** lässt sich über das Zieltempo zuschalten. Starte den Motor und tippe auf **Ampel starten**. Jede rote Lampe hat einen kurzen Ton. Sobald alle fünf Lampen erlöschen und der höhere Startton erklingt, zählt die Zeit inklusive deiner Reaktion. Ein zu früher Gangwechsel ist ein Fehlstart. Tippe auf ↻ für einen neuen Versuch.
+**Ampelstart** ist ab Werk aktiv. Über das Zieltempo wechselst du zum freien Start. Eine gespeicherte Auswahl bleibt beim Update erhalten. Starte den Motor und tippe auf **Ampel starten**. Jede rote Lampe hat einen kurzen Ton. Sobald alle fünf Lampen erlöschen und der höhere Startton erklingt, zählt die Zeit inklusive deiner Reaktion. Ein zu früher Gangwechsel ist ein Fehlstart. Tippe auf ↻ für einen neuen Versuch.
 
 **🏆 Bestzeiten** zeigt die Ranglisten für freie Starts und Ampelstarts getrennt. Tippe auf eine Motorzeile für deine zehn schnellsten Zeiten und den direkten Wechsel zur gewählten Konfiguration. Im Rennen zeigt Grün deinen Fortschritt und Gold die Bestfahrt zum gleichen Zeitpunkt.
 
@@ -147,7 +149,7 @@ Beim Vgate iCar Pro 2S erschien der BLE-Zugang im Test als **IOS-Vlink**, der Cl
 
 Starte den virtuellen Motor in **Live**. Der Adapter ergänzt die Handyberechnung. Nach 900 ms ohne frischen Wert übernimmt das Handy für Tempo und Pedal getrennt. Bei GPS-Ausfall kann frisches Fahrzeugtempo die Geschwindigkeitsschätzung weiter korrigieren. Ohne beide Tempoquellen ist die Schätzung nur vorübergehend verlässlich.
 
-Für eine Testfahrt aktiviere vor dem Start **GPS, Sensoren und OBD2 aufzeichnen** und prüfe im Stand, ob der OBD2-Zähler steigt. Die Aufnahme speichert Tempo und Pedal sowie im MEB-Profil nach Verfügbarkeit zusätzlich Drehmoment. In Version 0.9.7 dient das Drehmoment ausschließlich der Aufzeichnung. Bremsreaktion und Gangwahl entsprechen wieder Version 0.9.5.
+Für eine Testfahrt aktiviere vor dem Start **GPS, Sensoren und OBD2 aufzeichnen** und prüfe im Stand, ob der OBD2-Zähler steigt. Die Aufnahme speichert Tempo und Pedal sowie im MEB-Profil nach Verfügbarkeit zusätzlich Drehmoment. In Version 0.9.8 dient das Drehmoment ausschließlich der Aufzeichnung. Bremsreaktion und Gangwahl entsprechen wieder Version 0.9.5.
 
 Nach dem Anhalten den virtuellen Motor stoppen. Unter **Diagnose → Aufgezeichnete Fahrten** siehst du die OBD2-Analyse der neuesten abgeschlossenen Fahrt. Für eine ältere Fahrt wähle sie einzeln aus. Die Analyse zeigt gültige Werte, Aktualisierungsrate und Lücken über 900 ms je Hauptsensor. Ein Hinweis erscheint, wenn ein erfasstes Signal in den letzten 30 Sekunden keinen gültigen Wert mehr lieferte.
 
@@ -174,7 +176,7 @@ Zum Weitergeben der Fahrt wähle **Teilen → Diagnose → ZIP teilen**. Die lok
 
 ## Bauen
 
-Für den veröffentlichten Stand nutze den [Quellcode des Tags v0.9.7](https://github.com/meuse24/FakeMotor/tree/v0.9.7). Der Entwicklungszweig kann davon abweichen.
+Für den veröffentlichten Stand nutze den [Quellcode des Tags v0.9.8](https://github.com/meuse24/FakeMotor/tree/v0.9.8). Der Entwicklungszweig kann davon abweichen.
 
 Voraussetzung ist ein Android SDK (Pfad in `local.properties`), am einfachsten über Android Studio. minSdk 26 (Android 8.0).
 

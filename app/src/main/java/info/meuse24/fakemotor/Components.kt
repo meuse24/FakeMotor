@@ -1,6 +1,10 @@
 package info.meuse24.fakemotor
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.background
 import androidx.compose.ui.geometry.Size
@@ -80,9 +84,12 @@ internal fun Value(label: String, value: String) {
 internal fun IgnitionButton(model: EngineViewModel, modifier: Modifier) {
     val running = model.controls.ignitionOn
     val accent = if (running) Coral else Lime
+    val interactions = remember { MutableInteractionSource() }
+    val pressed = interactions.collectIsPressedAsState()
     Button(
+        interactionSource = interactions,
         onClick = { model.change { it.copy(ignitionOn = !it.ignitionOn, pedal = 0f, brake = 0f) } },
-        modifier = modifier.heightIn(min = 48.dp).shiftHousing().ignitionFace(accent),
+        modifier = modifier.tourTarget(TourStep.START).heightIn(min = 48.dp).shiftHousing().ignitionFace(accent, pressed.value),
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = accent),
         contentPadding = PaddingValues(horizontal = 44.dp),
@@ -100,8 +107,8 @@ internal fun IgnitionButton(model: EngineViewModel, modifier: Modifier) {
     }
 }
 
-private fun Modifier.ignitionFace(accent: Color) = drawWithCache {
-    val unit = 1.dp.toPx()
+private fun Modifier.ignitionFace(accent: Color, pressed: Boolean) = drawWithCache {
+    val unit = minOf(1.dp.toPx(), size.minDimension / 36f, size.width / 150f)
     val inset = 5 * unit
     val origin = Offset(inset, inset)
     val face = Size(size.width - 2 * inset, size.height - 2 * inset)
@@ -113,18 +120,23 @@ private fun Modifier.ignitionFace(accent: Color) = drawWithCache {
     val light = Brush.horizontalGradient(
         0f to accent.copy(.22f), .22f to Color.Transparent, .78f to Color.Transparent, 1f to accent.copy(.22f),
     )
-    onDrawBehind {
-        drawRoundRect(metal, origin, face, radius)
-        drawRoundRect(light, origin, face, radius)
-        drawRoundRect(accent, origin, face, radius, style = Stroke(unit))
-        // Die schrägen Balken greifen das M24-Logo auf.
-        for (i in 0..2) {
-            val x = (16 + 8 * i) * unit
-            val tint = accent.copy(1f - .32f * i)
-            for (start in listOf(x, size.width - x)) {
-                drawLine(tint, Offset(start - 3 * unit, center.y + 9 * unit),
-                    Offset(start + 3 * unit, center.y - 9 * unit), 4 * unit)
+    val travel = if (pressed) 1.5f * unit else 0f
+    onDrawWithContent {
+        translate(0f, travel) {
+            drawRoundRect(metal, origin, face, radius)
+            drawRoundRect(accent.copy(if (pressed) .32f else .15f), origin, face, radius, style = Stroke(4 * unit))
+            drawRoundRect(light, origin, face, radius)
+            drawRoundRect(accent, origin, face, radius, style = Stroke(unit))
+            // Die schrägen Balken greifen das M24-Logo auf.
+            for (i in 0..2) {
+                val x = (16 + 8 * i) * unit
+                val tint = accent.copy(1f - .32f * i)
+                for (start in listOf(x, size.width - x)) {
+                    drawLine(tint, Offset(start - 3 * unit, center.y + 9 * unit),
+                        Offset(start + 3 * unit, center.y - 9 * unit), 4 * unit)
+                }
             }
+            this@onDrawWithContent.drawContent()
         }
     }
 }
@@ -184,11 +196,15 @@ internal val Mist = Color(0xFFB5C1CF)
 @Composable
 internal fun FitText(
     text: String, size: Int, modifier: Modifier = Modifier, color: Color = Color.White, italic: Boolean = false,
+    glow: Boolean = false,
 ) {
     BasicText(
         text, modifier, maxLines = 1,
         style = androidx.compose.ui.text.TextStyle(
-            color = color, fontWeight = if (italic) FontWeight.Black else FontWeight.Bold,
+            shadow = if (glow) androidx.compose.ui.graphics.Shadow(
+                  color.copy(.82f), blurRadius = with(androidx.compose.ui.platform.LocalDensity.current) { 3.dp.toPx() }
+              ) else null,
+              color = color, fontWeight = if (italic) FontWeight.Black else FontWeight.Bold,
             fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
         ),
         autoSize = TextAutoSize.StepBased(minFontSize = 5.sp, maxFontSize = size.sp),

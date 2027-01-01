@@ -32,13 +32,14 @@ class TwoFingerShiftTest {
     private val powerKey = "power-${EngineProfile.ClassicV8.id}"
     private val manualBefore =
         if (prefs.contains("manualShift")) prefs.getBoolean("manualShift", false) else null
+    private val tourBefore = prefs.all["cockpitTourSeen"] as? Boolean
     private val profileBefore = prefs.getString("profile", null)
     private val powerBefore = if (prefs.contains(powerKey)) prefs.getFloat(powerKey, 0f) else null
 
     @Before
     fun launch() {
         // Ein schwacher Motor wäre für den 3. Gang zu langsam, der Abwürgeschutz schaltet dann zurück.
-        prefs.edit().remove(powerKey).commit()
+        prefs.edit().remove(powerKey).putBoolean("cockpitTourSeen", true).commit()
         // Der Motor kann schon aus einem früheren Test geladen sein.
         instrumentation.runOnMainSync {
             val model = (context.applicationContext as FakeMotorApplication).model
@@ -56,6 +57,7 @@ class TwoFingerShiftTest {
         find(text(R.string.engine_stop), 500)?.let { tap(it) }
         SystemClock.sleep(300) // Das Stoppen speichert noch.
         val edit = prefs.edit().putString("profile", profileBefore)
+        if (tourBefore == null) edit.remove("cockpitTourSeen") else edit.putBoolean("cockpitTourSeen", tourBefore)
         if (powerBefore == null) edit.remove(powerKey) else edit.putFloat(powerKey, powerBefore)
         if (manualBefore == null) edit.remove("manualShift") else edit.putBoolean("manualShift", manualBefore)
         edit.commit()
@@ -238,6 +240,13 @@ class TwoFingerShiftTest {
             assertTrue("$label zu klein: $bounds", bounds.width() >= minimum && bounds.height() >= minimum)
             label to bounds
         }
+        val bounds = targets.toMap()
+        val brake = bounds.getValue(text(R.string.pedal_brake))
+        val gas = bounds.getValue(text(R.string.pedal_gas))
+        assertTrue("Gas rechts von Bremse", brake.right <= gas.left)
+        for (shift in listOf(R.string.shift_up, R.string.shift_down)) {
+            assertTrue("Schaltwippe links", bounds.getValue(text(shift)).right <= brake.left)
+        }
         for ((index, target) in targets.withIndex()) {
             for (other in targets.drop(index + 1)) {
                 assertTrue("$target überlappt $other", !Rect.intersects(target.second, other.second))
@@ -260,8 +269,11 @@ class TwoFingerShiftTest {
             send(start, MotionEvent.ACTION_DOWN, point)
             try {
                 // Richtungswechsel ohne Pause decken extrapolierte Zwischenwerte auf.
-                for (value in listOf(0f, .5f, 1f, .25f, .75f, .5f)) {
-                    point.y = bottom - height * value
+                for ((position, value) in listOf(
+                    0f to 0f, .45f to .5f, .9f to 1f, .95f to 1f, 1f to 1f,
+                    .225f to .25f, .675f to .75f, .45f to .5f,
+                )) {
+                    point.y = bottom - height * position
                     send(start, MotionEvent.ACTION_MOVE, point)
                     instrumentation.waitForIdleSync()
                     val actual = if (gas) model.controls.pedal else model.controls.brake

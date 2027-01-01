@@ -62,12 +62,13 @@ fun Dashboard(model: EngineViewModel, modifier: Modifier) {
             )
         }
         if (radius < 85.dp && maxHeight >= 54.dp) {
+            val lens = remember { segmentLens() }
             Spacer(Modifier.align(Alignment.TopCenter).fillMaxWidth().fillMaxHeight(.32f).drawBehind {
                 val level = (model.status.rpm / limit).coerceIn(0f, 1f)
                 val step = size.width / 32
                 for (i in 0 until 32) {
                     val tint = if (i >= 29) Coral else Lime
-                    drawRect(if (i < level * 32) tint else Steel, Offset(i * step, 0f), Size(step * .83f, size.height))
+                    drawSegment(i * step, step, if (i < level * 32) tint else Steel, lens)
                 }
             })
         }
@@ -79,7 +80,7 @@ fun Dashboard(model: EngineViewModel, modifier: Modifier) {
             val cell = Modifier.weight(1f, false)
             if (driving) {
                 val gear by remember(model) { derivedStateOf { model.status.drive?.gear ?: model.controls.startingGear } }
-                FitText(stringResource(R.string.value_gear, gearLabel(gear)), 15, cell, Lime)
+                FitText(stringResource(R.string.value_gear, gearLabel(gear)), 15, cell.gearDisplay().padding(horizontal = 4.dp), Lime, glow = true)
                 if (radius < 85.dp) FitText(model.speedUnit.text(drive?.speed ?: 0f), 16, cell)
                 else FitText(stringResource(drive?.state?.label ?: R.string.engine_off), 13, cell, Mist)
             } else FitText(stringResource(R.string.value_load, percent(status.load)), 15, cell, Lime)
@@ -152,7 +153,7 @@ private fun RevScale(model: EngineViewModel, limit: Float) {
             val a = Math.toRadians(angle.toDouble())
             return hub + Offset(cos(a).toFloat(), sin(a).toFloat()) * (r * distance)
         }
-        val glow = Brush.radialGradient(listOf(Panel, Color.Transparent), hub, r)
+        val glow = Brush.radialGradient(listOf(Panel, Panel.copy(0f)), Offset(r, .71f * r), .62f * r)
         val ticks = thousands * 10
         val ends = List(ticks + 1) { point(start + sweep * it / ticks, .86f) }
         val starts = List(ticks + 1) {
@@ -161,7 +162,27 @@ private fun RevScale(model: EngineViewModel, limit: Float) {
         val labels = List(thousands + 1) { point(start + sweep * it / thousands, .66f) }
         val numbers = labels.indices.map { it.toString() }
         val ring = Stroke(r * .067f)
-        val rim = Stroke(r * .009f)
+        val rim = Stroke(r * .033f)
+        val chrome = Brush.linearGradient(listOf(Color(0xFF53606A), Color(0xFFE1EAF1),
+            Color(0xFF536270), Panel, Mist), Offset.Zero, Offset(1.7f * r, r))
+        val glass = Brush.radialGradient(listOf(Color.White.copy(.14f), Color.White.copy(0f)),
+            Offset(.59f * r, .14f * r), .96f * r)
+        val reflection = Path().apply {
+            moveTo(.14f * r, .85f * r)
+            cubicTo(.26f * r, -.05f * r, 1.49f * r, -.15f * r, 1.8f * r, .64f * r)
+            cubicTo(1.35f * r, .31f * r, .6f * r, .43f * r, .14f * r, .85f * r)
+            close()
+        }
+        val recess = Brush.radialGradient(0f to Color.Transparent, .82f to Color.Transparent,
+            .94f to Color.Black.copy(.64f), 1f to Color.Black, center = hub, radius = r)
+        val lens = Brush.radialGradient(listOf(Color.White.copy(.44f), Color.White.copy(0f)),
+            Offset.Zero, r * .021f)
+        val amber = Color(0xFFFFB23C)
+        fun halo(color: Color) = Brush.radialGradient(listOf(color.copy(.64f), color.copy(0f)),
+            Offset.Zero, r * .048f)
+        val greenGlow = halo(Lime)
+        val amberGlow = halo(amber)
+        val redGlow = halo(Coral)
         val bounds = Size(r * 1.84f, r * 1.84f)
         val origin = Offset(r * .08f, r * .08f)
         val needle = Path().apply {
@@ -171,12 +192,28 @@ private fun RevScale(model: EngineViewModel, limit: Float) {
             close()
         }
         // Das Zifferblatt nur bei Größen- oder Profilwechsel neu aufzeichnen.
+        val facet = Path().apply {
+            moveTo(r * 1.995f, r)
+            lineTo(r * 1.72f, r)
+            lineTo(r * 1.72f, r + r * .025f)
+            close()
+        }
         val dial = obtainGraphicsLayer()
         dial.record {
             drawRect(glow)
+            drawArc(recess, start, sweep, true, Offset.Zero, Size(2 * r, 2 * r))
+            drawArc(Ink, start, sweep, false, origin, bounds, style = Stroke(r * .104f))
             drawArc(Steel, start, sweep, false, origin, bounds, style = ring)
             drawArc(Coral, start + red, sweep - red, false, origin, bounds, style = ring)
-            drawArc(Mist, start, sweep, false, Offset(r * .018f, r * .018f), Size(1.964f * r, 1.964f * r), style = rim)
+            drawArc(chrome, start, sweep, false, Offset(r * .018f, r * .018f), Size(1.964f * r, 1.964f * r), style = rim)
+            // Concentric machining marks stay in the recorded dial layer.
+            val groove = Stroke(maxOf(.7f, r * .0016f))
+            for (i in 0..6) {
+                val inset = r * (.004f + i * .0045f)
+                val diameter = 2 * (r - inset)
+                val shade = if (i % 2 == 0) Color.Black.copy(.24f) else Color.White.copy(.21f)
+                drawArc(shade, start, sweep, false, Offset(inset, inset), Size(diameter, diameter), style = groove)
+            }
             for (i in ends.indices) {
                 val major = i % 10 == 0
                 val color = if (i * 100 >= limit) Coral else if (major) Color.White else Mist
@@ -191,6 +228,14 @@ private fun RevScale(model: EngineViewModel, limit: Float) {
             paint.color = Mist.toArgb()
             paint.textSize = r * .067f
             drawContext.canvas.nativeCanvas.drawText("× 1000", r, r * .44f, paint)
+            drawPath(reflection, glass)
+            for (i in 0..8) {
+                val pos = Offset(r * (.68f + i * .08f), r * .53f)
+                drawCircle(Color(0xFF687583), r * .031f, pos)
+                drawCircle(Ink, r * .027f, pos)
+                drawCircle(Steel, r * .022f, pos)
+                translate(pos.x - .005f * r, pos.y - .007f * r) { drawCircle(lens, r * .015f, Offset.Zero) }
+            }
         }
         onDrawBehind {
             drawLayer(dial)
@@ -198,11 +243,22 @@ private fun RevScale(model: EngineViewModel, limit: Float) {
             val angle = sweep * rpm / max
             drawArc(if (rpm >= limit * .94f) Coral else Lime, start, angle, false, origin, bounds, style = ring)
             for (i in 0..8) {
-                val lit = rpm >= limit * (.6f + i * .045f)
-                val color = when { !lit -> Steel; i >= 7 -> Coral; i >= 5 -> Color(0xFFFFB23C); else -> Lime }
-                drawCircle(color, r * .022f, Offset(r * (.68f + i * .08f), r * .53f))
+                if (rpm < limit * (.6f + i * .045f)) break
+                val color = when { i >= 7 -> Coral; i >= 5 -> amber; else -> Lime }
+                translate(r * (.68f + i * .08f), r * .53f) {
+                    drawCircle(when { i >= 7 -> redGlow; i >= 5 -> amberGlow; else -> greenGlow },
+                        r * .048f, Offset.Zero)
+                    drawCircle(color, r * .022f, Offset.Zero)
+                    translate(-.005f * r, -.007f * r) { drawCircle(lens, r * .015f, Offset.Zero) }
+                }
             }
-            rotate(start + angle, hub) { drawPath(needle, Color.White) }
+            translate(0f, r * .012f) {
+                rotate(start + angle, hub) { drawPath(needle, Color.Black.copy(.7f)) }
+            }
+            rotate(start + angle, hub) {
+                drawPath(needle, Color.White)
+                drawPath(facet, Color(0xFFA8B9C9))
+            }
         }
     })
 }

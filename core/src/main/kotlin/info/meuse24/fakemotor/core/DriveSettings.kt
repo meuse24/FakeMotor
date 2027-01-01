@@ -22,7 +22,7 @@ data class DriveSettings(
     /** Verzögerung in m/s², ab der es mehr als Rekuperation sein muss. */
     val brakeThreshold: Float = -1.5f,
     val sprintEnabled: Boolean = false,
-    val sprintLights: Boolean = false,
+    val sprintLights: Boolean = true,
     val speedUnit: SpeedUnit = SpeedUnit.KMH,
     val sprintTarget: Int = if (speedUnit == SpeedUnit.MPH) 100 else 150,
     val sensorErrors: SensorErrors = SensorErrors(),

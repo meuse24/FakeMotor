@@ -31,7 +31,7 @@ import info.meuse24.fakemotor.core.Scenario
 internal fun DriveScreen(model: EngineViewModel, modifier: Modifier, navigate: (Screen) -> Unit) {
     val controls = model.controls
     KeepScreenOn(controls.ignitionOn)
-    BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(modifier.fillMaxSize().cockpitFinish(), contentAlignment = Alignment.Center) {
         val wide = maxWidth > maxHeight && maxWidth >= 440.dp
         val roomy = maxHeight >= 665.dp
         val gap = when {
@@ -41,11 +41,12 @@ internal fun DriveScreen(model: EngineViewModel, modifier: Modifier, navigate: (
         }
         val driving = controls.mode == DriveMode.DRIVE
         val real = controls.mode == DriveMode.REAL
-        val pedals = @Composable { area: Modifier ->
+        val pedals = @Composable { space: Modifier ->
+            val area = space.tourTarget(TourStep.CONTROLS)
             if (controls.mode == DriveMode.MANUAL) {
                 DynoControls(model, area)
             } else if (real) RealDrivePanel(model, area)
-            else Pedals(model, area, showShift = true)
+            else Pedals(model, area, showShift = !wide)
         }
         // Auch im geteilten Fenster Platz für beide Schalttasten und die Zündung lassen.
         val minPedals = if (driving) 96.dp else 160.dp
@@ -62,9 +63,22 @@ internal fun DriveScreen(model: EngineViewModel, modifier: Modifier, navigate: (
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).height(minHeight)
         } else Modifier.fillMaxSize()
         if (wide) {
-            Row(layout.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            val selector = driving && controls.scenario == null
+            val compact = selector && maxWidth < 620.dp
+            val margin = if (compact) 6.dp else 12.dp
+            val spacing = if (compact) 6.dp else 12.dp
+            Row(layout.padding(horizontal = margin), horizontalArrangement = Arrangement.spacedBy(spacing)) {
+                if (selector) {
+                    val width = (this@BoxWithConstraints.maxWidth * .135f).coerceIn(56.dp, 112.dp)
+                    Column(Modifier.width(width).fillMaxHeight()) {
+                        Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
+                            M24Logo(Modifier.widthIn(max = 86.dp).fillMaxWidth(.9f))
+                        }
+                        GearSelector(model, Modifier.weight(1f).fillMaxWidth().padding(bottom = 4.dp))
+                    }
+                }
                 Column(Modifier.weight(1f)) {
-                    Header(model, navigate)
+                    Header(model, navigate, showLogo = !selector)
                     Dashboard(model, Modifier.weight(1f))
                     if (controls.sprintActive) SprintClock(model)
                     if (ignitionLeft) IgnitionButton(model, Modifier.fillMaxWidth().height(48.dp))
@@ -117,16 +131,16 @@ internal fun DriveScreen(model: EngineViewModel, modifier: Modifier, navigate: (
 }
 
 @Composable
-private fun Header(model: EngineViewModel, navigate: (Screen) -> Unit) {
+private fun Header(model: EngineViewModel, navigate: (Screen) -> Unit, showLogo: Boolean = true) {
     var open by remember { mutableStateOf(false) }
     BoxWithConstraints {
         // Wenig Platz oder große Schrift: Der Motorname geht vor.
         val textWidth = maxWidth / LocalDensity.current.fontScale
         val roomy = textWidth >= 330.dp
         Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-            M24Logo(Modifier.height(if (roomy) 28.dp else 18.dp))
-            Box(Modifier.weight(1f).padding(start = 10.dp)) {
-                Row(Modifier.fillMaxHeight().clickable(enabled = !model.sprintLocked) { open = true }, verticalAlignment = Alignment.CenterVertically) {
+            if (showLogo) M24Logo(Modifier.height(if (roomy) 28.dp else 18.dp))
+            Box(Modifier.weight(1f).padding(start = if (showLogo) 10.dp else 0.dp)) {
+                Row(Modifier.fillMaxHeight().tourTarget(TourStep.ENGINE).clickable(enabled = !model.sprintLocked) { open = true }, verticalAlignment = Alignment.CenterVertically) {
                     FitText(stringResource(model.controls.profile.label), 18, Modifier.weight(1f, false))
                     FitText(ps(model.controls.powerPs), 12, Modifier.padding(start = 7.dp).widthIn(max = 58.dp), Lime)
                     Icon(Icons.Default.ArrowDropDown, null)
@@ -166,7 +180,7 @@ private fun MainMenu(model: EngineViewModel, navigate: (Screen) -> Unit, compact
     val title = stringResource(R.string.main_menu)
     Box {
         Row(
-            Modifier.height(48.dp).widthIn(min = 48.dp, max = 112.dp)
+            Modifier.height(48.dp).widthIn(min = 48.dp, max = 112.dp).tourTarget(TourStep.MENU)
                 .clip(RoundedCornerShape(9.dp))
                 .clickable(role = Role.Button) { open = true }
                 .semantics { contentDescription = title; stateDescription = label }

@@ -84,6 +84,7 @@
     <string name="shift_manual">Manual</string>
     <string name="shift_up">Shift up</string>
     <string name="shift_down">Shift down</string>
+    <string name="splash_tagline">Engine sound · Live &amp; simulated</string>
     <string name="logo">M24 logo</string>
     <string name="skip">Skip</string>
 
@@ -93,7 +94,7 @@
     <string name="gps_searching">searching …</string>
     <string name="sensors_active">%1$s · Sensors active</string>
     <string name="recording_running">Recording, %1$s kB</string>
-    <string name="record_drives">Record route and sensors</string>
+    <string name="record_drives">Record GPS and sensors</string>
     <string name="recording_failed">Recording failed</string>
     <string name="grant_location">Allow precise location</string>
     <string name="grant_location_settings">Allow precise location in settings</string>
@@ -221,7 +222,20 @@
     <string name="chart_held">paused</string>
 
     <!-- Bildschirm „Info“ -->
-    <string name="info_intro">Artificial engine sound for your phone. Drives are simulated, or in “Live” the engine follows your own car. Only then does the app read your precise location and the sensors. If you have allowed approximate location, it is sent, rounded to about 1 km, to the weather service Open-Meteo at every engine start. Nothing else leaves the phone.</string>
+    <string name="info_homepage">FakeMotor website on GitHub Pages</string>
+    <string name="homepage_url">https://meuse24.github.io/FakeMotor/?lang=en</string>
+    <string name="info_intro">Engine sounds for your phone. Simulate a drive or let the engine respond to your car in “Live”.</string>
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy_location_title">Location and sensors</string>
+    <string name="privacy_location">Only “Live” uses precise location and motion sensors, even with the screen off. You can revoke location access in Android settings. Simulated drives will still work.</string>
+    <string name="privacy_weather_title">Outside temperature</string>
+    <string name="privacy_weather">With location access, the app requests the temperature from Open-Meteo at engine start in every mode. The service sees your IP address with every request. Before sending, the app rounds coordinates to one decimal place (roughly 10 km) and altitude, if available, to 50 m.</string>
+    <string name="privacy_obd_title">Optional OBD2 adapter</string>
+    <string name="privacy_obd">BLE scans run only on request. The Bluetooth address stays on your phone. The vehicle test processes the VIN locally and discards it. The report includes the adapter name and technical details. It excludes the VIN, Bluetooth address and location.</string>
+    <string name="privacy_drives_title">Recording drives</string>
+    <string name="privacy_drives">Recording is off by default. When enabled, the app stores your precise route, timestamps, device details, sensor readings and available OBD2 data on your phone. Delete drives under “Diagnostics → Recorded drives”.</string>
+    <string name="privacy_share_title">Before sharing</string>
+    <string name="privacy_share">The app never uploads drives or test reports automatically. By default, the Diagnostics ZIP uses relative times and excludes coordinates. Full also includes your route, timestamps and device details. Review your selection before sharing. Deleting a drive leaves shared copies intact.</string>
     <string name="info_features">What makes it special</string>
     <string name="feature_sound_title">Every ignition computed</string>
     <string name="feature_sound">No recordings played back: the sound is built in real time from every single ignition, with exhaust resonance, overrun gurgle, diesel knock and turbo whistle.</string>
@@ -267,18 +281,18 @@
     <string name="sensor_recorder_title">Trip recorder</string>
     <string name="sensor_recorder">If you switch it on, the app records all readings, plus magnetic field, air pressure and gravity where your phone measures them. Only when you share it does the selected app receive a copy of the data you choose.</string>
     <string name="guide_start_title">Setting off</string>
-    <string name="guide_start">Start the engine in the simulator. Select D in automatic or + in manual. On both the gas and brake pedals, the bottom edge of the metal plate gives 0 %, the middle 50 % and the top edge 100 %. Release the pedal to return to zero.</string>
+    <string name="guide_start">Start the engine in the simulator. Select D in automatic or + in manual. On both the gas and brake pedals, the bottom edge of the metal plate gives 0 %, the middle about 56 % and the top tenth 100 %. Release the pedal to return to zero.</string>
     <string name="guide_layout_title">Small windows</string>
-    <string name="guide_layout">In a short landscape window, look for the start button below the instruments on the left. If the bottom of the cockpit is out of view, swipe up on the instruments.</string>
+    <string name="guide_layout">The gear selector is on the left in both orientations. In landscape, the M24 logo sits above it. In a short landscape window, look for the start button below the instruments on the left. If the bottom of the cockpit is out of view, swipe up on the instruments.</string>
     <string name="guide_engine_title">Engine and power</string>
     <string name="guide_engine">Tap the engine name at the top left to switch engines. The workshop shows stock power in grey and your selection in green. The times compare two simulated automatic runs. Use “Use stock” and “Restore tune” to compare them. Preview plays a gear change.</string>
     <string name="guide_trip_title">Sit back</string>
     <string name="guide_trip">Under “Trip”, pick a ready-made drive instead of “Drive yourself”, for example city traffic or highway.</string>
     <string name="guide_shift_title">Shift yourself</string>
-    <string name="guide_shift">Select “Manual” next to “Drive yourself”. Hold the gas and use a second finger to tap + between the pedals to shift up or − to shift down. From first gear, tap − to return to neutral (N). Ready-made and real drives always shift automatically.</string>
+    <string name="guide_shift">Select “Manual” next to “Drive yourself”. Hold the gas and use a second finger to tap + on the left to shift up or − to shift down. From first gear, tap − to return to neutral (N). Ready-made and real drives always shift automatically.</string>
     <string name="guide_neutral_title">Neutral and dyno</string>
-    <string name="guide_neutral">When driving yourself, the automatic starts in N. Select D between the pedals to drive. Select N to coast. In neutral (N), you can rev the engine without moving. “Dyno” sets engine speed and load to fixed values.</string>
-    <string name="guide_sprint">Choose “🏁 Sprint” from the top-right menu. Before starting, tap the target speed to change it or use Setup → Sprint Challenge. Start the engine and rev in N. In Free start, press + to engage first gear and start the timer. Shift up before the rev limiter kicks in. At the finish, check your splits or tap “Again”. Tap × to return to the simulator with your previous gearbox setting.</string>
+    <string name="guide_neutral">When driving yourself, the automatic starts in N. Select D on the left to drive. Select N to coast. In neutral (N), you can rev the engine without moving. “Dyno” sets engine speed and load to fixed values.</string>
+    <string name="guide_sprint">Choose “🏁 Sprint” from the top-right menu. Before starting, tap the target speed to change it or use Setup → Sprint Challenge. Start the engine and rev in N. Starting lights are on by default. Tap “Start lights” and press + when all red lights go out. Your saved start mode is preserved. In Free start, press + to engage first gear and start the timer. Shift up before the rev limiter kicks in. At the finish, check your splits or tap “Again”. Tap × to return to the simulator with your previous gearbox setting.</string>
     <string name="guide_records_title">Beat your best time</string>
     <string name="guide_records">A minus sign means you are ahead, a plus means you are behind. Records and ghosts are separate for each engine, stage or custom power, target, unit and start type. Custom power at the factory value counts as stock. Tuning is locked during a sprint.</string>
     <string name="guide_real_title">Live in your own car</string>
@@ -289,7 +303,7 @@
     <string name="guide_road">With the engine running, you can turn off the screen in any mode. In Live, the engine also keeps running when you switch to navigation. “Stop engine” is also in the notification. The engine gets quieter for spoken directions and goes silent for calls.</string>
     <string name="guide_car">In Android Auto, FakeMotor appears among the media apps. First open “Live” on the phone once and allow precise location. Tapping an engine starts “Live”, pause stops it, next and previous change the engine. The sound comes from the car speakers.</string>
     <string name="guide_record_title">Record a drive</string>
-    <string name="guide_record">“Record route and sensors” saves the real drive, including the route driven, on the phone. OBD2 adds vehicle readings and response times. For Elroq, apply the vehicle test results first. It is off by default.</string>
+    <string name="guide_record">“Record GPS and sensors” saves the real drive, including the route driven, on the phone. OBD2 adds vehicle readings and response times. Run the OBD2 test first. It is off by default.</string>
     <string name="guide_sound_title">Adjust the sound</string>
     <string name="guide_sound" formatted="false">The ten sliders under “Setup → Sound” refine the sound of each stage. “All to 100 %” restores the sound of the selected setup.</string>
     <string name="guide_song_title">Theme and Sprint music</string>
@@ -364,7 +378,7 @@
     <string name="drives_retry">Try again</string>
     <string name="drives_loading">Loading drives…</string>
     <string name="drives_summary">Drives: %1$d · %2$s</string>
-    <string name="drives_empty">No recordings yet. In Live mode, enable “Record route and sensors” and start the engine.</string>
+    <string name="drives_empty">No recordings yet. In Live mode, enable “Record GPS and sensors” and start the engine.</string>
     <string name="drives_all">Select all</string>
     <string name="drives_clear">Clear selection</string>
     <string name="drives_selected">Selected: %1$d</string>

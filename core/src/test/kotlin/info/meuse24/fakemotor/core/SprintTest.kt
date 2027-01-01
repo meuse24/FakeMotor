@@ -5,7 +5,12 @@ import org.junit.Test
 
 class SprintTest {
     private val v8 = EngineProfile.ClassicV8
-    private val setup = DriveSettings(manualShift = true, sprintEnabled = true)
+    private val setup = DriveSettings(manualShift = true, sprintEnabled = true, sprintLights = false)
+
+    @Test fun newSprintUsesLightsByDefault() {
+        val settings = DriveSettings(manualShift = true, sprintEnabled = true)
+        assertTrue(EngineControls(settings = settings).sprintKey!!.lights)
+    }
 
     @Test fun fireworksFollowBurstsAndStopAfterOneRecord() {
         val rate = 48000

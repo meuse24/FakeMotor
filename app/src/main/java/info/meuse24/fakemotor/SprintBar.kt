@@ -20,7 +20,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import info.meuse24.fakemotor.core.*
 
 internal fun sprintTime(ticks: Int) = "%.2f s".format(ticks / 100.0)
@@ -56,12 +59,7 @@ internal fun SprintClock(model: EngineViewModel) {
                 FitText(sprintClass(key), 11, color = if (key.stock) Lime else Coral)
             }
             if (counting) {
-                Row(Modifier.weight(1.25f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    repeat(5) { index ->
-                        Box(Modifier.weight(1f).aspectRatio(1f)
-                            .background(if (index < race.lamps) Coral else Steel, CircleShape))
-                    }
-                }
+                SprintLights(race.lamps, Modifier.weight(1.25f).height(44.dp))
             } else {
                 Box(Modifier.weight(1.12f).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
                     FitText(sprintTime(race?.ticks ?: 0), 28, color = Lime, italic = true)
@@ -162,4 +160,34 @@ internal fun SprintActions(model: EngineViewModel) {
         }
     }
     if (details && result != null) SprintAnalysis(race, model.sprintBest) { details = false }
+}
+
+
+@Composable
+private fun SprintLights(lit: Int, modifier: Modifier) {
+    val rim = Brush.verticalGradient(listOf(Color(0xFF84909D), Color(0xFF222932), Color(0xFF48505A)))
+    val on = listOf(Color(0xFFFFB68C), Color(0xFFFF4131), Color(0xFFEC0019), Color(0xFF82000E))
+    val off = listOf(Color(0xFF343E49), Color(0xFF12171F))
+    Canvas(modifier.background(Color(0xFF080B10), RoundedCornerShape(12.dp))) {
+        val pitch = minOf(size.width / 5.2f, size.height * .85f)
+        val r = pitch * .37f
+        repeat(5) { index ->
+            val c = center + Offset((index - 2) * pitch, 0f)
+            val active = index < lit
+            drawCircle(rim, r * 1.21f, c)
+            drawCircle(Color.Black, r * 1.1f, c)
+            if (active) {
+                val glow = Brush.radialGradient(listOf(Color(0xFFFF2310), Color(0x00FF1000)), c, r * 1.85f)
+                drawCircle(glow, r * 1.85f, c)
+            }
+            drawCircle(Brush.radialGradient(if (active) on else off, c, r), r, c)
+            // Individual LED lenses stay visible even when the signal is dark.
+            val led = if (active) Color(0xAAFFF1CD) else Color(0x55202A33)
+            for (x in -2..2) for (y in -2..2) {
+                if (x*x + y*y <= 5) drawCircle(led, r * .094f, c + Offset(x * r * .34f, y * r * .34f))
+            }
+            drawCircle(Color.White.copy(alpha = if (active) .65f else .18f),
+                r * .14f, c - Offset(r * .36f, r * .45f))
+        }
+    }
 }

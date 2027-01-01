@@ -62,7 +62,7 @@ import kotlin.math.roundToInt
 import info.meuse24.fakemotor.core.sprintLimit
 
 @Composable
-fun SettingsScreen(model: EngineViewModel, openSound: () -> Unit) {
+fun SettingsScreen(model: EngineViewModel, openSound: () -> Unit, openTour: () -> Unit) {
     val settings = model.controls.settings
     val errors = settings.sensorErrors
     fun changeErrors(transform: (SensorErrors) -> SensorErrors) =
@@ -149,7 +149,7 @@ fun SettingsScreen(model: EngineViewModel, openSound: () -> Unit) {
             Setting(SettingIcon.OBD, stringResource(R.string.obd_section), when {
                 !model.obdConfig.enabled -> stringResource(R.string.setup_obd_off)
                 model.obd.status != R.string.obd_idle -> obdLabel(model)
-                model.obdConfig.elroq -> "Škoda Elroq"
+                model.obdConfig.elroq -> stringResource(R.string.obd_meb)
                 else -> stringResource(R.string.setup_obd_standard)
             }) { ObdSettings(model) }
         }
@@ -177,6 +177,11 @@ fun SettingsScreen(model: EngineViewModel, openSound: () -> Unit) {
                 ) { v -> changeErrors { it.copy(accelerationNoise = v) } }
             }
         }
+        val canLearn = !model.controls.ignitionOn && !model.belongsToCar
+        OutlinedButton(onClick = openTour, enabled = canLearn, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.tour_restart))
+        }
+        if (!canLearn) Text(stringResource(R.string.tour_stop), style = MaterialTheme.typography.bodySmall)
         ResetButton(model)
     }
 }

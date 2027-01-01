@@ -3,7 +3,18 @@ package info.meuse24.fakemotor.core
 import java.util.concurrent.CancellationException
 
 // Never retain the full VIN, even in a data class or the command trace.
-data class VehicleType(val manufacturerCode: String, val typeCode: String?, val year: Int?, val likelyElroq: Boolean)
+data class VehicleType(val manufacturerCode: String, val typeCode: String?, val year: Int?, val likelyElroq: Boolean) {
+    // Type codes can be shared by related models. Never use these hints to select signals.
+    val likelyModel: String? get() = when {
+        likelyElroq -> "Škoda Elroq"
+        manufacturerCode == "TMB" && typeCode == "NY" -> "Škoda Enyaq / Elroq"
+        manufacturerCode == "WVW" && typeCode == "E1" -> "VW ID.3"
+        manufacturerCode == "WVG" && typeCode == "E2" -> "VW ID.4 / ID.5"
+        manufacturerCode == "VSS" && typeCode == "K1" -> "CUPRA Born"
+        manufacturerCode == "WAU" && typeCode == "FZ" -> "Audi Q4 e-tron"
+        else -> null
+    }
+}
 data class ObdVehicle(val type: VehicleType?, val system: String?, val part: String?, val software: String?)
 
 internal enum class Identification(val command: String, val prefix: String) {
@@ -26,10 +37,10 @@ private val vinPattern = Regex("[A-HJ-NPR-Z0-9]{17}")
 internal fun vehicleType(vin: String): VehicleType? {
     if (!vinPattern.matches(vin) || vin.takeLast(4).any { !it.isDigit() }) return null
     val wmi = vin.take(3)
-    if (wmi != "TMB") return VehicleType(wmi, null, null, false)
+    if (wmi !in setOf("TMB", "WVW", "WVG", "WAU", "WA1", "VSS", "1V2")) return VehicleType(wmi, null, null, false)
     val type = vin.substring(6, 8)
     val year = "ABCDEFGHJKLMNPRSTVWXY123456789".indexOf(vin[9]).takeIf { it >= 0 }?.plus(2010)
-    return VehicleType(wmi, type, year, type == "NY" && vin[3] == 'N' && year != null && year >= 2025)
+    return VehicleType(wmi, type, year, wmi == "TMB" && type == "NY" && vin[3] == 'N' && year != null && year >= 2025)
 }
 
 fun ObdAdapter.identify(elroq: Boolean): ObdVehicle {

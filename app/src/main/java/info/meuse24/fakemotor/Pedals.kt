@@ -29,44 +29,55 @@ internal fun Pedals(model: EngineViewModel, modifier: Modifier, showShift: Boole
     val driving = controls.mode == DriveMode.DRIVE
     val automatic = driving && controls.scenario != null
     val drive = if (automatic) model.status.drive else null
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (driving) {
+    BoxWithConstraints(modifier) {
+        val width = (maxWidth * .28f).coerceIn(48.dp, 104.dp)
+        val gap = if (maxWidth < 300.dp) 6.dp else 12.dp
+        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+            if (driving && showShift && !automatic) {
+                GearSelector(model, Modifier.width(width).fillMaxHeight())
+            }
+            if (driving) {
+                Pedal(
+                    stringResource(R.string.pedal_brake), gas = false, if (automatic) drive?.brake ?: 0f else controls.brake, !automatic,
+                    Modifier.weight(1f).fillMaxHeight(),
+                ) { v -> model.change { if (it.brake == v) it else it.copy(brake = v) } }
+            }
+            // Ohne laufenden Motor bleibt das Gaspedal wirkungslos.
+            val on = controls.ignitionOn
             Pedal(
-                stringResource(R.string.pedal_brake), gas = false, if (automatic) drive?.brake ?: 0f else controls.brake, !automatic,
-                Modifier.weight(1f).fillMaxHeight(),
-            ) { v -> model.change { if (it.brake == v) it else it.copy(brake = v) } }
+                stringResource(R.string.pedal_gas), gas = true, if (automatic) drive?.pedal ?: 0f else controls.pedal, on && !automatic,
+                Modifier.weight(1f).fillMaxHeight().alpha(if (on) 1f else .45f),
+            ) { v -> model.change { if (it.pedal == v) it else it.copy(pedal = v) } }
         }
-        if (driving && showShift && controls.driveSettings.manualShift) {
-            val gear by remember(model) { derivedStateOf { model.status.drive?.gear ?: model.controls.startingGear } }
-            ShiftPaddles(gear, model::shift, Modifier.width(72.dp).fillMaxHeight())
-        }
-        if (driving && showShift && !automatic && !controls.driveSettings.manualShift) {
-            Column(Modifier.width(64.dp).fillMaxHeight().shiftHousing()) {
-                for (neutral in listOf(true, false)) {
-                    val selected = controls.settings.autoNeutral == neutral
-                    val label = stringResource(if (neutral) R.string.gear_neutral else R.string.gear_drive)
-                    Box(
-                        Modifier.weight(1f)
-                            .selectable(selected, role = Role.RadioButton) {
-                                model.changeSettings { it.copy(autoNeutral = neutral) }
-                            }.semantics { contentDescription = label }.shiftKey(neutral, if (selected) 1f else 0f),
-                        contentAlignment = Alignment.Center,
-                    ) { FitText(if (neutral) "N" else "D", 24, color = if (selected) Lime else Mist) }
-                }
+    }
+}
+
+@Composable
+internal fun GearSelector(model: EngineViewModel, modifier: Modifier) {
+    val controls = model.controls
+    if (controls.driveSettings.manualShift) {
+        val gear by remember(model) { derivedStateOf { model.status.drive?.gear ?: model.controls.startingGear } }
+        ShiftPaddles(gear, model::shift, modifier)
+    } else {
+        Column(modifier.shiftHousing()) {
+            for (neutral in listOf(true, false)) {
+                val selected = controls.settings.autoNeutral == neutral
+                val label = stringResource(if (neutral) R.string.gear_neutral else R.string.gear_drive)
+                Box(
+                    Modifier.weight(1f)
+                        .selectable(selected, role = Role.RadioButton) {
+                            model.changeSettings { it.copy(autoNeutral = neutral) }
+                        }.semantics { contentDescription = label }.shiftKey(neutral, if (selected) 1f else 0f),
+                    contentAlignment = Alignment.Center,
+                ) { FitText(if (neutral) "N" else "D", 24, color = if (selected) Lime else Mist) }
             }
         }
-        // Ohne laufenden Motor bleibt das Gaspedal wirkungslos.
-        val on = controls.ignitionOn
-        Pedal(
-            stringResource(R.string.pedal_gas), gas = true, if (automatic) drive?.pedal ?: 0f else controls.pedal, on && !automatic,
-            Modifier.weight(1f).fillMaxHeight().alpha(if (on) 1f else .45f),
-        ) { v -> model.change { if (it.pedal == v) it else it.copy(pedal = v) } }
     }
 }
 
 internal fun gearLabel(gear: Int) = if (gear == 0) "N" else gear.toString()
 
-/** Liegt zwischen Bremse und Gas: Ein Daumen hält das Gas, der andere schaltet. */
+/** Links schalten, rechts Gas geben. */
 @Composable
 private fun ShiftPaddles(gear: Int, onShift: (Int) -> Unit, modifier: Modifier) {
     BoxWithConstraints(modifier) {
@@ -74,7 +85,7 @@ private fun ShiftPaddles(gear: Int, onShift: (Int) -> Unit, modifier: Modifier) 
         Column(Modifier.fillMaxSize().shiftHousing(), horizontalAlignment = Alignment.CenterHorizontally) {
             ShiftPaddle("+", stringResource(R.string.shift_up), Modifier.weight(1f), upper = true) { onShift(1) }
             if (showGear) {
-                FitText(gearLabel(gear), 18, Modifier.heightIn(max = 26.dp), Lime)
+                FitText(gearLabel(gear), 18, Modifier.heightIn(max = 26.dp).gearDisplay().padding(horizontal = 6.dp), Lime, glow = true)
             }
             ShiftPaddle(if (gear == 1) "− N" else "−", stringResource(R.string.shift_down), Modifier.weight(1f), upper = false) {
                 onShift(-1)
@@ -120,7 +131,9 @@ private class PlateRange(areaHeight: Float, gas: Boolean) {
     val height = areaHeight * if (gas) .84f else .62f
     val top = bottom - height
 
-    fun pressure(y: Float) = if (height > 0f) ((bottom - y) / height).coerceIn(0f, 1f) else 0f
+    // Das obere Zehntel bleibt bei 100 %, damit der Daumen auf der Platte bleiben kann.
+    private val travel = height * .9f
+    fun pressure(y: Float) = if (travel > 0f) ((bottom - y) / travel).coerceIn(0f, 1f) else 0f
 }
 
 /** Je weiter oben der Finger liegt, desto stärker. Beim Loslassen geht das Pedal auf null. */
@@ -225,7 +238,11 @@ private fun MetalPlate(gas: Boolean, pedal: Float, accent: Color) {
         val step = height / 15
         val bar = Size(minOf(5.dp.toPx(), w * .045f), step * .62f)
         val barX = if (gas) w * .11f - bar.width else w * .89f
-        val edge = 1.dp.toPx()
+        val edge = minOf(1.dp.toPx(), slot.height * .18f)
+        val rubber = Brush.verticalGradient(listOf(Color.Black, Steel, Panel, Ink),
+            startY = 0f, endY = slot.height.coerceAtLeast(1f))
+        val bevel = Brush.linearGradient(listOf(Color.White.copy(.85f), Color.White.copy(.18f),
+            Ink.copy(.72f)), origin, origin + Offset(width, height))
         onDrawBehind {
             val value = pressure
             for (i in 0 until 15) {
@@ -238,12 +255,21 @@ private fun MetalPlate(gas: Boolean, pedal: Float, accent: Color) {
                 drawRoundRect(Ink, origin + Offset(0f, depth * 5), plate, radius)
                 drawRoundRect(Steel, origin + Offset(0f, depth * 3), plate, radius)
                 drawRoundRect(metal, origin, plate, radius)
-                drawRoundRect(Color.White.copy(.55f), origin, plate, radius, style = Stroke(edge))
+                drawRoundRect(bevel, origin, plate, radius, style = Stroke(edge * 2))
+                if (width > 24 * edge && edge > 0f) {
+                    for (i in 1..16) {
+                        val x = left + width * i / 17
+                        drawLine(Color.White.copy(.13f), Offset(x, top + radius.y),
+                            Offset(x, top + height - radius.y), edge * .45f)
+                    }
+                }
                 for (i in 0 until rows) {
                     val pos = origin + Offset(width * .16f, height * (.08f + (i + .5f) * .84f / rows) - slot.height / 2)
                     drawRoundRect(Color.White.copy(.5f), pos + Offset(0f, edge), slot, round)
-                    drawRoundRect(Ink, pos, slot, round)
-                    drawRoundRect(Panel, pos + Offset(0f, edge), slot.copy(height = slot.height * .6f), round)
+                    translate(pos.x, pos.y) {
+                        drawRoundRect(rubber, Offset.Zero, slot, round)
+                        drawRoundRect(Ink, Offset.Zero, slot, round, style = Stroke(edge))
+                    }
                 }
             }
         }
