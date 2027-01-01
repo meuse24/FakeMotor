@@ -82,7 +82,7 @@ internal fun IgnitionButton(model: EngineViewModel, modifier: Modifier) {
     val accent = if (running) Coral else Lime
     Button(
         onClick = { model.change { it.copy(ignitionOn = !it.ignitionOn, pedal = 0f, brake = 0f) } },
-        modifier = modifier.heightIn(min = 48.dp).shiftHousing().ignitionFace(accent),
+        modifier = modifier.tourTarget(TourStep.START).heightIn(min = 48.dp).shiftHousing().ignitionFace(accent),
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = accent),
         contentPadding = PaddingValues(horizontal = 44.dp),

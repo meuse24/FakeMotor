@@ -30,6 +30,11 @@ class EngineViewModel(private val application: Application) {
     private val phone = PhoneSensors(application)
     private val audio = EngineAudio(application, phone.inbox)
     private val store = SettingsStore(application)
+    fun needsCockpitTour() = store.needsCockpitTour()
+    fun finishCockpitTour() = store.finishCockpitTour()
+
+    // Only the most recent report, in memory. It survives closing Setup.
+    internal var lastObdReport by mutableStateOf<Pair<String, String>?>(null)
     val obd = ObdConnection(application, phone, scope)
     var obdConfig by mutableStateOf(store.loadObd())
         private set
@@ -37,9 +42,22 @@ class EngineViewModel(private val application: Application) {
         private set
 
     fun changeObd(config: ObdConfig) {
-        obdConfig = if (config.address != obdConfig.address || config.elroq != obdConfig.elroq) {
+        saveObdConfig(if (config.address != obdConfig.address || config.ble != obdConfig.ble || config.elroq != obdConfig.elroq) {
             config.copy(selected = emptyList(), pedalZero = 0f, pedalFull = 255f)
-        } else config
+        } else config)
+    }
+
+    /** Test results include a fresh calibration for the new profile and adapter. */
+    fun applyObdTest(address: String, ble: Boolean, trial: info.meuse24.fakemotor.core.ObdTrial) {
+        val tested = trial.liveConfig(address, ble) ?: return
+        store.recordAdapter(tested, checkNotNull(trial.benchmark).livePeriodMillis.toInt())
+        saveObdConfig(tested)
+    }
+
+    internal fun adapterHistory() = store.adapterHistory()
+
+    private fun saveObdConfig(config: ObdConfig) {
+        obdConfig = config
         store.saveObd(obdConfig)
         updatePhone()
     }
@@ -375,6 +393,8 @@ class EngineViewModel(private val application: Application) {
         selectProfile(default.profile)
         saveOutput(OutputChoice.SPEAKER)
         changeThemeSong(true)
+        store.clearAdapterHistory()
+        lastObdReport = null
         changeObd(ObdConfig())
         changeRecordDrives(false)
         changeSpeedUnit(SpeedUnit.KMH)

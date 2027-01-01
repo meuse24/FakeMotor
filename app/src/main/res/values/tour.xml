@@ -1,0 +1,18 @@
+<resources>
+    <string name="tour_restart">Start cockpit tour</string>
+    <string name="tour_stop">End the drive and stop the virtual engine first.</string>
+    <string name="tour_next">Next</string>
+    <string name="tour_done">Done</string>
+    <string name="tour_engine_title">Choose your sound</string>
+    <string name="tour_engine">Tap the engine name to switch engines. Fine-tune the sound under Setup → Sound.</string>
+    <string name="tour_start_title">Start the engine</string>
+    <string name="tour_start">This button starts the virtual engine. Tap again to stop it.</string>
+    <string name="tour_drive_title">Accelerate and brake</string>
+    <string name="tour_manual">Tap + for first gear. Accelerate on the right and brake on the left. Touch higher on a pedal for more power.</string>
+    <string name="tour_auto">Select D to drive. Accelerate on the right and brake on the left. Touch higher on a pedal for more power.</string>
+    <string name="tour_live">Live follows your drive using GPS and phone sensors. Set up while parked. Connect an optional OBD2 adapter in Setup.</string>
+    <string name="tour_dyno">Adjust the revs to hear how the engine sounds at different speeds, without driving.</string>
+    <string name="tour_trip">The virtual driver handles the pedals on a preset trip. Choose “Drive yourself” to take over.</string>
+    <string name="tour_sprint">Rev in neutral and shift up with +. Try to reach your target speed as quickly as you can.</string>
+    <string name="tour_menu">Switch between Simulator, Sprint, Live and Dyno here. Find OBD2 and replay this tour in Setup.</string>
+</resources>

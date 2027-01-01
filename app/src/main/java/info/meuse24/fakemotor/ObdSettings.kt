@@ -1,6 +1,8 @@
 package info.meuse24.fakemotor
 
 import android.Manifest
+import androidx.core.net.toUri
+import info.meuse24.fakemotor.core.ObdBus
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
@@ -26,7 +28,7 @@ import java.time.LocalDateTime
 import kotlin.math.roundToInt
 import info.meuse24.fakemotor.core.ObdSensor
 import info.meuse24.fakemotor.core.Obd
-import info.meuse24.fakemotor.core.ObdBenchmark
+import info.meuse24.fakemotor.core.ObdTrial
 import info.meuse24.fakemotor.core.ObdLog
 import info.meuse24.fakemotor.core.ObdResult
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -63,37 +65,119 @@ internal fun obdLabel(model: EngineViewModel): String {
 internal fun ObdSettings(model: EngineViewModel) {
     val context = LocalContext.current
     val config = model.obdConfig
+    val scope = rememberCoroutineScope()
+    var report by rememberSaveable { mutableStateOf("") }
+    var exportStatus by remember { mutableIntStateOf(0) }
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        if (uri != null) scope.launch {
+            exportStatus = try {
+                withContext(Dispatchers.IO) {
+                    checkNotNull(context.contentResolver.openOutputStream(uri)).bufferedWriter().use { it.write(report) }
+                }
+                R.string.obd_saved
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                R.string.obd_export_failed
+            }
+        }
+    }
+    var running by remember { mutableStateOf(false) }
+    var mode by rememberSaveable { mutableIntStateOf(0) }
+    var extended by rememberSaveable { mutableStateOf(false) }
+    var address by rememberSaveable { mutableStateOf("") }
+    var ble by rememberSaveable { mutableStateOf(false) }
     var devices by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
     var denied by remember { mutableStateOf(false) }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
-        denied = !allowed
-        if (allowed) devices = context.obdDevices()
-    }
-    fun choose() {
-        denied = false
-        if (Build.VERSION.SDK_INT >= 31 && !context.canConnectObd()) {
-            permission.launch(Manifest.permission.BLUETOOTH_CONNECT)
-        } else devices = context.obdDevices()
-    }
+    var changeDevice by rememberSaveable { mutableStateOf(false) }
+    var enableOnly by rememberSaveable { mutableStateOf(false) }
+    val results = remember { mutableStateListOf<ObdResult>() }
+    var outcome by remember { mutableStateOf<ObdTrial?>(null) }
+    var log by remember { mutableStateOf<ObdLog?>(null) }
+    var time by remember { mutableStateOf(LocalDateTime.now()) }
+    val current = log
+    val benchmark = outcome?.benchmark
+    val selected = outcome?.accepted.orEmpty()
+    val idle = model.obd.status == R.string.obd_idle
 
-    SwitchRow(stringResource(R.string.obd_switch), config.enabled) { on ->
-        if (on && (config.address.isEmpty() || !context.canConnectObd())) choose()
-        else model.changeObd(config.copy(enabled = on))
+    fun start(device: String, lowEnergy: Boolean) {
+        ble = lowEnergy
+        address = device
+        exportStatus = 0
+        results.clear()
+        outcome = null
+        time = LocalDateTime.now()
+        log = ObdLog(SystemClock::elapsedRealtime)
+        running = true
     }
-    if (denied) Text(stringResource(R.string.obd_permission))
-    if (config.enabled) {
-        Text(stringResource(R.string.obd_hint), style = MaterialTheme.typography.bodySmall)
-        OutlinedButton(onClick = ::choose, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.obd_adapter, config.address.takeLast(5)))
+    fun ready() {
+        if (config.address.isEmpty() || changeDevice) devices = context.obdDevices()
+        else if (enableOnly) model.changeObd(config.copy(enabled = true))
+        else start(config.address, config.ble)
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        denied = !context.canConnectObd()
+        if (!denied) ready()
+    }
+    fun initiate(change: Boolean = false, enable: Boolean = false) {
+        changeDevice = change
+        enableOnly = enable
+        denied = false
+        if (Build.VERSION.SDK_INT >= 31 && (change || config.address.isEmpty())) {
+            permission.launch(arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN))
+        } else if (Build.VERSION.SDK_INT >= 31 && !context.canConnectObd()) {
+            permission.launch(arrayOf(Manifest.permission.BLUETOOTH_CONNECT))
+        } else ready()
+    }
+    if (running && current != null) LaunchedEffect(current) {
+        try {
+            val meb = when (mode) { 1 -> true; 2 -> false; else -> null }
+            val trial = model.obd.test(address, ble, meb, current, extended) {
+                if (log === current) results.add(it)
+            }
+            if (log === current && !current.cancelled && current.stage == ObdStage.DONE) {
+                outcome = trial
+                model.applyObdTest(address, ble, trial)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (current.error == null) current.error = e.javaClass.simpleName
+        } finally {
+            if (log === current) {
+                if (!current.cancelled && (outcome != null || current.error != null)) {
+                    val trial = outcome
+                    val tested = trial?.liveConfig(address, ble) ?: ObdConfig(address, trial?.meb ?: current.testingMeb, ble = ble)
+                    model.lastObdReport = obdReportName(time) to context.obdReport(tested, time, current, results, trial?.benchmark)
+                }
+                running = false
+            }
         }
-        ChoiceRow(listOf(false, true), config.elroq, { model.changeObd(config.copy(elroq = it)) }) {
-            Text(if (it) "Škoda Elroq" else "OBD2")
+    }
+    if (!running && config.address.isNotEmpty()) {
+        SwitchRow(stringResource(R.string.obd_switch) + " · " + config.transport, config.enabled) { on ->
+            if (on) initiate(enable = true) else model.changeObd(config.copy(enabled = false))
         }
-        Text(stringResource(if (config.elroq) R.string.obd_elroq else R.string.obd_standard),
-            style = MaterialTheme.typography.bodySmall)
-        if (model.obd.status == R.string.obd_idle) {
-            key(config.address, config.elroq) { ObdTestPanel(model, config) }
-        } else Text(stringResource(R.string.obd_stop_live), style = MaterialTheme.typography.bodySmall)
+    }
+    if (!idle && !running) Text(stringResource(R.string.obd_stop_live))
+    if (denied) {
+        Text(stringResource(R.string.obd_permission))
+        TextButton(onClick = {
+            context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                "package:${context.packageName}".toUri()))
+        }) { Text(stringResource(R.string.obd_settings)) }
+    }
+    @Composable fun ProfileOptions() {
+        Text(stringResource(R.string.obd_diag_intro), style = MaterialTheme.typography.bodySmall)
+        ChoiceRow(listOf(0, 1, 2), mode, { mode = it }, showCheck = false) {
+            Text(listOf("Auto", "MEB", "OBD2")[it])
+        }
+        if (mode == 1) Text(stringResource(R.string.obd_meb_hint), style = MaterialTheme.typography.bodySmall)
+        if (mode == 2) Text(stringResource(R.string.obd_standard), style = MaterialTheme.typography.bodySmall)
+        else {
+            SwitchRow(stringResource(R.string.obd_probe_extended), extended) { extended = it }
+            if (extended) Text(stringResource(R.string.obd_probe_extra_hint), style = MaterialTheme.typography.bodySmall)
+        }
     }
     devices?.let { paired ->
         AlertDialog(
@@ -102,12 +186,17 @@ internal fun ObdSettings(model: EngineViewModel) {
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(stringResource(R.string.obd_pair))
-                    paired.forEach { (address, name) ->
-                        TextButton(onClick = {
-                            model.changeObd(config.copy(address = address, enabled = true))
-                            devices = null
-                        }) { Text("$name · ${address.takeLast(5)}") }
+                    var advanced by remember { mutableStateOf(false) }
+                    SwitchRow(stringResource(R.string.obd_advanced), advanced) { advanced = it }
+                    if (advanced) ProfileOptions()
+                    val history = remember(config) { model.adapterHistory() }
+                    AdapterPicker(paired, config, history) { device, lowEnergy ->
+                        devices = null
+                        start(device, lowEnergy)
                     }
+                    TextButton(onClick = {
+                        context.startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS))
+                    }) { Text(stringResource(R.string.obd_bluetooth)) }
                 }
             },
             confirmButton = {
@@ -115,6 +204,147 @@ internal fun ObdSettings(model: EngineViewModel) {
             },
             dismissButton = { TextButton(onClick = { devices = null }) { Text(stringResource(android.R.string.cancel)) } },
         )
+    }
+
+    var details by remember(current) { mutableStateOf(false) }
+    var options by rememberSaveable { mutableStateOf(false) }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.obd_park), style = MaterialTheme.typography.bodyMedium)
+            if (config.address.isEmpty()) Text(stringResource(R.string.obd_discovery), style = MaterialTheme.typography.bodySmall)
+            Button(enabled = idle || running, onClick = {
+                if (running) {
+                    log?.cancelled = true
+                    running = false
+                } else initiate()
+            }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(when {
+                    running -> android.R.string.cancel
+                    config.address.isEmpty() -> R.string.obd_test
+                    else -> R.string.obd_retest
+                }))
+            }
+            if (running && current != null) {
+                val progress by produceState(current.stage to 0, current) {
+                    while (true) {
+                        value = current.stage to current.probes().size
+                        delay(200)
+                    }
+                }
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (progress.first >= ObdStage.IDENTIFY) {
+                    Text(if (current.testingMeb) stringResource(R.string.obd_meb) else "OBD2")
+                }
+                Text(when (progress.first) {
+                    ObdStage.IDENTIFY -> stringResource(R.string.obd_diag_identify)
+                    ObdStage.QUERIES -> {
+                        val count = results.count { (it.request.bus != ObdBus.AUTO) == current.testingMeb }
+                        stringResource(R.string.obd_diag_query, count, Obd.testRequests(current.testingMeb).size)
+                    }
+                    ObdStage.BENCHMARK -> stringResource(R.string.obd_measuring)
+                    ObdStage.EXTRA -> stringResource(R.string.obd_probe_extra_running) + " ${progress.second}/${MebSignal.entries.size}"
+                    ObdStage.DONE -> stringResource(R.string.obd_diag_result)
+                    else -> stringResource(R.string.obd_diag_connect)
+                }, style = MaterialTheme.typography.bodyMedium)
+                if (progress.first.ordinal > ObdStage.IDENTIFY.ordinal) current.vehicle?.let { VehicleCard(it) }
+            }
+        }
+    }
+    if (!running && current != null) {
+        val trial = outcome
+        val tested = trial?.liveConfig(address, ble) ?: ObdConfig(address, trial?.meb ?: current.testingMeb, ble = ble)
+        val findings = current.findings(trial?.results ?: results, benchmark)
+        OutlinedCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(tested.transport + " · " + context.testSummary(trial, current), style = MaterialTheme.typography.titleMedium)
+                if (current.error?.contains("Unsupported BLE serial service") == true) {
+                    Text(stringResource(R.string.ble_unsupported))
+                } else if (!current.cancelled && (trial == null || results.none { it.value != null })) {
+                    findings.firstOrNull()?.let { Text(stringResource(it.text())) }
+                }
+                current.vehicle?.takeIf { it.type != null }?.let { Text(context.vehicleLines(it).take(2).joinToString(" · ")) }
+                benchmark?.let { Text(context.testRating(it), color = MaterialTheme.colorScheme.primary) }
+            }
+        }
+    }
+    val last = model.lastObdReport
+    OutlinedButton(enabled = last != null && !running, onClick = {
+        if (last != null) scope.launch {
+            exportStatus = try {
+                context.startActivity(Intent.createChooser(context.shareObdReport(last.first, last.second), null))
+                0
+            } catch (_: IOException) {
+                R.string.obd_export_failed
+            } catch (_: ActivityNotFoundException) {
+                R.string.obd_export_failed
+            }
+        }
+    }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.obd_share)) }
+    if (exportStatus != 0) Text(stringResource(exportStatus))
+    if (running || !idle) return
+    if (last != null) {
+        Text(last.first, style = MaterialTheme.typography.bodySmall)
+        TextButton(onClick = { details = !details }) {
+            Text(stringResource(if (details) R.string.obd_diag_hide else R.string.obd_show_report))
+        }
+        if (details) {
+            OutlinedButton(onClick = {
+                report = last.second
+                export.launch(last.first)
+            }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.obd_export)) }
+            if (current == null || current.cancelled) Text(last.second, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+    if (details && current != null && !current.cancelled) {
+        current.vehicle?.let { VehicleCard(it) }
+        current.findings(outcome?.results ?: results, benchmark).forEach { Text("• " + stringResource(it.text())) }
+        if (current.probes().isNotEmpty()) Text(context.probeSummary(current))
+        benchmark?.let { b ->
+            Text(stringResource(R.string.obd_benchmark, b.seconds))
+            if (b.lost) Text(stringResource(R.string.obd_benchmark_lost))
+            for (t in b.timings) {
+                val name = stringResource(if (t.request.sensor == ObdSensor.SPEED) R.string.obd_speed else R.string.obd_accelerator)
+                Text(stringResource(R.string.obd_timing, name, t.meanMillis, t.maxMillis, b.rate(t), t.count - t.valid, t.count),
+                    style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        for (result in results) {
+            val request = result.request
+            val label = stringResource(when (request.sensor) {
+                ObdSensor.SPEED -> R.string.obd_speed
+                ObdSensor.PEDAL -> R.string.obd_accelerator
+            })
+            val value = context.obdValue(request.sensor, result.value)
+            Text((if (request in selected) "✓ " else "") + "$label · $value")
+            Text("${request.bus.header} · ${request.command} · ${result.millis} ms · ${result.raw}",
+                style = MaterialTheme.typography.bodySmall)
+        }
+    }
+    if (config.address.isEmpty()) return
+    TextButton(onClick = { options = !options }) {
+        Text(stringResource(R.string.obd_options, config.transport, config.address.takeLast(5)))
+    }
+    if (options) {
+        ProfileOptions()
+        OutlinedButton(onClick = { initiate(change = true) }) {
+            Text(stringResource(R.string.obd_adapter))
+        }
+    }
+    if (config.enabled && !model.phoneStatus.permitted) {
+        val location = rememberLocationRequest(model, precise = true)
+        Text(stringResource(R.string.obd_hint), style = MaterialTheme.typography.bodySmall)
+        OutlinedButton(onClick = location.ask, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(if (location.refused) R.string.grant_location_settings else R.string.grant_location))
+        }
+    }
+    if (options && config.selected.isNotEmpty()) {
+        HorizontalDivider()
+        Text(stringResource(R.string.obd_diag_active), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.obd_using, config.selected.joinToString { it.command }))
+        TextButton(enabled = !running, onClick = { model.changeObd(config.copy(selected = emptyList(), pedalZero = 0f, pedalFull = 255f)) }) {
+            Text(stringResource(R.string.obd_default))
+        }
+        if (config.enabled && config.pedalRequest != null) PedalCalibration(model, config, enabled = true)
     }
 }
 
@@ -147,182 +377,6 @@ private fun PedalCalibration(model: EngineViewModel, config: ObdConfig, enabled:
     }
     if (measuring) Text(value?.let { stringResource(R.string.obd_full_now, it) } ?: stringResource(R.string.obd_full_connecting))
     if (message != 0) Text(stringResource(message))
-}
-
-@Composable
-private fun ObdTestPanel(model: EngineViewModel, config: ObdConfig) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var report by rememberSaveable { mutableStateOf("") }
-    var exportStatus by remember { mutableIntStateOf(0) }
-    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
-        if (uri != null) scope.launch {
-            exportStatus = try {
-                withContext(Dispatchers.IO) {
-                    checkNotNull(context.contentResolver.openOutputStream(uri)).bufferedWriter().use { it.write(report) }
-                }
-                R.string.obd_saved
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                R.string.obd_export_failed
-            }
-        }
-    }
-    var running by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
-    val results = remember { mutableStateListOf<ObdResult>() }
-    var benchmark by remember { mutableStateOf<ObdBenchmark?>(null) }
-    var log by remember { mutableStateOf<ObdLog?>(null) }
-    var time by remember { mutableStateOf(LocalDateTime.now()) }
-    var extended by remember { mutableStateOf(config.elroq) }
-    val current = log
-    if (running && current != null) LaunchedEffect(current) {
-        try {
-            model.obd.test(config, current, extended, { if (log === current) results.add(it) }, { if (log === current) benchmark = it })
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            failed = true
-        } finally {
-            // Nach Abbruch und sofortigem Neustart läuft schon der nächste Test.
-            if (log === current) running = false
-        }
-    }
-    var details by remember(current) { mutableStateOf(false) }
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.obd_diag_title), style = MaterialTheme.typography.titleLarge)
-            Text(stringResource(R.string.obd_park), style = MaterialTheme.typography.bodyMedium)
-            Text(stringResource(R.string.obd_diag_intro), style = MaterialTheme.typography.bodySmall)
-            if (config.elroq) {
-                androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Checkbox(checked = extended, onCheckedChange = { extended = it }, enabled = !running)
-                    Text(stringResource(R.string.obd_probe_extended))
-                }
-                if (extended) Text(stringResource(R.string.obd_probe_extra_hint), style = MaterialTheme.typography.bodySmall)
-            }
-            Button(onClick = {
-                if (!running) {
-                    exportStatus = 0
-                    results.clear()
-                    benchmark = null
-                    failed = false
-                    time = LocalDateTime.now()
-                    log = ObdLog(SystemClock::elapsedRealtime)
-                } else log?.cancelled = true
-                running = !running
-            }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(if (running) android.R.string.cancel else R.string.obd_test))
-            }
-            if (running && current != null) {
-                val progress by produceState(current.stage to 0, current) {
-                    while (true) {
-                        value = current.stage to current.probes().size
-                        delay(200)
-                    }
-                }
-                LinearProgressIndicator(Modifier.fillMaxWidth())
-                Text(when (progress.first) {
-                    ObdStage.IDENTIFY -> stringResource(R.string.obd_diag_identify)
-                    ObdStage.QUERIES -> stringResource(R.string.obd_diag_query, results.size, Obd.testRequests(config.elroq).size)
-                    ObdStage.BENCHMARK -> stringResource(R.string.obd_measuring)
-                    ObdStage.EXTRA -> stringResource(R.string.obd_probe_extra_running) + " ${progress.second}/${MebSignal.entries.size}"
-                    ObdStage.DONE -> stringResource(R.string.obd_diag_result)
-                    else -> stringResource(R.string.obd_diag_connect)
-                }, style = MaterialTheme.typography.bodyMedium)
-                if (progress.first.ordinal > ObdStage.IDENTIFY.ordinal) current.vehicle?.let { VehicleCard(it) }
-            }
-        }
-    }
-    if (failed) Text(stringResource(R.string.obd_test_failed))
-    val selected = Obd.select(config.elroq, results.filter { it.value != null }.map { it.request })
-    if (!running && current != null) {
-        current.vehicle?.let { VehicleCard(it) }
-        Text(stringResource(R.string.obd_diag_result), style = MaterialTheme.typography.titleMedium)
-        for (request in selected) {
-            val value = results.first { it.request == request }.value
-            val label = if (request.sensor == ObdSensor.SPEED) R.string.obd_speed else R.string.obd_accelerator
-            Text(stringResource(label) + " · " + context.obdValue(request.sensor, value), style = MaterialTheme.typography.titleSmall)
-        }
-        benchmark?.takeIf { b -> !b.lost && b.timings.any { it.count > 0 } }?.let {
-            Text(stringResource(R.string.obd_diag_period, it.livePeriodMillis), color = MaterialTheme.colorScheme.primary)
-        }
-        val probes = current.probes()
-        if (probes.isNotEmpty()) {
-            Text(stringResource(R.string.obd_diag_extra, probes.values.count { it }, probes.size))
-        }
-        for (finding in current.findings(results, benchmark)) {
-            Text("• " + stringResource(finding.text()), style = MaterialTheme.typography.bodyMedium)
-        }
-        if (!failed && !current.cancelled && current.stage == ObdStage.DONE && results.size == Obd.testRequests(config.elroq).size && selected.isNotEmpty()) {
-            val zero = results.firstOrNull { it.request in selected && it.request.absolutePedal }?.value ?: 0f
-            Button(onClick = {
-                val samePedal = selected.firstOrNull { it.sensor == ObdSensor.PEDAL } == config.pedalRequest
-                model.changeObd(config.copy(selected = selected, pedalZero = zero, pedalFull = if (samePedal) config.pedalFull else 255f))
-             },
-                modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.obd_apply)) }
-        }
-        OutlinedButton(onClick = {
-            val text = context.obdReport(config, time, current, results, benchmark)
-            scope.launch {
-                exportStatus = try {
-                    context.startActivity(Intent.createChooser(context.shareObdReport(obdReportName(time), text), null))
-                    0
-                } catch (_: IOException) {
-                    R.string.obd_export_failed
-                } catch (_: ActivityNotFoundException) {
-                    R.string.obd_export_failed
-                }
-            }
-        }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.obd_share)) }
-        OutlinedButton(onClick = {
-            report = context.obdReport(config, time, current, results, benchmark)
-            export.launch(obdReportName(time))
-        }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.obd_export)) }
-        if (exportStatus != 0) Text(stringResource(exportStatus))
-    }
-    if (!running && current != null && results.isNotEmpty()) {
-        if (current.probes().isNotEmpty()) {
-            OutlinedCard(Modifier.fillMaxWidth()) {
-                Text(context.probeSummary(current), Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-        TextButton(onClick = { details = !details }) {
-            Text(if (details) stringResource(R.string.obd_diag_hide) else stringResource(R.string.obd_diag_details, results.size))
-        }
-    }
-    if (details && !running) {
-        benchmark?.let { b ->
-            Text(stringResource(R.string.obd_benchmark, b.seconds))
-            if (b.lost) Text(stringResource(R.string.obd_benchmark_lost))
-            for (t in b.timings) {
-                val name = stringResource(if (t.request.sensor == ObdSensor.SPEED) R.string.obd_speed else R.string.obd_accelerator)
-                Text(stringResource(R.string.obd_timing, name, t.meanMillis, t.maxMillis, b.rate(t), t.count - t.valid, t.count),
-                    style = MaterialTheme.typography.bodySmall)
-            }
-        }
-        for (result in results) {
-            val request = result.request
-            val label = stringResource(when (request.sensor) {
-                ObdSensor.SPEED -> R.string.obd_speed
-                ObdSensor.PEDAL -> R.string.obd_accelerator
-            })
-            val value = context.obdValue(request.sensor, result.value)
-            Text((if (request in selected) "✓ " else "") + "$label · $value")
-            Text("${request.bus.header} · ${request.command} · ${result.millis} ms · ${result.raw}",
-                style = MaterialTheme.typography.bodySmall)
-        }
-    }
-    if (config.selected.isNotEmpty()) {
-        HorizontalDivider()
-        Text(stringResource(R.string.obd_diag_active), style = MaterialTheme.typography.titleSmall)
-        Text(stringResource(R.string.obd_using, config.selected.joinToString { it.command }))
-        TextButton(enabled = !running, onClick = { model.changeObd(config.copy(selected = emptyList(), pedalZero = 0f, pedalFull = 255f)) }) {
-            Text(stringResource(R.string.obd_default))
-        }
-        if (config.pedalRequest != null) PedalCalibration(model, config, enabled = !running)
-    }
 }
 
 @Composable

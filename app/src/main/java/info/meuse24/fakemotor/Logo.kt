@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -97,7 +98,14 @@ internal fun SplashScreen(onDone: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        M24Logo(Modifier.widthIn(max = 300.dp).fillMaxWidth(.75f)) { progress.value }
-        FitText("FAKEMOTOR", 24, color = Mist, italic = true)
+        M24Logo(Modifier.weight(1f, fill = false).widthIn(max = 300.dp).fillMaxWidth(.75f)) { progress.value }
+        Column(
+            Modifier.padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            FitText("FAKEMOTOR", 24, color = Mist, italic = true)
+            FitText(stringResource(R.string.splash_tagline), 16, color = Lime)
+        }
     }
 }

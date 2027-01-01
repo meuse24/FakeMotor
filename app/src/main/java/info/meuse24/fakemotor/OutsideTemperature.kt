@@ -40,9 +40,9 @@ object OutsideTemperature {
         }
     }
 
-    /** Der Ort geht nur auf etwa 1 km gerundet hinaus; die Höhe hält das Ergebnis im Gebirge richtig. */
+    /** Der Ort geht nur auf 0,1° (etwa 10 km) gerundet hinaus; die Höhe hält das Ergebnis im Gebirge richtig. */
     private fun url(position: Position): String {
-        val place = "latitude=%.2f&longitude=%.2f".format(Locale.ROOT, position.latitude, position.longitude)
+        val place = "latitude=%.1f&longitude=%.1f".format(Locale.ROOT, position.latitude, position.longitude)
         val elevation = position.altitude?.let { "&elevation=${(it / 50).roundToInt() * 50}" }.orEmpty()
         return "https://api.open-meteo.com/v1/forecast?$place$elevation&current=temperature_2m"
     }

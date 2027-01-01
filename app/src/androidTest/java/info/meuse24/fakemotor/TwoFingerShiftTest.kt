@@ -32,13 +32,14 @@ class TwoFingerShiftTest {
     private val powerKey = "power-${EngineProfile.ClassicV8.id}"
     private val manualBefore =
         if (prefs.contains("manualShift")) prefs.getBoolean("manualShift", false) else null
+    private val tourBefore = prefs.all["cockpitTourSeen"] as? Boolean
     private val profileBefore = prefs.getString("profile", null)
     private val powerBefore = if (prefs.contains(powerKey)) prefs.getFloat(powerKey, 0f) else null
 
     @Before
     fun launch() {
         // Ein schwacher Motor wäre für den 3. Gang zu langsam, der Abwürgeschutz schaltet dann zurück.
-        prefs.edit().remove(powerKey).commit()
+        prefs.edit().remove(powerKey).putBoolean("cockpitTourSeen", true).commit()
         // Der Motor kann schon aus einem früheren Test geladen sein.
         instrumentation.runOnMainSync {
             val model = (context.applicationContext as FakeMotorApplication).model
@@ -56,6 +57,7 @@ class TwoFingerShiftTest {
         find(text(R.string.engine_stop), 500)?.let { tap(it) }
         SystemClock.sleep(300) // Das Stoppen speichert noch.
         val edit = prefs.edit().putString("profile", profileBefore)
+        if (tourBefore == null) edit.remove("cockpitTourSeen") else edit.putBoolean("cockpitTourSeen", tourBefore)
         if (powerBefore == null) edit.remove(powerKey) else edit.putFloat(powerKey, powerBefore)
         if (manualBefore == null) edit.remove("manualShift") else edit.putBoolean("manualShift", manualBefore)
         edit.commit()

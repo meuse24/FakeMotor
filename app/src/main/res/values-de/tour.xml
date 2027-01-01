@@ -1,0 +1,18 @@
+<resources>
+    <string name="tour_restart">Lernmodus starten</string>
+    <string name="tour_stop">Beende zuerst die Fahrt und schalte den virtuellen Motor aus.</string>
+    <string name="tour_next">Weiter</string>
+    <string name="tour_done">Fertig</string>
+    <string name="tour_engine_title">Wähle deinen Sound</string>
+    <string name="tour_engine">Tippe auf den Motornamen, um den Motor zu wechseln. Unter Setup → Klang passt du seinen Sound an.</string>
+    <string name="tour_start_title">Motor starten</string>
+    <string name="tour_start">Diese Taste startet den virtuellen Motor. Tippe erneut, um ihn auszuschalten.</string>
+    <string name="tour_drive_title">Gas geben und bremsen</string>
+    <string name="tour_manual">Mit + legst du den ersten Gang ein. Rechts gibst du Gas, links bremst du. Je höher du das Pedal berührst, desto stärker wirkt es.</string>
+    <string name="tour_auto">Wähle D zum Losfahren. Rechts gibst du Gas, links bremst du. Je höher du das Pedal berührst, desto stärker wirkt es.</string>
+    <string name="tour_live">Live folgt deiner Fahrt per GPS und Handysensoren. Richte alles im Stand ein. Einen optionalen OBD2-Adapter verbindest du im Setup.</string>
+    <string name="tour_dyno">Verändere die Drehzahl und höre, wie sich der Klang verändert. Der Prüfstand funktioniert ohne Fahrt.</string>
+    <string name="tour_trip">Bei einer vorgegebenen Fahrt bedient der virtuelle Fahrer die Pedale. Wähle „Selbst fahren“, um zu übernehmen.</string>
+    <string name="tour_sprint">Gib im Leerlauf Gas und schalte mit + hoch. Versuche, dein Zieltempo so schnell wie möglich zu erreichen.</string>
+    <string name="tour_menu">Hier wechselst du zwischen Simulator, Sprint, Live und Prüfstand. Unter Setup findest du OBD2 und den Lernmodus.</string>
+</resources>

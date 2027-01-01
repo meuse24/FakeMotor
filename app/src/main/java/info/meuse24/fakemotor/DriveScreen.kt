@@ -41,7 +41,8 @@ internal fun DriveScreen(model: EngineViewModel, modifier: Modifier, navigate: (
         }
         val driving = controls.mode == DriveMode.DRIVE
         val real = controls.mode == DriveMode.REAL
-        val pedals = @Composable { area: Modifier ->
+        val pedals = @Composable { space: Modifier ->
+            val area = space.tourTarget(TourStep.CONTROLS)
             if (controls.mode == DriveMode.MANUAL) {
                 DynoControls(model, area)
             } else if (real) RealDrivePanel(model, area)
@@ -126,7 +127,7 @@ private fun Header(model: EngineViewModel, navigate: (Screen) -> Unit) {
         Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
             M24Logo(Modifier.height(if (roomy) 28.dp else 18.dp))
             Box(Modifier.weight(1f).padding(start = 10.dp)) {
-                Row(Modifier.fillMaxHeight().clickable(enabled = !model.sprintLocked) { open = true }, verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxHeight().tourTarget(TourStep.ENGINE).clickable(enabled = !model.sprintLocked) { open = true }, verticalAlignment = Alignment.CenterVertically) {
                     FitText(stringResource(model.controls.profile.label), 18, Modifier.weight(1f, false))
                     FitText(ps(model.controls.powerPs), 12, Modifier.padding(start = 7.dp).widthIn(max = 58.dp), Lime)
                     Icon(Icons.Default.ArrowDropDown, null)
@@ -166,7 +167,7 @@ private fun MainMenu(model: EngineViewModel, navigate: (Screen) -> Unit, compact
     val title = stringResource(R.string.main_menu)
     Box {
         Row(
-            Modifier.height(48.dp).widthIn(min = 48.dp, max = 112.dp)
+            Modifier.height(48.dp).widthIn(min = 48.dp, max = 112.dp).tourTarget(TourStep.MENU)
                 .clip(RoundedCornerShape(9.dp))
                 .clickable(role = Role.Button) { open = true }
                 .semantics { contentDescription = title; stateDescription = label }

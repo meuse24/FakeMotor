@@ -23,7 +23,7 @@ nav{gap:38px;color:#d2d3d5}
 #lang{gap:5px}
 #lang svg,.engine svg{width:16px;height:16px}
 .git,.button,.row button{border:1px solid #ffffff40;border-radius:9px;padding:11px 17px}
-a:hover,button:hover,summary:hover,#release:hover{color:var(--lime);border-color:var(--lime)}
+a:hover,button:hover,summary:hover,#release:hover,.play-store:hover{color:var(--lime);border-color:var(--lime)}
 .hero{position:relative;isolation:isolate;overflow:hidden}
 .hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,var(--bg),transparent 21%),linear-gradient(90deg,var(--bg) 20%,var(--bg) 40%,transparent 63%),url(media/car.webp) right 49% / 61% auto no-repeat}
 .hero .wrap{padding:clamp(62px,6.4vw,108px) 0 clamp(58px,6vw,104px)}
@@ -41,7 +41,7 @@ p{font-size:17px;color:#c4c6c8;line-height:1.6;margin:0}
 #release{font-size:13px;color:#a8abad}
 .availability,.play-store{display:flex;align-items:center;flex-wrap:wrap}
 .availability{gap:12px 18px}
-.play-store:disabled{cursor:default;border:1px solid #ffffff24;background:#101214de;color:#d3d5d6;border-radius:7px;gap:7px;padding:7px 10px;font-size:12px}
+.play-store{border:1px solid #ffffff24;background:#101214de;color:#d3d5d6;border-radius:7px;gap:7px;padding:7px 10px;font-size:12px}
 .play-store b{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--lime)}
 .play-store span:last-child{color:#b4b8bc}
 #sound{padding:26px 32px;gap:24px;background:linear-gradient(115deg,#1b1e20,#111315);border:1px solid #ffffff21;border-radius:18px;scroll-margin:20px}

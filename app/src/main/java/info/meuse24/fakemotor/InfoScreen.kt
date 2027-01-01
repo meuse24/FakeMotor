@@ -27,6 +27,14 @@ fun InfoScreen(modifier: Modifier = Modifier) {
         Note(stringResource(R.string.info_version, version.orEmpty()))
         Paragraph(stringResource(R.string.info_intro))
 
+        Section(stringResource(R.string.privacy_title))
+        Step(stringResource(R.string.privacy_location_title), stringResource(R.string.privacy_location))
+        Step(stringResource(R.string.privacy_weather_title), stringResource(R.string.privacy_weather))
+        Step(stringResource(R.string.privacy_obd_title), stringResource(R.string.privacy_obd))
+        Step(stringResource(R.string.privacy_drives_title), stringResource(R.string.privacy_drives))
+        Step(stringResource(R.string.privacy_share_title), stringResource(R.string.privacy_share))
+        Link(stringResource(R.string.info_privacy), "https://github.com/meuse24/FakeMotor/blob/master/PRIVACY.md")
+
         Section(stringResource(R.string.info_features))
         Step(stringResource(R.string.feature_sound_title), stringResource(R.string.feature_sound))
         Step(stringResource(R.string.feature_real_title), stringResource(R.string.feature_real))
@@ -78,7 +86,6 @@ fun InfoScreen(modifier: Modifier = Modifier) {
         Paragraph("© 2026 MEUSE24 Günther Meusburger")
         Paragraph(stringResource(R.string.info_credits))
         Link("github.com/meuse24/FakeMotor", "https://github.com/meuse24/FakeMotor")
-        Link(stringResource(R.string.info_privacy), "https://github.com/meuse24/FakeMotor/blob/master/PRIVACY.md")
         Paragraph(stringResource(R.string.info_song_credit))
         Paragraph(stringResource(R.string.info_weather_credit))
 
