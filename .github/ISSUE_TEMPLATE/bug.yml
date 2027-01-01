@@ -1,0 +1,31 @@
+name: Bug report / Fehler melden
+description: Reproduce a problem in FakeMotor · Deutsch oder Englisch
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Public report. No trip exports, locations, VINs or device IDs. Öffentlich. Keine Fahrtdaten, Standorte, FIN oder Gerätekennungen."
+  - type: input
+    id: version
+    attributes:
+      label: FakeMotor version / Version
+      placeholder: "0.9.8 (19), GitHub"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone model and Android version / Handymodell und Android-Version
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Schritte zum Nachstellen
+      description: Include mode, orientation and audio output if relevant. Falls relevant bitte Modus, Ausrichtung und Audioausgabe nennen.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior / Erwartetes und tatsächliches Verhalten
+    validations:
+      required: true

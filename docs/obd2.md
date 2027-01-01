@@ -4,7 +4,7 @@ Technische Dokumentation für **0.9.8** (Build 19) · Stand 01.01.2027
 
 **Der Adapter ist optional.** Im Modus Live liefert er Fahrzeugtempo und Fahrpedalstellung. GPS und Bewegungssensoren des Handys laufen parallel. Die App entscheidet für jeden Wert einzeln, welche Quelle sie verwendet. Das Drehmoment des Elroq wird nur bei einer Fahrtaufzeichnung zusätzlich abgefragt. Es beeinflusst weder die Motorlast noch die Gangwahl.
 
-[Einrichtung und Testfahrt](../README.md#obd2-livedaten-beta) · [Datenfluss](#datenfluss) · [Abfragen](#abfragen) · [Rückfall aufs Handy](#rückfall-aufs-handy) · [Fehlersuche](#fehlersuche) · [Tests und Erweiterungen](#tests-und-erweiterungen)
+[Einrichtung und Testfahrt](../README.de.md#obd2-livedaten-beta) · [Datenfluss](#datenfluss) · [Abfragen](#abfragen) · [Rückfall aufs Handy](#rückfall-aufs-handy) · [Fehlersuche](#fehlersuche) · [Tests und Erweiterungen](#tests-und-erweiterungen)
 
 ## Adapter auswählen
 

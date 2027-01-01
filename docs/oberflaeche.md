@@ -104,7 +104,7 @@ Das Setup hat die Bereiche „Motor und Ton“, „Fahren“ und „Allgemein“
 - `cockpitControlsHaveSeparateTouchTargets` prüft Starttaste, beide Pedale und beide Schalttasten auf mindestens 48 × 48 dp und Überschneidungen. Im Hochformat und bei 480 × 240 dp im Querformat ausführen.
 - `pressureFollowsEachMetalPlate` prüft beide Pedale bei 0, 50, 100, 25, 75 und erneut 50 % sowie die Rückkehr auf null beim Loslassen. `shiftsWhileGasIsHeld` erwartet beim Schalten weiterhin 100 % Gas.
 - Bei 400 × 240 dp über die Instrumente nach oben wischen. Die Starttaste muss vollständig erreichbar sein. Bei 320 × 568 dp und 200 % Schriftgröße im Setup die Musikoption prüfen. Beschriftung und Schalter müssen nebeneinander vollständig sichtbar sein.
-- Danach prüfen: `.\gradlew :core:test`, die Gerätetests (siehe [README](../README.md)), alle Motoren, alle drei Betriebsarten, Hoch- und Querformat, Motorwechsel während der Fahrt, Loslassen aller Pedale.
+- Danach prüfen: `.\gradlew :core:test`, die Gerätetests (siehe [README](../README.de.md)), alle Motoren, alle drei Betriebsarten, Hoch- und Querformat, Motorwechsel während der Fahrt, Loslassen aller Pedale.
 
 ## Rechte und Übergabe
 
