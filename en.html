@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M24 FakeMotor — Engine sound simulator for Android with GPS and OBD2</title>
+<link rel="canonical" href="https://meuse24.github.io/FakeMotor/en.html">
+<link rel="alternate" hreflang="de" href="https://meuse24.github.io/FakeMotor/">
+<link rel="alternate" hreflang="en" href="https://meuse24.github.io/FakeMotor/en.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="M24 FakeMotor">
+<meta property="og:url" content="https://meuse24.github.io/FakeMotor/en.html">
+<meta property="og:title" content="M24 FakeMotor — Engine sound simulator for Android with GPS and OBD2">
+<meta property="og:description" content="Try seven engines in the simulator or drive with GPS and optional OBD2 in your car.">
+<meta property="og:image" content="https://meuse24.github.io/FakeMotor/media/social.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="M24 FakeMotor · Sprint">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"MobileApplication","name":"M24 FakeMotor","operatingSystem":"Android 8.0+","applicationCategory":"EntertainmentApplication","inLanguage":["de","en"],"downloadUrl":"https://github.com/meuse24/FakeMotor/releases/latest","image":"https://meuse24.github.io/FakeMotor/media/social.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+</script>
+<meta name="theme-color" content="#090b0c">
+<meta name="description" content="Hear seven synthesized engines on Android. Race the starting lights, tune your engine or drive with GPS, optional OBD2 and Android Auto.">
+<link rel="icon" href="media/icon.png">
+<link rel="stylesheet" href="style.css?v=pre1">
+<script defer src="waves.js"></script>
+<script defer src="app.js?v=pre1"></script>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4Q6 2 8 3L21 11Q23 12 21 13L8 21Q6 22 6 20Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" stroke-linecap="butt" d="M8 3v18M16 3v18"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6M19 5q6 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+</svg>
+<header><div class="wrap">
+<a class="brand" href="en.html"><b>M24</b> FakeMotor</a>
+<nav><a href="#sound">Sound</a><a href="#android-auto">Android Auto</a><a href="#app">The app</a><a href="#info">Info</a><a href="#faq">FAQ</a></nav>
+<a id="lang" href="./">EN <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></a>
+<a class="git" href="https://github.com/meuse24/FakeMotor" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.48.99.1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.94 0-1.31.47-2.39 1.24-3.23-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.11 3.18a4.67 4.67 0 0 1 1.24 3.23c0 4.61-2.81 5.63-5.49 5.93.43.38.82 1.11.82 2.25v3.34c0 .32.22.69.83.57A12 12 0 0 0 12 0"/></svg><span>GitHub</span></a>
+</div></header>
+<audio id="theme" preload="none" loop></audio>
+<button id="music" aria-pressed="false" aria-controls="theme">
+<svg aria-hidden="true"><path d="M9 17V6l12-3v11M9 10l12-3"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="18" cy="14" rx="3" ry="2.5"/></svg>
+<span>Music</span>
+</button>
+<main>
+<section class="hero"><div class="wrap">
+<div class="tag">Real-time engine sound for Android</div>
+<h1><span>Your car.</span><br><em>Your sound.</em></h1>
+<p>Give your car a V8 soundtrack in Live mode, with optional Android Auto support. Or race your best time in Sprint mode on your phone.</p>
+<div class="actions">
+<a class="button primary" href="https://github.com/meuse24/FakeMotor/releases/download/v0.9.8/M24-FakeMotor-0.9.8.apk"><svg><use href="#down"/></svg><span>Download APK</span></a>
+<button class="button trailer"><svg><use href="#play"/></svg><span>Trailer 0.9.8 · 1:00</span></button>
+</div>
+<div class="availability">
+<a id="release" href="https://github.com/meuse24/FakeMotor/releases/latest">v0.9.8 · Android 8.0+</a>
+<a class="play-store" href="https://play.google.com/apps/testing/info.meuse24.fakemotor"><span>Google Play</span> <b>Open test</b> <span>Check access ↗</span></a>
+
+</div>
+</div></section>
+<div class="wrap">
+<section id="sound">
+<audio preload="none"></audio>
+<button class="toggle"><svg><use href="#play"/></svg></button>
+<label class="engine"><small>Sound preview</small><span></span> <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><select></select></label>
+<div class="track"><div class="wave"></div><input type="range" min="0" max="10" step=".01" value="0"></div>
+<time>0:00 / 0:10</time>
+<button class="volume"><svg><use href="#volume"/></svg></button>
+</section>
+<div class="modes">
+<section>
+<div class="tag">Live · In your car</div>
+<h2>Hear every rev</h2>
+<p>Pick one of seven engines, from a V8 to a starship. GPS and motion sensors track your drive. A compatible Bluetooth adapter can also provide OBD2 live data (beta). With Android Auto, you can choose your engine on the car’s display.</p>
+</section>
+<section>
+<div class="tag">Sprint · On your phone</div>
+<h2>How fast to 60 mph?</h2>
+<p>Set a target like 60 mph in the phone simulator. When the lights go out, shift into first and time each gear change. Check your split times, then try to beat your best run.</p>
+</section>
+</div>
+<section id="android-auto">
+<div class="tag">Media app for Android Auto</div>
+<h2>Your engine on the dashboard</h2>
+<p>Connect your phone to your car’s infotainment system via Android Auto. Open FakeMotor as a media app and pick your engine like a song from a playlist. The sound plays through your car speakers and follows your drive in Live mode.</p>
+<div class="displays">
+<figure>
+<img loading="lazy" src="media/android-auto-engines-en.png" alt="Android Auto engine selection with V8, diesel pickup and other profiles">
+<figcaption>Tap an engine to start it in Live mode. This view shows part of the selection.</figcaption>
+</figure>
+<figure>
+<img loading="lazy" src="media/android-auto-player-en.png" alt="Android Auto player showing the Starship profile and playback controls">
+<figcaption>Play starts the engine. Pause stops it. Use the arrows to switch engines.</figcaption>
+</figure>
+</div>
+<a href="#auto-setup">Set up Android Auto ↓</a>
+</section>
+<section id="app">
+<div class="tag">GitHub release · 0.9.8</div>
+<div class="row"><h2>In the cockpit</h2><button class="prev"><svg><use href="#arrow"/></svg></button><button class="next"><svg><use href="#arrow"/></svg></button></div>
+<p>Explore the new cockpit, sprint starting lights and engine workshop. The screenshots show simulated driving data.</p>
+<div class="gallery"></div>
+<figure class="manual"><img loading="lazy" width="1920" height="1080" src="media/en-8.webp" alt="Landscape cockpit with manual shifting">
+<figcaption>Shift with your left thumb and control the throttle with your right.</figcaption></figure>
+</section>
+<section id="info">
+<h2>About FakeMotor</h2>
+<div class="info-grid">
+<div><h3>Your first drive</h3>
+<p>Start the engine in the simulator. Select D for automatic or tap + for first gear in manual mode. Slide up the pedal to accelerate or brake harder. The top tenth gives full pressure. Lift your finger to release it.</p></div>
+<div><h3>Beat your best time</h3>
+<p>Open Sprint from the top right menu and pick a target speed. Starting lights are on by default. Start the engine and the lights. When the red lights go out, tap + to launch. Your reaction time counts. Check your splits at the finish.</p></div>
+<div><h3>Tune your engine</h3>
+<p>FakeMotor generates engine sound in real time without recorded samples. Adjust ten controls and hear the difference instantly. Each engine remembers its own settings.</p></div>
+<div><h3>Live on the road</h3>
+<p>Live combines GPS, accelerometer and gyroscope readings so the sound responds quickly to changes in speed. An optional OBD2 adapter adds vehicle data. Set up before driving. Only passengers should use the controls on the road. Keep warning sounds audible.</p></div>
+<div><h3>Location and recordings</h3>
+<p>Only Live uses precise location, even with the screen off. With location access, starting the engine in any mode sends rounded coordinates to Open-Meteo for the temperature. The service sees your IP address. Trip recording is off by default. Recordings stay on your phone until you share them. Full exports include your exact route.</p>
+<a href="https://github.com/meuse24/FakeMotor/blob/master/PRIVACY.md">Privacy policy ↗</a></div>
+<div><h3>Technology and credits</h3>
+<p>Günther Meusburger (MEUSE24) developed FakeMotor for Android 8.0 and up with help from Claude Code and Codex. The app uses Kotlin, Jetpack Compose and Android AudioTrack. The songs “Null Zylinder, voll Karacho” and “Ich gegen mich” were created with Suno.</p>
+<a href="https://open-meteo.com/">Weather data by Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>
+</div>
+</section>
+<section id="faq">
+<h2>Common questions</h2>
+<details id="switch"><summary>Can I switch from GitHub to Google Play?</summary><p>Yes. Back up important trips first. If Android blocks the update because the signatures differ, uninstall the GitHub APK first. This removes settings and local recordings.</p></details>
+<details id="play-test"><summary>How do I join the Google Play test?</summary><p>Version 0.9.7 has been submitted for open testing. Access depends on Google Play approval. Sign in with your Google account, open the test page and tap “Become a tester”. Then install FakeMotor from the store page. If Google Play shows “Not found”, you have not joined with this account or the test is not open to it at the moment.</p><a href="https://play.google.com/apps/testing/info.meuse24.fakemotor">1. Join the test ↗</a> <a href="https://play.google.com/store/apps/details?id=info.meuse24.fakemotor">2. Open store page (testers only) ↗</a></details>
+<details><summary>How do I install the APK?</summary><p>Download the APK from GitHub and open it on Android 8.0 or later. If prompted, allow your browser to install apps from this source. You can turn this off again after installation.</p></details>
+<details><summary>How does Live mode work?</summary><p>Mount your phone securely and allow precise location. FakeMotor uses GPS and motion sensors to follow your drive. Set it up before driving and keep warning signals audible. The trailer shows a simulated GPS route.</p></details>
+<details><summary>Can I try the engines without driving?</summary><p>Yes. Use the virtual pedals, shift manually or try a simulated drive, from city traffic to a full-throttle sprint.</p></details>
+<details id="obd2"><summary>Do I need an OBD2 adapter?</summary><p>No. Live uses GPS and your phone’s motion sensors. OBD2 adds speed and accelerator readings if your car provides them.</p></details>
+<details id="bluetooth"><summary>Which Bluetooth adapters work with FakeMotor?</summary><p>FakeMotor 0.9.8 supports compatible OBD2 adapters with Bluetooth Classic or Bluetooth Low Energy (BLE). Pair Classic adapters in Android first. Search for BLE devices in the app under Setup → OBD2 live data.</p></details>
+<details id="connection"><summary>Why can’t FakeMotor find my adapter?</summary><p>While parked, check that the adapter has power. Close other OBD apps and allow FakeMotor to access nearby devices on Android 12 or later. Open the adapter list again and test the connection.</p></details>
+<details id="background"><summary>Will the engine keep playing when I open navigation?</summary><p>Yes. Start the engine in Live before switching to navigation. Stop it in FakeMotor or use the ongoing notification if notifications are enabled.</p></details>
+<details id="privacy"><summary>Is my drive recorded automatically?</summary><p>No. Live uses location to estimate speed. A local trip file is only created when recording is enabled. With location access, the app sends rounded coordinates to Open-Meteo for the outside temperature.</p></details>
+<details id="delete-trips"><summary>How do I delete a trip?</summary><p>Open the list of recorded trips in Diagnostics. Select the trip and delete it there. Delete any exported copies separately.</p></details>
+<details id="auto-setup"><summary>Does FakeMotor support Android Auto?</summary><p>Yes. Open Live on your phone first and allow precise location. For the GitHub APK, Android Auto also requires setup for unknown sources.</p><a href="https://github.com/meuse24/FakeMotor#android-auto">Setup guide (German) ↗</a></details>
+</section>
+<aside class="feedback"><h2>Testing FakeMotor?</h2>
+<p>How easy is it to shift on your screen? Is there a delay over Bluetooth? Tell us your phone model, Android version and audio output. Please leave out routes and personal data.</p>
+<a href="https://github.com/meuse24/FakeMotor/discussions">Share feedback ↗</a>
+<a href="https://github.com/meuse24/FakeMotor/issues/new/choose">Report a bug ↗</a></aside>
+<footer><strong>M24 FakeMotor</strong><a href="https://github.com/meuse24/FakeMotor/releases">Releases</a><a href="https://github.com/meuse24/FakeMotor/blob/v0.9.8/PRIVACY.md">Privacy</a></footer>
+</div></main>
+<dialog><button class="close">×</button><video aria-label="M24 FakeMotor Trailer" controls playsinline preload="none" poster="media/trailer-en.webp"></video></dialog>
+</body></html>

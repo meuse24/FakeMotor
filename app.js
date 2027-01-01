@@ -1,17 +1,17 @@
 const $ = selector => document.querySelector(selector);
-const en = new URLSearchParams(location.search).get('lang') === 'en';
+const en = document.documentElement.lang === 'en' || new URLSearchParams(location.search).get('lang') === 'en';
 const lang = en ? 'en' : 'de';
 const t = (de, english) => en ? english : de;
 if (en) {
   document.documentElement.lang = lang;
-  document.title = 'M24 FakeMotor — Your car. Your sound.';
+  document.title = 'M24 FakeMotor — Engine sound simulator for Android with GPS and OBD2';
   document.querySelectorAll('[data-en]').forEach(node => node.textContent = node.dataset.en);
   document.querySelectorAll('[data-src-en]').forEach(img => {
     img.src = img.dataset.srcEn;
     img.alt = img.dataset.altEn;
   });
   $('#lang').firstChild.data = 'EN ';
-  $('#lang').href = '?lang=de';
+  $('#lang').href = './';
 }
 $('#lang').ariaLabel = t('Switch to English', 'Auf Deutsch wechseln');
 $('#android-auto a').onclick = () => { $('#auto-setup').open = true; };
