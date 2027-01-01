@@ -1,5 +1,7 @@
 package info.meuse24.fakemotor
 
+import info.meuse24.fakemotor.sprint.SprintStore
+import info.meuse24.fakemotor.sprint.SprintManager
 import android.app.Application
 import android.app.KeyguardManager
 import android.os.PowerManager
@@ -31,7 +33,7 @@ class EngineViewModel internal constructor(
     private val phone: PhoneSensors,
     private val audio: EngineAudio,
     private val store: SettingsStore,
-    private val sprints: SprintStore,
+    sprints: SprintStore,
     private val song: ThemeSong,
     val obd: ObdConnection,
 ) {
@@ -70,12 +72,9 @@ class EngineViewModel internal constructor(
         saved.copy(settings = saved.settings.copy(autoNeutral = true))
     })
         private set
-    var sprintBest by mutableStateOf(controls.sprintKey?.let(sprints::best))
-        private set
-    private var savedResult: IntArray? = null
-    val sprintReading get() = status.drive?.sprint?.takeIf {
-        controls.ignitionOn && controls.sprintActive && it.key == controls.sprintKey && it.restart == controls.sprintRestart
-    }
+    private val sprint = SprintManager(sprints, controls)
+    val sprintBest get() = sprint.best
+    val sprintReading get() = sprint.reading(controls, status.drive?.sprint)
     val sprintLocked by derivedStateOf { controls.sprintActive && sprintReading?.locked == true }
 
     fun celebrate(record: IntArray) = audio.celebrate(record)
@@ -83,33 +82,13 @@ class EngineViewModel internal constructor(
     fun armSprint() = change { it.copy(lightsRequest = it.lightsRequest + 1) }
 
     fun customPower() = store.customPower(controls.profile)
-    fun rankings() = sprints.rankings()
-    fun archivedSprints() = sprints.archived()
-    fun history(key: SprintKey) = sprints.history(key)
+    fun rankings() = sprint.rankings()
+    fun archivedSprints() = sprint.archived()
+    fun history(key: SprintKey) = sprint.history(key)
 
-    fun raceAgainst(key: SprintKey) = change {
-        it.copy(
-            profile = key.profile, tuning = store.loadTuning(key.profile),
-            manualRpm = it.manualRpm.coerceIn(key.profile.idleRpm, key.profile.redlineRpm),
-            pedal = 0f, brake = 0f, sprintRestart = it.sprintRestart + 1,
-            settings = it.settings.copy(
-                powerPs = key.ps.takeIf { ps -> ps != key.workshop.power(key.profile) },
-                workshop = key.workshop, sprintTarget = key.target, sprintLights = key.lights,
-            ),
-        )
-    }
-
-    // Die Getriebewahl bleibt erhalten. Nur driveSettings erzwingt im Sprint die Handschaltung.
-    fun selectSprint(enabled: Boolean) = change {
-        it.copy(
-            mode = DriveMode.DRIVE, scenario = null, pedal = 0f, brake = 0f,
-            ignitionOn = it.ignitionOn && !enabled,
-            settings = it.settings.copy(sprintEnabled = enabled),
-            sprintRestart = it.sprintRestart + 1,
-        )
-    }
-
-    fun configuredBest() = if (controls.sprintActive) sprintBest else sprints.best(controls.configuredSprint())
+    fun raceAgainst(key: SprintKey) = change { sprint.raceAgainst(it, key, store.loadTuning(key.profile)) }
+    fun selectSprint(enabled: Boolean) = change { sprint.select(it, enabled) }
+    fun configuredBest() = sprint.configuredBest(controls)
 
     fun restartSprint() = change {
         it.copy(sprintRestart = it.sprintRestart + 1, pedal = 0f, brake = 0f)
@@ -201,9 +180,7 @@ class EngineViewModel internal constructor(
             }
         }
         if (before === after) return
-        if (sprintLocked && after.sprintActive && after.ignitionOn &&
-            (before.sprintKey != after.sprintKey || before.settings.sprintTarget != after.settings.sprintTarget)
-        ) return
+        if (sprintLocked && sprint.blocksChange(before, after)) return
         // Bis zum Wechsel gelten noch Profil, Zündung und Leistung des bisherigen Motors.
         val switched = before.profile !== after.profile
         if (switched || before.ignitionOn != after.ignitionOn || before.powerPs != after.powerPs) {
@@ -211,9 +188,7 @@ class EngineViewModel internal constructor(
             if (switched) temperatures.save()
             controls = after.copy(coldness = temperatures.coldness(after.profile))
         } else controls = after
-        if (before.sprintKey != after.sprintKey || before.sprintActive != after.sprintActive ||
-            before.ignitionOn != after.ignitionOn || before.sprintRestart != after.sprintRestart
-        ) sprintBest = after.sprintKey?.let(sprints::best)
+        sprint.onControlsChanged(before, after)
         val saved = before.volume != controls.volume || before.settings != controls.settings ||
             before.soundDelaySeconds != controls.soundDelaySeconds || before.profile !== controls.profile
         if (saved) store.save(controls, output)
@@ -427,12 +402,7 @@ class EngineViewModel internal constructor(
 
     fun refreshStatus() {
         status = audio.status
-        val sprint = status.drive?.sprint
-        val result = sprint?.result
-        if (result != null && result !== savedResult) {
-            sprints.save(sprint.key, result, sprint.reaction)
-            savedResult = result
-        }
+        sprint.observe(status.drive?.sprint)
         val now = System.nanoTime()
         if (now - calmNanos > 250_000_000) {
             calmNanos = now

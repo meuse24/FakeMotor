@@ -1,10 +1,11 @@
-package info.meuse24.fakemotor
+package info.meuse24.fakemotor.sprint
 
 import android.content.Context
 import androidx.core.content.edit
 import info.meuse24.fakemotor.core.EngineProfile
 import info.meuse24.fakemotor.core.SprintKey
 import info.meuse24.fakemotor.core.Workshop
+import info.meuse24.fakemotor.core.SpeedUnit
 
 data class SprintEntry(val ticks: Int, val date: Long, val reaction: Int? = null)
 

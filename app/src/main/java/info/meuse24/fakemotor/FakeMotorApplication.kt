@@ -1,5 +1,6 @@
 package info.meuse24.fakemotor
 
+import info.meuse24.fakemotor.sprint.SprintStore
 import android.app.Application
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

@@ -1,5 +1,6 @@
 package info.meuse24.fakemotor
 
+import info.meuse24.fakemotor.sprint.SprintStore
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
