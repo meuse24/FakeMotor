@@ -1,0 +1,152 @@
+1
+00:00:00,000 --> 00:00:04,000
+ZERO CYLINDERS. FULL THROTTLE.
+Your phone makes the engine roar.
+
+2
+00:00:04,000 --> 00:00:10,000
+YOUR SPEED. YOUR V8.
+GPS and motion sensors set the pace.
+
+3
+00:00:10,000 --> 00:00:14,000
+ANDROID AUTO START IT UP.
+Pick an engine. Keep listening with the screen off.
+
+4
+00:00:14,000 --> 00:00:18,000
+YOUR CAR. YOUR SPEAKERS.
+Choose Bluetooth, a cable or your phone.
+
+5
+00:00:18,000 --> 00:00:22,000
+PEDAL DATA VIA OBD2.
+Live with a compatible Bluetooth adapter (beta).
+
+6
+00:00:22,000 --> 00:00:26,000
+LOG A DRIVE. READ THE GRAPHS.
+Share speed and acceleration as CSV.
+
+7
+00:00:26,000 --> 00:00:30,000
+YOU CHOOSE WHAT TO SHARE.
+Leave your GPS route out of the export.
+
+8
+00:00:30,000 --> 00:00:34,000
+COLD START. REAL CHARACTER.
+Each engine warms up and cools down.
+
+9
+00:00:34,000 --> 00:00:36,000
+CLASSIC V8
+
+10
+00:00:36,000 --> 00:00:38,000
+SPORT V8
+
+11
+00:00:38,000 --> 00:00:40,000
+RUMBLE V8
+
+12
+00:00:40,000 --> 00:00:42,000
+DIESEL PICKUP
+
+13
+00:00:42,000 --> 00:00:44,000
+V-TWIN 90 HP
+
+14
+00:00:44,000 --> 00:00:46,000
+YAMAHA TRACER 9 GT+
+
+15
+00:00:46,000 --> 00:00:48,000
+STARSHIP 6 GEARS
+
+16
+00:00:48,000 --> 00:00:53,000
+TEN SLIDERS. YOUR SOUND.
+More bass? More burble? Turn it up.
+
+17
+00:00:53,000 --> 00:00:57,000
+STOCK OR STAGE 3?
+Three stages or your own 50 to 1,000 hp tune.
+
+18
+00:00:57,000 --> 00:01:01,000
+HOW MUCH POWER DO YOU WANT?
+Set the power for each engine.
+
+19
+00:01:01,000 --> 00:01:06,000
+HIT THE DYNO.
+Set the load and hear the revs climb.
+
+20
+00:01:06,000 --> 00:01:10,000
+LEFT THUMB. RIGHT THUMB.
+Shift on the left. Hit the gas on the right.
+
+21
+00:01:10,000 --> 00:01:14,000
+LOST GPS? TRY IT.
+Simulate GPS loss and sensor noise.
+
+22
+00:01:14,000 --> 00:01:18,000
+AUTOMATIC OR MANUAL?
+Hit the gas. Find your shift point.
+
+23
+00:01:18,000 --> 00:01:22,000
+TWO PEDALS. TWO THUMBS.
+Use the pedals and tap + or – to shift.
+
+24
+00:01:22,000 --> 00:01:26,000
+SMOOTH OR SPORTY?
+Tune the shift feel and sound.
+
+25
+00:01:26,000 --> 00:01:30,000
+MILES OR KILOMETRES?
+Choose km/h or mph, Celsius or Fahrenheit.
+
+26
+00:01:30,000 --> 00:01:34,000
+EVERY SPARK. IN REAL TIME.
+Hear the sound change with the throttle.
+
+27
+00:01:34,000 --> 00:01:38,000
+0 TO 100? YOU DECIDE.
+Set a target. Free start or start lights?
+
+28
+00:01:38,000 --> 00:01:42,000
+LIGHTS OUT. FIRST GEAR.
+Sprint Challenge in the simulator
+
+29
+00:01:42,000 --> 00:01:49,000
+ME VERSUS ME.
+Beat your personal best in gold.
+
+30
+00:01:49,000 --> 00:01:53,000
+WHERE CAN YOU GAIN A TENTH?
+Check your reaction, splits and shifts.
+
+31
+00:01:53,000 --> 00:01:57,000
+YOUR TARGET. YOUR RECORD.
+Compare stock and tuned times by engine.
+
+32
+00:01:57,000 --> 00:02:00,000
+M24 FakeMotor
+Try it on Android today.

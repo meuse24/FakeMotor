@@ -1,0 +1,29 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M24 FakeMotor • 0.9.8</title>
+<style>
+*{box-sizing:border-box}body{background:#0b0e11;color:white;font:16px system-ui;margin:auto;max-width:1450px;padding:3vw}
+header,nav,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}strong{color:#cf2}h1{font-size:clamp(24px,3vw,42px);letter-spacing:-.04em}
+button{color:white;background:#202632;border:0;padding:12px 18px;font:inherit;border-radius:20px;cursor:pointer}button[aria-pressed=true]{color:black;background:#cf2}
+section{margin:28px 0}section img{max-width:100%;max-height:220px}main{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}a{color:#ccd6e1;text-decoration:none}a:hover{color:#cf2}main img{width:100%;display:block;margin-bottom:8px}main a:last-child{grid-column:1/-1;max-width:900px}small{color:#cf2;letter-spacing:.1em} @media(max-width:780px){main{grid-template-columns:repeat(2,1fr)}button{padding:9px}}
+</style>
+<header><h1><strong>M24</strong> FakeMotor <small>0.9.8</small></h1><nav id="locale"></nav></header>
+<section></section><nav id="device"></nav><p></p><main></main>
+<script>
+let lang='de',dev='phone';
+const names=['cockpit','sprint','gps','workshop','sound','dyno','setup','manual'];
+function tabs(id,items,current,change){
+ let bar=document.getElementById(id);bar.replaceChildren();
+ for(const [key,label] of Object.entries(items)){
+ let b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',key===current);
+ b.onclick=()=>{change(key);show()};bar.append(b)}
+}
+function show(){
+tabs('locale',{de:'Deutsch',en:'English'},lang,x=>lang=x)
+tabs('device',{phone:'Smartphone','tablet-7':'7″ Tablet','tablet-10':'10″ Tablet'},dev,x=>dev=x)
+const card=(url,label)=>'<a href="'+url+'"><img src="'+url+'" alt="'+label+'">'+label+'</a>'
+document.querySelector('section').innerHTML=['feature-graphic','icon'].map(n=>card(lang+'/'+n+'.png','')).join('')
+document.querySelector('p').textContent=lang==='de'?'Öffne ein Bild für die Originalgröße. Die Fahrwerte sind simuliert.':'Open an image at full size. Driving data is simulated.'
+document.querySelector('main').innerHTML=names.map((n,i)=>{let file='0'+(i+1)+'-'+n+'.png';return card(lang+'/'+dev+'/'+file,file)}).join('')
+}
+show()
+</script></html>

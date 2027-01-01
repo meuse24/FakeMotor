@@ -1,90 +1,102 @@
 1
-00:00:00,000 --> 00:00:01,500
-V8 FÜRS E-AUTO
-Sound vom Handy
+00:00:00,000 --> 00:00:03,000
+NULL ZYLINDER. VOLL KARACHO.
+Dein Handy macht den Motorsound.
 
 2
-00:00:01,500 --> 00:00:03,000
-ECHTE FAHRT
-GPS + Sensoren
+00:00:03,000 --> 00:00:07,000
+DEIN TEMPO. DEIN V8.
+GPS und Sensoren machen Tempo hörbar.
 
 3
-00:00:03,000 --> 00:00:04,500
-GANGWECHSEL
-Automatik oder von Hand
+00:00:07,000 --> 00:00:10,500
+ANDROID AUTO MOTOR AN.
+Wähle deinen Motor. Er läuft auch bei gesperrtem Handy.
 
 4
-00:00:04,500 --> 00:00:09,500
-V8 SPORT
-Gas geben im Stand
+00:00:10,500 --> 00:00:13,500
+PEDALDATEN PER OBD2.
+Live mit Bluetooth-Adapter (Beta).
 
 5
-00:00:09,500 --> 00:00:13,000
-STROM IM AKKU.
-Acht Zylinder im Ohr.
+00:00:13,500 --> 00:00:16,500
+FAHRT SPEICHERN. KURVEN LESEN.
+Tempo und Beschleunigung als CSV teilen.
 
 6
-00:00:13,000 --> 00:00:18,000
-ECHTE FAHRT
-Handy vor der Fahrt fixieren.
+00:00:16,500 --> 00:00:18,000
+V8 KLASSISCH
 
 7
-00:00:18,000 --> 00:00:21,000
-DU GIBST STROM.
-Der V8 dreht hoch.
+00:00:18,000 --> 00:00:19,500
+V8 SPORT
 
 8
-00:00:21,000 --> 00:00:25,000
-DU ROLLST AUS.
-Die Drehzahl fällt.
+00:00:19,500 --> 00:00:21,000
+V8 GROLLEN
 
 9
-00:00:25,000 --> 00:00:27,000
-DEIN MIX
-Klang in Echtzeit ändern
+00:00:21,000 --> 00:00:22,500
+DIESEL PICKUP
 
 10
-00:00:27,000 --> 00:00:33,000
-MEHR BLUBBERN.
-Tonlage und Klang anpassen
+00:00:22,500 --> 00:00:24,000
+V-TWIN 90 PS
 
 11
-00:00:33,000 --> 00:00:36,000
-V8 GROLLEN
-Tief und rau
+00:00:24,000 --> 00:00:25,500
+YAMAHA TRACER 9 GT+
 
 12
-00:00:36,000 --> 00:00:39,000
-DIESEL-PICKUP
-Hörst du das Nageln?
+00:00:25,500 --> 00:00:27,000
+RAUMSCHIFF 6 GÄNGE
 
 13
-00:00:39,000 --> 00:00:43,000
-RAUMSCHIFF
-Sechs Gänge bis ins All.
+00:00:27,000 --> 00:00:30,000
+ZEHN REGLER. DEIN SOUND.
+Mehr Bass? Mehr Blubbern? Dreh auf.
 
 14
-00:00:43,000 --> 00:00:45,000
-VOLLGAS
-Zurück zum klassischen V8
+00:00:30,000 --> 00:00:33,000
+SERIE ODER STAGE 3?
+Drei Stufen oder 50 bis 1.000 PS nach Wahl.
 
 15
-00:00:45,000 --> 00:00:52,500
-0 AUF 100
-Sprint auf dem Sofa
+00:00:33,000 --> 00:00:36,000
+AB AUF DEN PRÜFSTAND.
+Stell die Last ein und hör den Hochlauf.
 
 16
-00:00:52,500 --> 00:00:55,000
-V8 SPORT
-Noch ein Gasstoß.
+00:00:36,000 --> 00:00:39,000
+LINKS SCHALTEN. RECHTS GAS.
+Im Querformat hast du beide Pedale im Blick.
 
 17
-00:00:55,000 --> 00:00:57,500
-ELEKTRO FAHREN.
-V8 hören.
+00:00:39,000 --> 00:00:42,000
+SCHALTEN? DU WÄHLST.
+Automatik oder selbst schalten.
 
 18
-00:00:57,500 --> 00:01:00,000
-M24 FakeMotor
-Der V8 für dein E-Auto.
+00:00:42,000 --> 00:00:45,500
+AMPEL AUS. ERSTER GANG.
+Sprint Challenge im Simulator
 
+19
+00:00:45,500 --> 00:00:51,000
+ICH GEGEN MICH.
+Schlag die goldene Bestzeit.
+
+20
+00:00:51,000 --> 00:00:54,000
+WO LIEGT DEIN LIMIT?
+Prüfe Reaktion, Zwischenzeiten und Schaltpunkte.
+
+21
+00:00:54,000 --> 00:00:57,000
+DEIN ZIEL. DEIN REKORD.
+Vergleiche Serie und Tuning nach Motor.
+
+22
+00:00:57,000 --> 00:01:00,000
+M24 FakeMotor
+Jetzt auf Android ausprobieren.

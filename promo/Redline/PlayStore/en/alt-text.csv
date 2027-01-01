@@ -1,21 +1,21 @@
 ﻿PNG;Width;Height;Alt text
 icon.png;512;512;M24 with rpm bar
 feature-graphic.png;1024;500;A glowing sound wave connects the M24 driver and a silver electric car.
-phone/01-real-drive.png;1080;1920;Real drive with simulated GPS. The classic V8 tracks the speed and shows engine rpm and gear.
-phone/02-engines.png;1080;1920;Engine menu with three V8 variants, a diesel pickup, a starship and a power slider.
-phone/03-sound.png;1080;1920;Sound controls for pitch, burble, overrun and bass.
+phone/01-real-drive.png;1080;1920;Live mode with simulated GPS. The V8 dashboard shows speed, gear, RPM and acceleration.
+phone/02-engines.png;1080;1920;The engine menu shows seven engines and their temperatures, from the classic V8 to the Yamaha Tracer 9 GT+.
+phone/03-sound.png;1080;1920;The workshop compares power and simulated sprint times for the stock classic V8 and its Stage 2 tune.
 phone/04-sprint.png;1080;1920;Simulated full-throttle sprint with speedometer, shift lights and pedals.
-phone/05-diagnostics.png;1080;1920;Diagnostics shows speed, acceleration, rpm and load as graphs.
-phone/06-setup.png;1080;1920;Setup with controls for engine, power, volume and units.
-tablet-7/01-real-drive.png;1920;1080;Real drive with simulated GPS. The classic V8 tracks the speed and shows engine rpm and gear.
-tablet-7/02-engines.png;1920;1080;Engine menu with three V8 variants, a diesel pickup, a starship and a power slider.
-tablet-7/03-sound.png;1920;1080;Sound controls for pitch, burble, overrun and bass.
+phone/05-diagnostics.png;1080;1920;Diagnostics charts show speed, acceleration and RPM during the simulated sprint.
+phone/06-setup.png;1080;1920;Setup with settings for the engine, sound, transmission and live OBD2 data.
+tablet-7/01-real-drive.png;1920;1080;Live mode with simulated GPS. The V8 dashboard shows speed, gear, RPM and acceleration.
+tablet-7/02-engines.png;1920;1080;The engine menu shows seven engines and their temperatures, from the classic V8 to the Yamaha Tracer 9 GT+.
+tablet-7/03-sound.png;1920;1080;The workshop compares power and simulated sprint times for the stock classic V8 and its Stage 2 tune.
 tablet-7/04-sprint.png;1920;1080;Simulated full-throttle sprint with speedometer, shift lights and pedals.
-tablet-7/05-diagnostics.png;1920;1080;Diagnostics shows speed, acceleration, rpm and load as graphs.
-tablet-7/06-setup.png;1920;1080;Setup with controls for engine, power, volume and units.
-tablet-10/01-real-drive.png;2560;1440;Real drive with simulated GPS. The classic V8 tracks the speed and shows engine rpm and gear.
-tablet-10/02-engines.png;2560;1440;Engine menu with three V8 variants, a diesel pickup, a starship and a power slider.
-tablet-10/03-sound.png;2560;1440;Sound controls for pitch, burble, overrun and bass.
+tablet-7/05-diagnostics.png;1920;1080;Diagnostics charts show speed, acceleration and RPM during the simulated sprint.
+tablet-7/06-setup.png;1920;1080;Setup with settings for the engine, sound, transmission and live OBD2 data.
+tablet-10/01-real-drive.png;2560;1440;Live mode with simulated GPS. The V8 dashboard shows speed, gear, RPM and acceleration.
+tablet-10/02-engines.png;2560;1440;The engine menu shows seven engines and their temperatures, from the classic V8 to the Yamaha Tracer 9 GT+.
+tablet-10/03-sound.png;2560;1440;The workshop compares power and simulated sprint times for the stock classic V8 and its Stage 2 tune.
 tablet-10/04-sprint.png;2560;1440;Simulated full-throttle sprint with speedometer, shift lights and pedals.
-tablet-10/05-diagnostics.png;2560;1440;Diagnostics shows speed, acceleration, rpm and load as graphs.
-tablet-10/06-setup.png;2560;1440;Setup with controls for engine, power, volume and units.
+tablet-10/05-diagnostics.png;2560;1440;Diagnostics charts show speed, acceleration and RPM during the simulated sprint.
+tablet-10/06-setup.png;2560;1440;Setup with settings for the engine, sound, transmission and live OBD2 data.

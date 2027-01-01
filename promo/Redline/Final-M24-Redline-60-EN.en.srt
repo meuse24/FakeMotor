@@ -1,90 +1,102 @@
 1
-00:00:00,000 --> 00:00:01,500
-V8 FOR YOUR EV
-Sound from your phone
+00:00:00,000 --> 00:00:03,000
+ZERO CYLINDERS. FULL THROTTLE.
+Your phone makes the engine roar.
 
 2
-00:00:01,500 --> 00:00:03,000
-REAL DRIVE
-GPS + motion sensors
+00:00:03,000 --> 00:00:07,000
+YOUR SPEED. YOUR V8.
+GPS and motion sensors set the pace.
 
 3
-00:00:03,000 --> 00:00:04,500
-GEAR SHIFTS
-Automatic or manual
+00:00:07,000 --> 00:00:10,500
+ANDROID AUTO START IT UP.
+Pick an engine. Keep listening with the screen off.
 
 4
-00:00:04,500 --> 00:00:09,500
-SPORT V8
-Rev it in neutral
+00:00:10,500 --> 00:00:13,500
+PEDAL DATA VIA OBD2.
+Live with a compatible Bluetooth adapter (beta).
 
 5
-00:00:09,500 --> 00:00:13,000
-BATTERY POWER.
-Eight cylinders in your ears.
+00:00:13,500 --> 00:00:16,500
+LOG A DRIVE. READ THE GRAPHS.
+Share speed and acceleration as CSV.
 
 6
-00:00:13,000 --> 00:00:18,000
-REAL DRIVE
-Mount your phone before driving.
+00:00:16,500 --> 00:00:18,000
+CLASSIC V8
 
 7
-00:00:18,000 --> 00:00:21,000
-YOU ACCELERATE.
-The V8 revs up.
+00:00:18,000 --> 00:00:19,500
+SPORT V8
 
 8
-00:00:21,000 --> 00:00:25,000
-YOU COAST.
-The revs drop.
+00:00:19,500 --> 00:00:21,000
+RUMBLE V8
 
 9
-00:00:25,000 --> 00:00:27,000
-YOUR MIX
-Tune the sound live
+00:00:21,000 --> 00:00:22,500
+DIESEL PICKUP
 
 10
-00:00:27,000 --> 00:00:33,000
-MORE BURBLE.
-Adjust pitch and tone
+00:00:22,500 --> 00:00:24,000
+V-TWIN 90 HP
 
 11
-00:00:33,000 --> 00:00:36,000
-RUMBLE V8
-Low and rough
+00:00:24,000 --> 00:00:25,500
+YAMAHA TRACER 9 GT+
 
 12
-00:00:36,000 --> 00:00:39,000
-DIESEL PICKUP
-Hear that clatter?
+00:00:25,500 --> 00:00:27,000
+STARSHIP 6 GEARS
 
 13
-00:00:39,000 --> 00:00:43,000
-STARSHIP
-Six gears to orbit.
+00:00:27,000 --> 00:00:30,000
+TEN SLIDERS. YOUR SOUND.
+More bass? More burble? Turn it up.
 
 14
-00:00:43,000 --> 00:00:45,000
-FULL THROTTLE
-Back to the classic V8
+00:00:30,000 --> 00:00:33,000
+STOCK OR STAGE 3?
+Three stages or your own 50 to 1,000 hp tune.
 
 15
-00:00:45,000 --> 00:00:52,500
-0 TO 100
-A sprint from your sofa
+00:00:33,000 --> 00:00:36,000
+HIT THE DYNO.
+Set the load and hear the revs climb.
 
 16
-00:00:52,500 --> 00:00:55,000
-SPORT V8
-One more rev.
+00:00:36,000 --> 00:00:39,000
+LEFT THUMB. RIGHT THUMB.
+Shift on the left. Hit the gas on the right.
 
 17
-00:00:55,000 --> 00:00:57,500
-DRIVE ELECTRIC.
-Hear a V8.
+00:00:39,000 --> 00:00:42,000
+AUTOMATIC OR MANUAL?
+Hit the gas. Find your shift point.
 
 18
-00:00:57,500 --> 00:01:00,000
-M24 FakeMotor
-V8 sound for your EV.
+00:00:42,000 --> 00:00:45,500
+LIGHTS OUT. FIRST GEAR.
+Sprint Challenge in the simulator
 
+19
+00:00:45,500 --> 00:00:51,000
+ME VERSUS ME.
+Beat your personal best in gold.
+
+20
+00:00:51,000 --> 00:00:54,000
+WHERE CAN YOU GAIN A TENTH?
+Check your reaction, splits and shifts.
+
+21
+00:00:54,000 --> 00:00:57,000
+YOUR TARGET. YOUR RECORD.
+Compare stock and tuned times by engine.
+
+22
+00:00:57,000 --> 00:01:00,000
+M24 FakeMotor
+Try it on Android today.

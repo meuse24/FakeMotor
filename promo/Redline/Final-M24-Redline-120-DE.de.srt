@@ -1,0 +1,152 @@
+1
+00:00:00,000 --> 00:00:04,000
+NULL ZYLINDER. VOLL KARACHO.
+Dein Handy macht den Motorsound.
+
+2
+00:00:04,000 --> 00:00:10,000
+DEIN TEMPO. DEIN V8.
+GPS und Sensoren machen Tempo hörbar.
+
+3
+00:00:10,000 --> 00:00:14,000
+ANDROID AUTO MOTOR AN.
+Wähle deinen Motor. Er läuft auch bei gesperrtem Handy.
+
+4
+00:00:14,000 --> 00:00:18,000
+DEIN AUTO. DEINE BOXEN.
+Bluetooth, Kabel oder Handy. Du wählst.
+
+5
+00:00:18,000 --> 00:00:22,000
+PEDALDATEN PER OBD2.
+Live mit Bluetooth-Adapter (Beta).
+
+6
+00:00:22,000 --> 00:00:26,000
+FAHRT SPEICHERN. KURVEN LESEN.
+Tempo und Beschleunigung als CSV teilen.
+
+7
+00:00:26,000 --> 00:00:30,000
+DU ENTSCHEIDEST, WAS DU TEILST.
+Exportiere auf Wunsch ohne GPS-Route.
+
+8
+00:00:30,000 --> 00:00:34,000
+KALTSTART. ECHTER CHARAKTER.
+Jeder Motor wird warm und kühlt wieder ab.
+
+9
+00:00:34,000 --> 00:00:36,000
+V8 KLASSISCH
+
+10
+00:00:36,000 --> 00:00:38,000
+V8 SPORT
+
+11
+00:00:38,000 --> 00:00:40,000
+V8 GROLLEN
+
+12
+00:00:40,000 --> 00:00:42,000
+DIESEL PICKUP
+
+13
+00:00:42,000 --> 00:00:44,000
+V-TWIN 90 PS
+
+14
+00:00:44,000 --> 00:00:46,000
+YAMAHA TRACER 9 GT+
+
+15
+00:00:46,000 --> 00:00:48,000
+RAUMSCHIFF 6 GÄNGE
+
+16
+00:00:48,000 --> 00:00:53,000
+ZEHN REGLER. DEIN SOUND.
+Mehr Bass? Mehr Blubbern? Dreh auf.
+
+17
+00:00:53,000 --> 00:00:57,000
+SERIE ODER STAGE 3?
+Drei Stufen oder 50 bis 1.000 PS nach Wahl.
+
+18
+00:00:57,000 --> 00:01:01,000
+WIE VIEL PS DARF ES SEIN?
+Wähle die Leistung für jeden Motor selbst.
+
+19
+00:01:01,000 --> 00:01:06,000
+AB AUF DEN PRÜFSTAND.
+Stell die Last ein und hör den Hochlauf.
+
+20
+00:01:06,000 --> 00:01:10,000
+LINKS SCHALTEN. RECHTS GAS.
+Im Querformat hast du beide Pedale im Blick.
+
+21
+00:01:10,000 --> 00:01:14,000
+GPS WEG? TESTE ES.
+Simuliere Aussetzer und Sensorrauschen.
+
+22
+00:01:14,000 --> 00:01:18,000
+SCHALTEN? DU WÄHLST.
+Automatik oder selbst schalten.
+
+23
+00:01:18,000 --> 00:01:22,000
+ZWEI PEDALE. ZWEI DAUMEN.
+Gib Gas und schalte selbst mit Plus und Minus.
+
+24
+00:01:22,000 --> 00:01:26,000
+SANFT ODER SPORTLICH?
+Passe Schaltruck und Schaltgeräusch an.
+
+25
+00:01:26,000 --> 00:01:30,000
+MEILEN ODER KILOMETER?
+Wähle km/h oder mph, Celsius oder Fahrenheit.
+
+26
+00:01:30,000 --> 00:01:34,000
+JEDE ZÜNDUNG. IN ECHTZEIT.
+Hör, wie sich der Klang beim Gasgeben ändert.
+
+27
+00:01:34,000 --> 00:01:38,000
+0 AUF 100? DU BESTIMMST.
+Wähle dein Ziel. Freier Start oder Ampel?
+
+28
+00:01:38,000 --> 00:01:42,000
+AMPEL AUS. ERSTER GANG.
+Sprint Challenge im Simulator
+
+29
+00:01:42,000 --> 00:01:49,000
+ICH GEGEN MICH.
+Schlag die goldene Bestzeit.
+
+30
+00:01:49,000 --> 00:01:53,000
+WO LIEGT DEIN LIMIT?
+Prüfe Reaktion, Zwischenzeiten und Schaltpunkte.
+
+31
+00:01:53,000 --> 00:01:57,000
+DEIN ZIEL. DEIN REKORD.
+Vergleiche Serie und Tuning nach Motor.
+
+32
+00:01:57,000 --> 00:02:00,000
+M24 FakeMotor
+Jetzt auf Android ausprobieren.

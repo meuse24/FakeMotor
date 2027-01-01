@@ -34,17 +34,15 @@ foreach($lang in 'de','en'){
  Start-Canvas 1024 500
  $g.DrawImage($hero,[Rectangle]::new(0,0,1024,500),[Rectangle]::new(0,10,1774,866),[GraphicsUnit]::Pixel)
  Save-Canvas "$out/feature-graphic.png"
- $titles=if($lang -eq 'de'){'E-AUTO.|V8-SOUND.','FÜNF|MOTOREN.','DEIN MIX.|DEIN SOUND.','0 AUF 100.|AUF DEM SOFA.','TEMPO UND|DREHZAHL.','DEIN AUTO.|DEIN SETUP.'}else{'YOUR EV.|V8 SOUND.','FIVE|ENGINES.','YOUR MIX.|YOUR SOUND.','0 TO 100.|ON THE SOFA.','SPEED AND|RPM.','YOUR CAR.|YOUR SETUP.'}
+ $titles=if($lang -eq 'de'){'E-AUTO.|V8-SOUND.','SIEBEN|MOTOREN.','DEIN V8.|STAGE 2.','0 AUF 100.|AUF DEM SOFA.','TEMPO UND|DREHZAHL.','DEIN AUTO.|DEIN SETUP.'}else{'YOUR EV.|V8 SOUND.','SEVEN|ENGINES.','YOUR V8.|STAGE 2.','0 TO 100.|ON THE SOFA.','SPEED AND|RPM.','YOUR CAR.|YOUR SETUP.'}
  foreach($dev in 'phone','tablet-7','tablet-10'){
   New-Item -ItemType Directory -Force "$out/$dev" | Out-Null
   for($i=0;$i -lt 6;$i++){
-   $src="$root/../work/store/red/$lang/$dev/$($i+1).png"
-   $extra="$root/../work/store/extra/$lang/$dev/$($i+1).png"
-   if(Test-Path $extra){$src=$extra}
-   if($dev -eq 'phone' -and $i -eq 2){$src="$root/../work/store/sprint/$lang/$dev/3.png"}
+   $src="$root/../$lang/PlayStore/$dev/$($names[$i]).png"
+   if($dev -eq 'phone'){$src="$root/../work/store/current/$lang/phone/$($i+1).png"}
    if(!(Test-Path $src)){throw "Missing $src"}
-   $shot=[Image]::FromFile($src)
    if($dev -eq 'phone'){
+    $shot=[Image]::FromFile($src)
     Start-Canvas 1080 1920
     $texture=$tiles
     $rect=switch($i){
@@ -63,13 +61,11 @@ foreach($lang in 'de','en'){
     Draw-Headline $lines[1] 46 183 $lime
     $g.FillRectangle($lime,0,354,1080,6)
     $g.SetClip([Rectangle]::new(0,360,1080,1560));$g.DrawImageUnscaled($shot,0,300)
+    Save-Canvas "$out/$dev/$($names[$i]).png"
+    $shot.Dispose()
    }else{
-    $height=[int]($shot.Width*9/16)
-    Start-Canvas $shot.Width $height
-    $g.DrawImageUnscaled($shot,0,([int](($height-$shot.Height)/2)))
+    Copy-Item -LiteralPath $src -Destination "$out/$dev/$($names[$i]).png" -Force
    }
-   Save-Canvas "$out/$dev/$($names[$i]).png"
-   $shot.Dispose()
   }
  }
 }

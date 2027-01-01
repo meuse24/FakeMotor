@@ -21,26 +21,12 @@ def plan(short,en):
  if short:
   return shots+[
   s(4.5,'gps','DEIN TEMPO.|YOUR SPEED.','Der V8 folgt dir.|The V8 follows your lead.',gps,8.8 if en else 8.3),
-  s(10,'gps','DEIN SOUND.|YOUR SOUND.','Auch bei ausgeschaltetem Display.|Even with the screen off.',gps,14.3 if en else 13.8),
+  s(10,'gps','DEIN SOUND.|YOUR SOUND.','Wähle aus sieben Motoren.|Pick from seven engines.',gps,14.3 if en else 13.8),
   s(14.5,'mix','MEHR BLUBBERN.|MORE BURBLE.','Tonlage und Klang anpassen|Adjust pitch and tone',tune,1 if en else 23.8),
   s(20,'hundred','0 AUF 100|0 TO 100','Sprint auf dem Sofa|A sprint from your sofa','hundred',5.75),
   s(27.5,'rev','M24 FakeMotor|M24 FakeMotor','Elektro fahren. V8 hören.|Drive electric. Hear a V8.','rev',4.15)]
- return shots+[
- s(4.5,'rev','V8 SPORT|SPORT V8','Gas geben im Stand|Rev it in neutral','rev',2.7),
- s(9.5,'P4','STROM IM AKKU.|BATTERY POWER.','Acht Zylinder im Ohr.|Eight cylinders in your ears.','rumble-v8/1',1),
- s(13,'gps','ECHTE FAHRT|REAL DRIVE','Handy vor der Fahrt fixieren.|Mount your phone before driving.',gps,8.8 if en else 8.3),
- s(18,'P1','DU GIBST STROM.|YOU ACCELERATE.','Der V8 dreht hoch.|The V8 revs up.','sport-v8/3',1),
- s(21,'gps','DU ROLLST AUS.|YOU COAST.','Die Drehzahl fällt.|The revs drop.',gps,21.5 if en else 21),
- s(25,'C0','DEIN MIX|YOUR MIX','Klang in Echtzeit ändern|Tune the sound live','classic-v8/2',1),
- s(27,'mix','MEHR BLUBBERN.|MORE BURBLE.','Tonlage und Klang anpassen|Adjust pitch and tone',tune,1 if en else 23.8),
- s(33,'P0','V8 GROLLEN|RUMBLE V8','Tief und rau|Low and rough','rumble-v8/2',1),
- s(36,'P2','DIESEL-PICKUP|DIESEL PICKUP','Hörst du das Nageln?|Hear that clatter?','diesel-pickup/2',1),
- s(39,'P3','RAUMSCHIFF|STARSHIP','Sechs Gänge bis ins All.|Six gears to orbit.','starship/4-fahrt-full',2),
- s(43,'C2','VOLLGAS|FULL THROTTLE','Zurück zum klassischen V8|Back to the classic V8','classic-v8/2',3),
- s(45,'hundred','0 AUF 100|0 TO 100','Sprint auf dem Sofa|A sprint from your sofa','hundred',5.65),
- s(52.5,'rev','V8 SPORT|SPORT V8','Noch ein Gasstoß.|One more rev.','rev',4.15),
- s(55,'P1','ELEKTRO FAHREN.|DRIVE ELECTRIC.','V8 hören.|Hear a V8.','sport-v8/3',3),
- s(57.5,'end','M24 FakeMotor|M24 FakeMotor','Der V8 für dein E-Auto.|V8 sound for your EV.','rumble-v8/2',5)]
+ from longform import script,label
+ return [(t,k,h+' '+b,d,label(t,k,en),0) for t,k,h,b,d in script(en)]
 @lru_cache(None)
 def source(a):
  if '/' in a:
@@ -141,6 +127,7 @@ def frame(k,h,d,t,p,f,stack,lev,ix,en,short):
    z=np.full((1920,1080,3),black,np.uint8)
    z[:1080]=im[:,:1080];im=z
    logo(im,300,1790)
+   txt(im,540,1870,'PREVIEW 0.9.8' if en else 'VORSCHAU 0.9.8',32,700,lime,'consolab',True)
   else:logo(im,970,65)
   slam(im,stack,t,short)
   wave(im,240 if short else 1020,1720 if short else 997,630,lev,ix)
@@ -160,24 +147,25 @@ def frame(k,h,d,t,p,f,stack,lev,ix,en,short):
   wave(im,x,749,w,lev,ix)
  else:
   im=np.full((1920,1080,3) if short else (1080,1920,3),(13,10,7),np.uint8)
-  note={'gps':['GPS-DEMO','GPS DEMO'],'mix':['KLANG','SOUND'],'hundred':['SIMULATION']*2,'rev':['IM STAND','NEUTRAL']}[k][en]
-  if k=='rev' and en:
-   f=f.copy()
-   f[525:556,320:400]=f[525:556,316:317]
-   txt(f,360,533,'RPM',21,72,(195,187,175),'arialbd',True)
+  note={'gps':['GPS-DEMO','GPS DEMO'],'mix':['KLANG','SOUND'],'hundred':['SIMULATION']*2,'rev':['COCKPIT']*2}[k][en]
+  if k=="gps" and ix>=300:note="ENGINES" if en else "MOTOREN"
   if short:
    logo(im,72,78)
    txt(im,845,83,note,36,310,lime,'consolab',True)
-   if k in ('gps','mix'):
-    top=95 if k=='gps' else 100
-    limit=715 if k=="gps" else 804
-    im[204:204+round(limit*1.5)]=c.resize(f[top:top+limit],(1080,round(limit*1.5)))
+   if k=='hundred':
+    crop=f[74:1744]
+   elif k=='gps':
+    top=round(620*p if ix<300 else 105*p)
+    crop=f[top:top+1300]
+   elif k=='mix':
+    top=round(610*p)
+    crop=f[top:top+1300]
    else:
-    y2=585 if k=='hundred' else 637
-    r=c.resize(f[193:y2],(1080,round((y2-193)*1.5)))
-    im[441:441+len(r)]=r
-    txt(im,540,273,'V8 SPORT' if k=='rev' and not en else 'SPORT V8' if k=='rev' else 'CLASSIC V8' if en else 'V8 KLASSISCH',67,950,white,'consolab',True)
-    wave(im,102,1250,880,lev,ix)
+    crop=f[:1650]
+   w=round(1240*1080/len(crop))
+   left=(1080-w)//2
+   im[190:1430,left:left+w]=c.resize(crop,(w,1240),interpolation=c.INTER_AREA)
+   c.line(im,(left,190),(left+w,190),lime,3)
    txt(im,540,1480,h,138,955,lime,'impact',True)
    txt(im,540,1660,d,58,958,white,'arialbd',True)
    c.rectangle(im,(65,1810),(65+int(949*ix/900),1816),lime,-1)
@@ -202,10 +190,15 @@ def frame(k,h,d,t,p,f,stack,lev,ix,en,short):
   c.line(im,(X,0),(X-480,len(im)),lime,64)
  return im
 def render(short,en,preview):
+ if not short:
+  from longform import render as render_long
+  render_long(en,preview)
+  render_long(en,preview,extended=True)
+  return
  duration=30 if short else 60
  name='Final-M24-'+('Play-' if short else 'Redline-')+str(duration)+('-EN' if en else '-DE')
  shots=plan(short,en);wav='../work/'+name+'.wav'
- lev=soundtrack(shots,duration,wav)
+ lev=np.std(wavfile.read(wav)[1].astype(np.float32).reshape(-1,160)/32767,axis=1) if Path(wav).exists() else soundtrack(shots,duration,wav)
  lev=np.pad(lev,(0,120))
  if not preview:
   size='1080x1920' if short else '1920x1080'
@@ -217,7 +210,16 @@ def render(short,en,preview):
   if k.startswith('C'):stack.append(card(k,h,d,i+1))
   else:stack=[]
   srt+=f'{i+1}\n{stamp(start)} --> {stamp(end)}\n{h}\n{d}\n\n'
-  gen=capture(a,b,n,preview) if '/' not in a else [(j,None) for j in ([n//2] if preview else range(n))]
+  lang="en" if en else "de"
+  if k=="hundred":
+   from longform import movie_frames
+   from takes import clips
+   filename,ranges=clips[lang]
+   gen=movie_frames(Path("../work/long")/lang/filename,ranges["lights"][0],ranges["race"][1],n,preview)
+  else:
+   num={"gps":3 if start<10 else 7,"mix":5,"rev":1}.get(k)
+   photo=c.imread(f"../PlayStore-0.9.8/source/phone/{lang}{num}.png") if num else None
+   gen=[(j,photo) for j in ([n//2] if preview else range(n))]
   for j,f in gen:
    ix=round(start*30)+j
    im=frame(k,h,d,j/30,j/n,f,stack,lev,ix,en,short)

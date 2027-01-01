@@ -78,7 +78,7 @@ Stand: 27.12.2026, Version 0.9
 - V8 Grollen samt neuem Schaltschlag am A53 und auf der Probefahrt beurteilen. Gefällt der Schlag, auf die anderen Motoren übertragen?
 - Reifenquietschen anhören (`8-bremsen.wav` oder Vollbremsung in der App): Lautstärke und Tonhöhe stehen in `TyreSqueal`.
 - Kaltlauf anhören (`7-kaltstart.wav` oder ein kalter Start in der App): Ist er zu stark oder zu schwach? Stellwerte: `COLD_…` in `EngineSynth`, `FAST_IDLE` in `EngineRunner`.
-- Vor einer Veröffentlichung im Play Store: Der ungefähre Standort geht an Open-Meteo und gehört in die Angaben zur Datensicherheit und in die Datenschutzerklärung. Der kostenlose Zugang gilt nur für nicht kommerzielle Nutzung.
+- Vor einer Veröffentlichung im Play Store: Der ungefähre Standort geht an Open-Meteo und gehört in die Angaben zur Datensicherheit und in die Datenschutzerklärung. Am 30.12.2026 stand im Store noch „Keine Daten erhoben“, das ist zu korrigieren. Der kostenlose Zugang gilt nur für nicht kommerzielle Nutzung.
 - Nächster Schritt: Probefahrt mit M10 und M11.
 - Version 0.5 an Bekannte geben und Rückmeldungen zum Klang sammeln (M6). Auf dem A53 liegt der Release-Build 0.5: Vor einem Wechsel zum Debug-Build Aufzeichnungen auslesen, dann deinstallieren.
 - Titelsong anhören: Lautstärke im Vergleich zum Motor, Blenden, Übergang der Schleife. Ungetestet: Anruf, fremde Musik und die Pause beim Probe-Gangwechsel.
@@ -107,7 +107,8 @@ Phase 1 lief **ohne echte Sensoren**, Phase 2 ergänzt sie (Abschnitt 9). In der
 - Bedienbare Einstellungen, die gespeichert bleiben
 - Seit Phase 2: echte Sensoren, Aufzeichnung und Hintergrundbetrieb
 
-- Optionale OBD2-Livedaten ab 0.9.4 (Beta). Bluetooth Classic, Profiltest, Übernahme und teilbare Analyse sind umgesetzt. Die Geräteauswahl blendet reine BLE-Geräte aus (am Gerät noch ungetestet). BLE erst ergänzen, wenn Classic am Adapter nachweislich scheitert. Der Sensortest misst danach etwa 10 s lang Antwortzeiten, Messwerte pro Sekunde und Fehler ohne Pause. Mit den Werten vom Elroq über die 75-ms-Pause in Live und über BLE entscheiden. Bei fehlenden Werten übernimmt die Handyberechnung.
+- Optionale OBD2-Livedaten ab 0.9.4 (Beta). Der aktuelle Entwicklungsstand unterstützt Bluetooth Classic und BLE, automatische Profilprüfung und Übernahme sowie teilbare Diagnose. Live nutzt die gespeicherte Verbindung und bei fehlenden Werten die Handyberechnung.
+- [ ] BLE am Vgate iCar Pro 2S prüfen und mit Classic vergleichen. Verbindung, Messintervalle, Abbruch, Wiederverbindung und Rückfall auf das Handy protokollieren.
 - [x] Sensortest vor dem ersten Einsatz am Auto erweitert: drei Verbindungsversuche (zuletzt ungesichert), `ATTP` statt `ATSP`, 600 ms Wartezeit, teilbare Analyse mit Bewertung und Befehlsprotokoll.
 - [x] Erster Test am Elroq 85 am 31.12.2026 im Stand: Bluetooth Classic verbindet beim ersten Versuch, BLE ist nicht nötig. Tempo über 22F40D (17FC007B), Pedal über 22F449 (746), losgelassen 37/255. Profil OBD2 und 22F45A liefern nichts. Eine Runde dauerte rund 1,5 s, weil der Adapter nach jeder Antwort die volle Wartezeit abwartete. Danach Anzahl der Antworten an die Abfrage angehängt (`22F40D1`).
 - [x] Vollgas-Abgleich (`pedalFull`): 10 s Messung, der zweithöchste Rohwert gilt als 100 %.
@@ -289,7 +290,7 @@ Die [Sprint Challenge](docs/sprint.md) misst je nach Einheit bis zum gewählten 
 
 ### 4.6 Temperaturen und Kaltlauf
 
-- **Außentemperatur:** `OutsideTemperature` fragt Open-Meteo in allen Betriebsarten einmal je Motorstart, bei fehlendem Ort oder Netz bis zu zehnmal im Abstand von 30 s. Der Ort kommt vom GPS einer echten Fahrt, sonst einmalig von `RoughLocation` (ungefährer Standort aus WLAN und Mobilfunk). Er wird auf 0,01° und die Höhe auf 50 m gerundet. Ohne Abruf gilt der zuletzt bekannte Wert, anfangs 20 °C.
+- **Außentemperatur:** `OutsideTemperature` fragt Open-Meteo in allen Betriebsarten einmal je Motorstart, bei fehlendem Ort oder Netz bis zu zehnmal im Abstand von 30 s. Der Ort kommt vom GPS einer echten Fahrt, sonst einmalig von `RoughLocation` (ungefährer Standort aus WLAN und Mobilfunk). Er wird seit 0.9.5 auf 0,1° (vorher 0,01°) und die Höhe auf 50 m gerundet. Ohne Abruf gilt der zuletzt bekannte Wert, anfangs 20 °C.
 - **Motortemperatur:** `EngineTemperature` rechnet mit einer Wärmekapazität von 100 kJ/K. Reibung und halbe Motorleistung heizen, der Thermostat öffnet ab 85 °C, Fahrtwind und Lüfter (ab 97 °C) kühlen. Simulierte Fahrten bei 20 °C außen: 80 °C nach 3 bis 6 Minuten, danach rund 87 °C; bei −10 °C dauert es 5 bis 9 Minuten.
 - **Abkühlen:** Der stehende Motor nähert sich der Außentemperatur, der Abstand sinkt in rund 1,9 Stunden auf 37 %. Von 90 °C bei 10 °C außen: nach 30 Minuten 71 °C, nach 2 Stunden 37 °C. Der Stand wird beim Abstellen und während der Fahrt jede Minute gespeichert und gilt auch nach einem Neustart der App.
 - **Kaltlauf:** Unter 60 °C schwanken die Zündungen stärker, einzelne kommen nur schwach, die Leerlaufdrehzahl liegt bis zu 40 % höher und wandert, der Diesel nagelt lauter. Unter Last tritt die Unruhe zurück. „Prüfstand“ gibt die Drehzahl weiter fest vor.
@@ -339,7 +340,7 @@ Zehn Schieberegler zum Experimentieren, jeweils 0–200 %, 100 % ist der Klang d
 | Simulation | Beschleunigungsrauschen | 0–1 m/s² | 0,15 m/s² |
 | Simulation | GPS verfügbar | an/aus | an |
 | Simulation | Zusätzliche Tonverzögerung | 0–500 ms | 0 ms |
-| Live | Weg und Sensoren aufzeichnen (Schalter unter „Fahren“) | an/aus | aus |
+| Live | GPS und Sensoren aufzeichnen (Schalter unter „Fahren“) | an/aus | aus |
 | Allgemein | Auf Standard zurücksetzen | Taste mit Rückfrage | – |
 
 Die **zusätzliche Tonverzögerung** dient nur dem Vergleich: Sie macht hörbar, wie Bluetooth mit recherchierten rund 0,3 s bei älteren Handys wirken würde.
